@@ -1008,6 +1008,51 @@ html[dir="ltr"] .switch[aria-checked="true"]::after { transform: translateX(19px
 
   /* قراءات اليوم */
   .reading-ref { font-size: .92em; opacity: .72; margin-bottom: 4px; }
+
+  /* أكورديون القراءات */
+  .reading-card { padding: 0; overflow: hidden; }
+  .reading-head {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%; box-sizing: border-box; margin: 0;
+    padding: 11px 13px; border: 0; background: none;
+    font: inherit; color: inherit; text-align: right; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .reading-head:active { background: var(--accent-tint); }
+  .reading-head .role { margin-bottom: 0; flex: none; }
+  .reading-head-ref {
+    flex: 1 1 auto; min-width: 0;
+    font-family: 'Noto Naskh Arabic', serif;
+    font-size: calc(13.5px * var(--scale));
+    line-height: 1.45; opacity: .78;
+  }
+  .reading-chev { flex: none; width: 17px; height: 17px; opacity: .5; transition: transform .18s ease; }
+  .reading-chev svg { width: 17px; height: 17px; display: block; }
+  .reading-card[data-open="1"] .reading-chev { transform: rotate(180deg); }
+  .reading-card[data-open="1"] .reading-head { border-bottom: 1px solid var(--line); }
+  .reading-body { padding: 11px 13px 13px; }
+  .reading-body .line--arabic { font-size: calc(16.5px * var(--scale)); line-height: 1.9; }
+  .reading-intro { opacity: .9; padding-bottom: 10px; border-bottom: 1px dashed var(--line); }
+  .readings-call {
+    margin: 4px 4px 12px; padding: 10px 12px;
+    font-size: calc(15px * var(--scale)); line-height: 1.85;
+    background: var(--accent-tint); border: 1px solid var(--accent-line);
+    border-radius: 14px;
+  }
+  .reading-alt { margin: 0 0 11px; }
+  .reading-alt summary {
+    cursor: pointer; font-size: calc(12.5px * var(--scale)); opacity: .8;
+    line-height: 1.6; list-style: none; padding: 2px 0;
+  }
+  .reading-alt summary::-webkit-details-marker { display: none; }
+  .reading-alt summary::before { content: '▸ '; opacity: .6; }
+  .reading-alt[open] summary::before { content: '▾ '; }
+  .reading-alt[open] summary { margin-bottom: 8px; }
+  .reading-alt .line--arabic { font-size: calc(15px * var(--scale)); opacity: .92; }
+  .reading-concl {
+    margin-top: 11px !important; padding-top: 10px;
+    border-top: 1px dashed var(--line-strong); opacity: .95;
+  }
   .readings-note { margin: 10px 4px 14px; font-size: .92rem; opacity: .78; line-height: 1.7; }
   .readings-warn { display: flex; gap: 10px; align-items: flex-start; padding: 14px 16px;
     border-radius: 16px; background: var(--surface-2); border: 1px solid var(--line); margin: 12px 0 18px; }
@@ -2648,7 +2693,8 @@ window.PRAYER_APP.services.push({
      "role": "priest",
      "coptic": "",
      "arabized": "إسطاثيتى ميتا فوفو ثيئو آكو سومين طو اجيو إيف آنجيليو",
-     "arabic": "قفوا بخوف الله لسماع الإنجيل\nالمقدس"
+     "arabic": "قِفُوا بِخَوْفٍ أَمَامَ اللَّهِ، وَأَنْصِتُوا لِسَمَاعِ الإِنْجِيلِ المُقَدَّسِ. فَصْلٌ مِنْ بِشَارَةِ الإِنْجِيلِ لِمُعَلِّمِنَا مَارِ ( …… )",
+     "dynamic": "gospelwriter"
     },
     {
      "id": "M226",
@@ -5165,7 +5211,8 @@ window.PRAYER_APP.services.push({
      "role": "priest",
      "coptic": "",
      "arabized": "إسطاثيتى ميتا فوفو ثيئو آكو سومين طو اجيو إيف آنجيليو",
-     "arabic": "قفوا بخوف الله لسماع الإنجيل\nالمقدس"
+     "arabic": "قِفُوا بِخَوْفٍ أَمَامَ اللَّهِ، وَأَنْصِتُوا لِسَمَاعِ الإِنْجِيلِ المُقَدَّسِ. فَصْلٌ مِنْ بِشَارَةِ الإِنْجِيلِ لِمُعَلِّمِنَا مَارِ ( …… )",
+     "dynamic": "gospelwriter"
     },
     {
      "id": "M246",
@@ -7139,7 +7186,8 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     }
     if (arabic) {
       has.push('arabic');
-      var a = (it.dynamic === 'qatamars') ? qatamarsHTML(arabic) : flagify(arabic, it.id, 'arabic');
+      var a = (it.dynamic === 'qatamars') ? qatamarsHTML(arabic) :
+        (it.dynamic === 'gospelwriter' ? gospelWriterHTML(arabic) : flagify(arabic, it.id, 'arabic'));
       rows += '<p class="line line--arabic">' + a + '</p>';
       cols += '<div class="col col--arabic"><p class="line line--arabic">' + a + '</p></div>';
     }
@@ -7749,22 +7797,141 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       esc(gospelRef() || '( …… )') + '</span>' + esc(parts.slice(1).join('( …… )'));
   }
 
+  function gospelWriter() {
+    var day = katDay();
+    if (!day || !day.liturgy || !day.liturgy.gospel) return '';
+    return gospelBook(day.liturgy.gospel.ref);
+  }
+
+  function gospelWriterHTML(text) {
+    var t = String(text == null ? '' : text);
+    var parts = t.split('( …… )');
+    if (parts.length < 2) return esc(t);
+    return esc(parts[0]) + '<span class="qatamars-ref" data-gospelwriter>' +
+      esc(gospelWriter() || '( …… )') + '</span>' + esc(parts.slice(1).join('( …… )'));
+  }
+
   function fillQatamars() {
     var els = document.querySelectorAll('[data-qatamars]');
     if (!els.length) return;
     var ref = gospelRef();
     if (!ref) return;
     Array.prototype.forEach.call(els, function (el) { el.textContent = ref; });
+    var ws = gospelWriter();
+    if (ws) Array.prototype.forEach.call(document.querySelectorAll('[data-gospelwriter]'), function (el) {
+      el.textContent = ws;
+    });
   }
 
-  function readingCard(label, r) {
+  /* ---------- القراءات: مقدمة وخاتمة طقسية ---------- */
+  var READING_KEY = { 'بولس': 'pauline', 'كاثوليكون': 'catholic', 'إبركسيس': 'acts', 'مزمور': 'psalm', 'إنجيل': 'gospel' };
+  var READING_CONCL = {
+    pauline: 'نِعْمَةُ اللَّهِ الآبِ تَكُونُ مَعَ جَمِيعِكُمْ آمِين',
+    catholic: 'لَا تُحِبُّوا العَالَمَ وَلَا الأَشْيَاءَ الَّتِي فِي العَالَمِ. لِأَنَّ العَالَمَ يَمْضِي وَشَهَوَاتُهُ مَعَهُ. أَمَّا مَنْ يَصْنَعُ إِرَادَةَ اللَّهِ فَإِنَّهُ يَدُومُ إِلَى الأَبَدِ. آمِين',
+    acts: 'لَمْ تَزَلْ كَلِمَةُ الرَّبِّ تَنْمُو وَتَعْتَزُّ وَتَثْبُتُ فِي كَنِيسَةِ اللَّهِ المُقَدَّسَةِ آمِين',
+    psalm: 'الليلويا',
+    gospel: ''
+  };
+  var READING_ORD = { '1': 'الأولى', '2': 'الثانية', '3': 'الثالثة' };
+
+  function asciiNum(str) {
+    return String(str == null ? '' : str).replace(/[\u0660-\u0669]/g, function (c) {
+      return String(c.charCodeAt(0) - 0x0660);
+    });
+  }
+
+  /* اسم الكتاب من أول مرجع: "1 كورنثوس 10:1-13" -> "1 كورنثوس" */
+  function readingBook(ref) {
+    var first = String(ref || '').split('؛')[0].split(':')[0];
+    return first.replace(/[\s0-9\u0660-\u0669]+$/, '').trim();
+  }
+
+  function readingIntro(key, ref) {
+    var book = readingBook(ref);
+    var m = book.match(/^([0-9\u0660-\u0669]+)\s+(.+)$/);
+    var num = m ? asciiNum(m[1]) : '';
+    var name = m ? m[2].trim() : book;
+    if (key === 'pauline') {
+      var dest = num ? (READING_ORD[num] || '') + ' إِلَى ' + name : 'إِلَى ' + name;
+      return 'البولس مِنْ رِسَالَةِ مُعَلِّمِنَا بولس الرَّسُولِ ' + dest + '، بَرَكَاتُهُ تَكُونُ مَعَنَا آمِين';
+    }
+    if (key === 'catholic') {
+      return 'الكاثوليكون مِنْ رِسَالَةِ ' + name + ' الرَّسُولِ' +
+        (num ? ' ' + (READING_ORD[num] || '') : '') + '، بَرَكَاتُهُ تَكُونُ مَعَنَا آمِين';
+    }
+    if (key === 'acts') {
+      return 'فَصْلٌ مِنْ أَعْمَالِ آبَائِنَا الرُّسُلِ الأَطْهَارِ المَشْمُولِينَ بِنِعْمَةِ الرُّوحِ القُدُسِ بَرَكَتُهُمُ المُقَدَّسَةُ تَكُونُ مَعَنَا آمِين';
+    }
+    if (key === 'psalm') {
+      /* المزمور في أيام البصخة أحيانًا بيبقى آية من إنجيل مش من المزامير */
+      if (name && name !== 'مزامير') return '';
+      return 'مِنْ مَزَامِيرِ تَرَاتِيلِ مُعَلِّمِنَا دَاوُدَ النَّبِيِّ، بَرَكَاتُهُ عَلَى جَمِيعِنَا';
+    }
+    if (key === 'gospel') {
+      return 'مُبَارَكٌ الآتِي بِاسْمِ الرَّبِّ إِلَهِ القُوَّاتِ، رَبِّنَا وَإِلَهِنَا وَمُخَلِّصِنَا ' +
+        'وَمَلِكِنَا كُلِّنَا، رَبِّنَا يَسُوعَ المَسِيحِ، ابْنِ اللَّهِ الحَيِّ، الَّذِي لَهُ ' +
+        'المَجْدُ الدَّائِمُ إِلَى الأَبَدِ. آمِين';
+    }
+    return '';
+  }
+
+  /* نداء الشماس قبل القراءات + مقدمة الإنجيل البديلة في حضور الأسقف */
+  function gospelBook(ref) {
+    var b = readingBook(ref);
+    return b.replace(/^[0-9\u0660-\u0669]+\s+/, '').trim();
+  }
+
+  function gospelCall(day) {
+    var g = day.liturgy && day.liturgy.gospel;
+    if (!g) return '';
+    var name = gospelBook(g.ref);
+    if (!name) return '';
+    return 'قِفُوا بِخَوْفٍ أَمَامَ اللَّهِ، وَأَنْصِتُوا لِسَمَاعِ الإِنْجِيلِ المُقَدَّسِ. ' +
+      'فَصْلٌ مِنْ بِشَارَةِ الإِنْجِيلِ لِمُعَلِّمِنَا مَارِ ' + esc(name);
+  }
+
+  var BISHOP_INTRO = 'فَلْيَرْفَعُوهُ فِي كَنِيسَةِ شَعْبِهِ، وَلْيُبَارِكُوهُ عَلَى مَنَابِرِ الشُّيُوخِ. ' +
+    'لِأَنَّهُ جَعَلَ أبوة مِثْلَ الخِرَافِ. يُبْصِرُ المُسْتَقِيمُونَ وَيَفْرَحُونَ. ' +
+    'أَقْسَمَ الرَّبُّ وَلَنْ يَنْدَمَ أَنَّكَ أَنْتَ هُوَ الكَاهِنُ إِلَى الأَبَدِ عَلَى طَقْسِ مَلْكِي صَادِقٍ. ' +
+    'الرَّبُّ عَنْ يَمِينِكَ يَا أَبَانَا القِدِّيسُ البَطْرِيَرْكُ البَابَا المُعَظَّمُ الأَنْبَا (...). ' +
+    'وَأَبُونَا الأُسْقُفُ (المُطْرَانُ) الأَنْبَا (...). الرَّبُّ يَحْفَظُ حَيَاتَكُمَا. الليلويا.';
+
+  var readingOpen = null;
+
+  function readingCard(label, r, key) {
     var txt = (KAT.texts && KAT.texts[r.t]) || '';
-    return '<article class="item reading" data-has="arabic">' +
-      '<span class="role">' + esc(label) + '</span>' +
-      '<div class="rows">' +
-        '<p class="line line--arabic reading-ref">' + esc(arabicDigits(r.ref || '')) + '</p>' +
-        '<p class="line line--arabic">' + esc(txt) + '</p>' +
+    var k = key || READING_KEY[label] || label;
+    var ref = arabicDigits(r.ref || '');
+    var intro = readingIntro(k, r.ref);
+    var concl = READING_CONCL[k] || '';
+    var open = readingOpen === k;
+    return '<article class="item reading reading-card" data-has="arabic" data-reading="' + esc(k) + '" data-open="' + (open ? '1' : '0') + '">' +
+      '<button class="reading-head" type="button" data-reading-toggle="' + esc(k) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+        '<span class="role">' + esc(label) + '</span>' +
+        '<span class="reading-head-ref">' + esc(ref) + '</span>' +
+        '<span class="reading-chev">' + icon('chevronDown') + '</span>' +
+      '</button>' +
+      '<div class="reading-body"' + (open ? '' : ' hidden') + '>' +
+        (k === 'gospel' ? '<details class="reading-alt"><summary>' +
+          'مقدمة بديلة تُقال في حضور الأسقف أو البطريرك (قبل المقدمة الأساسية)</summary>' +
+          '<p class="line line--arabic">' + BISHOP_INTRO + '</p></details>' : '') +
+        (intro ? '<p class="line line--arabic reading-intro">' + esc(intro) + '</p>' : '') +
+        '<p class="line line--arabic reading-text">' + esc(txt) + '</p>' +
+        (concl ? '<p class="line line--arabic reading-concl">' + esc(concl) + '</p>' : '') +
       '</div></article>';
+  }
+
+  function toggleReading(k) {
+    var willOpen = readingOpen !== k;
+    readingOpen = willOpen ? k : null;
+    Array.prototype.forEach.call(document.querySelectorAll('.reading-card'), function (card) {
+      var on = willOpen && card.getAttribute('data-reading') === k;
+      card.setAttribute('data-open', on ? '1' : '0');
+      var body = card.querySelector('.reading-body');
+      if (body) body.hidden = !on;
+      var head = card.querySelector('.reading-head');
+      if (head) head.setAttribute('aria-expanded', on ? 'true' : 'false');
+    });
   }
 
   function readingsBody(day) {
@@ -7774,10 +7941,12 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     if (pLabel && pLabel !== head) head = head ? head + ' · ' + pLabel : pLabel;
     if (head) out += '<h2 class="section-title"><span>' + esc(arabicDigits(head)) + '</span></h2>';
     if (day.liturgy) {
+      var call = gospelCall(day);
+      if (call) out += '<p class="line line--arabic readings-call">' + call + '</p>';
       var order = [['pauline', 'بولس'], ['catholic', 'كاثوليكون'], ['acts', 'إبركسيس'], ['psalm', 'مزمور'], ['gospel', 'إنجيل']];
       out += order.map(function (p) {
         var r = day.liturgy[p[0]];
-        return r ? readingCard(p[1], r) : '';
+        return r ? readingCard(p[1], r, p[0]) : '';
       }).join('');
     } else {
       out += '<p class="readings-note">مفيش قداس النهاردة (أيام البصخة) — دي قراءات الساعات.</p>';
@@ -7866,6 +8035,11 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
 
   /* ---------- الأحداث ---------- */
   document.addEventListener('click', function (ev) {
+    var readHead = ev.target.closest ? ev.target.closest('[data-reading-toggle]') : null;
+    if (readHead) {
+      toggleReading(readHead.getAttribute('data-reading-toggle'));
+      return;
+    }
     var flagBtn = ev.target.closest ? ev.target.closest('.flag') : null;
     if (flagBtn) {
       var fid = flagBtn.dataset.flag;
