@@ -1033,6 +1033,28 @@ html[dir="ltr"] .switch[aria-checked="true"]::after { transform: translateX(19px
   .reading-body { padding: 11px 13px 13px; }
   .reading-body .line--arabic { font-size: calc(16.5px * var(--scale)); line-height: 1.9; }
   .reading-intro { opacity: .9; padding-bottom: 10px; border-bottom: 1px dashed var(--line); }
+  .reading-slot {
+    margin: 12px 0; border: 1px solid var(--accent-line); border-radius: 14px;
+    background: var(--accent-tint); overflow: hidden;
+  }
+  .reading-slot > summary {
+    cursor: pointer; list-style: none; padding: 10px 12px;
+    font-size: calc(13.5px * var(--scale)); line-height: 1.6; color: var(--accent);
+    display: flex; gap: 8px; align-items: baseline;
+  }
+  .reading-slot > summary::-webkit-details-marker { display: none; }
+  .reading-slot > summary::before { content: '▸'; flex: none; opacity: .7; }
+  .reading-slot[open] > summary::before { content: '▾'; }
+  .reading-slot .slot-ref { font-weight: 600; }
+  .reading-slot-body { padding: 4px 12px 12px; background: var(--surface); }
+  .reading-slot-body .line--arabic { font-size: calc(16px * var(--scale)); line-height: 1.9; }
+  .reading-slot-body .reading-intro { padding-bottom: 8px; }
+  .reading-call-in { margin: 11px 0 12px; padding: 9px 11px; font-size: calc(14.5px * var(--scale)); }
+  .readings-intro-top {
+    margin: 2px 4px 10px; padding: 0 2px;
+    font-size: calc(15px * var(--scale)); line-height: 1.9;
+  }
+  .reading-alt--top { margin: 0 4px 4px; }
   .readings-call {
     margin: 4px 4px 12px; padding: 10px 12px;
     font-size: calc(15px * var(--scale)); line-height: 1.85;
@@ -2741,13 +2763,6 @@ window.PRAYER_APP.services.push({
      "arabic": "يقف الكاهن متجهاً إلى الشرق ويعطي البخور أمام الهيكل ثلاث أياد وهو يقول مع القارئ (بين شويس .. الخ) ويلتفت لأخوته الكهنة والشعب جميعاً وهو يقول:",
      "deferred": true,
      "note": "النص مؤجل: مش بيتقال دايمًا. سايبه في البيانات لحد ما ييجي."
-    },
-    {
-     "id": "M232",
-     "role": "priest",
-     "coptic": "",
-     "arabized": "إنثوتين ذى أوؤونياتو إن نيتين فال\nجى سيناف نيم نيتين ماشج جى\nسيسوتيم مارين إير إب إم إبشا إنسوتيم أووه إى إيرى إن نيك إيف آنجيليون إثؤواب خين نى طفه إنتى نى\nإثؤواب إنتاك.",
-     "arabic": "أما انتم فطوبي لأعينكم\nلأنها تبصر ولآذانكم لأنها\nتسمع فلنستحق أن\nنسمع ونعمل باناجيلك\nالمقدسة بطلبات\nقديسيك"
     },
     {
      "id": "M233",
@@ -5261,13 +5276,6 @@ window.PRAYER_APP.services.push({
      "note": "النص مؤجل: مش بيتقال دايمًا. سايبه في البيانات لحد ما ييجي."
     },
     {
-     "id": "M252",
-     "role": "priest",
-     "coptic": "",
-     "arabized": "إنثوتين ذى أوؤونياتو إن نيتين فال\nجى سيناف نيم نيتين ماشج جى\nسيسوتيم مارين إير إب إم إبشا إنسوتيم أووه إى إيرى إن نيك إيف آنجيليون إثؤواب خين نى طفه إنتى نى\nإثؤواب إنتاك.",
-     "arabic": "أما انتم فطوبي لأعينكم\nلأنها تبصر ولآذانكم لأنها\nتسمع فلنستحق أن\nنسمع ونعمل باناجيلك\nالمقدسة بطلبات\nقديسيك"
-    },
-    {
      "id": "M253",
      "role": "rubric",
      "coptic": "",
@@ -7159,6 +7167,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   }
 
   function itemHTML(it) {
+    if (it && it.slotReading) return readingSlotHTML(it.slotReading);
     var role = it.role || '';
     var arabic = it.arabic || '';
     /* الروبرك (إرشادات الطقس): سطر هادي مايل من غير شيب دور */
@@ -7238,7 +7247,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
 
   function readerHTML(service) {
     var seenKholagy = false;
-    var sections = sectionsFor(service).map(function (sec) {
+    var sections = applyReadingSlots(service, sectionsFor(service)).map(function (sec) {
       var items = (sec.items || []).map(function (it) {
         return itemHTML(it);
       }).join('');
@@ -7812,15 +7821,16 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   }
 
   function fillQatamars() {
+    fillReadingSlots();
+    var ws = gospelWriter();
+    if (ws) Array.prototype.forEach.call(document.querySelectorAll('[data-gospelwriter]'), function (el) {
+      el.textContent = ws;
+    });
     var els = document.querySelectorAll('[data-qatamars]');
     if (!els.length) return;
     var ref = gospelRef();
     if (!ref) return;
     Array.prototype.forEach.call(els, function (el) { el.textContent = ref; });
-    var ws = gospelWriter();
-    if (ws) Array.prototype.forEach.call(document.querySelectorAll('[data-gospelwriter]'), function (el) {
-      el.textContent = ws;
-    });
   }
 
   /* ---------- القراءات: مقدمة وخاتمة طقسية ---------- */
@@ -7868,9 +7878,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       return 'مِنْ مَزَامِيرِ تَرَاتِيلِ مُعَلِّمِنَا دَاوُدَ النَّبِيِّ، بَرَكَاتُهُ عَلَى جَمِيعِنَا';
     }
     if (key === 'gospel') {
-      return 'مُبَارَكٌ الآتِي بِاسْمِ الرَّبِّ إِلَهِ القُوَّاتِ، رَبِّنَا وَإِلَهِنَا وَمُخَلِّصِنَا ' +
-        'وَمَلِكِنَا كُلِّنَا، رَبِّنَا يَسُوعَ المَسِيحِ، ابْنِ اللَّهِ الحَيِّ، الَّذِي لَهُ ' +
-        'المَجْدُ الدَّائِمُ إِلَى الأَبَدِ. آمِين';
+      return GOSPEL_INTRO;
     }
     return '';
   }
@@ -7879,6 +7887,13 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   function gospelBook(ref) {
     var b = readingBook(ref);
     return b.replace(/^[0-9\u0660-\u0669]+\s+/, '').trim();
+  }
+
+  function gospelCallRef(ref) {
+    var name = gospelBook(ref);
+    if (!name) return '';
+    return 'قِفُوا بِخَوْفٍ أَمَامَ اللَّهِ، وَأَنْصِتُوا لِسَمَاعِ الإِنْجِيلِ المُقَدَّسِ. ' +
+      'فَصْلٌ مِنْ بِشَارَةِ الإِنْجِيلِ لِمُعَلِّمِنَا مَارِ ' + esc(name);
   }
 
   function gospelCall(day) {
@@ -7890,11 +7905,108 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       'فَصْلٌ مِنْ بِشَارَةِ الإِنْجِيلِ لِمُعَلِّمِنَا مَارِ ' + esc(name);
   }
 
+  var GOSPEL_INTRO = 'مُبَارَكٌ الآتِي بِاسْمِ الرَّبِّ إِلَهِ القُوَّاتِ، رَبِّنَا وَإِلَهِنَا وَمُخَلِّصِنَا ' +
+    'وَمَلِكِنَا كُلِّنَا، رَبِّنَا يَسُوعَ المَسِيحِ، ابْنِ اللَّهِ الحَيِّ، الَّذِي لَهُ ' +
+    'المَجْدُ الدَّائِمُ إِلَى الأَبَدِ. آمِين';
+
   var BISHOP_INTRO = 'فَلْيَرْفَعُوهُ فِي كَنِيسَةِ شَعْبِهِ، وَلْيُبَارِكُوهُ عَلَى مَنَابِرِ الشُّيُوخِ. ' +
     'لِأَنَّهُ جَعَلَ أبوة مِثْلَ الخِرَافِ. يُبْصِرُ المُسْتَقِيمُونَ وَيَفْرَحُونَ. ' +
     'أَقْسَمَ الرَّبُّ وَلَنْ يَنْدَمَ أَنَّكَ أَنْتَ هُوَ الكَاهِنُ إِلَى الأَبَدِ عَلَى طَقْسِ مَلْكِي صَادِقٍ. ' +
     'الرَّبُّ عَنْ يَمِينِكَ يَا أَبَانَا القِدِّيسُ البَطْرِيَرْكُ البَابَا المُعَظَّمُ الأَنْبَا (...). ' +
     'وَأَبُونَا الأُسْقُفُ (المُطْرَانُ) الأَنْبَا (...). الرَّبُّ يَحْفَظُ حَيَاتَكُمَا. الليلويا.';
+
+  /* ---------- القراءات جوه خدمة القداس ---------- */
+  /* مفتاح الخدمة -> مكان العنوان الجديد ومكان كارت القراءة */
+  var READING_SLOTS = {
+    'raf3-bakhour-bakar': [
+      { before: 'M229', heading: 'أوشية الإنجيل', key: 'engil' },
+      { after: 'M240', reading: 'psalm' },
+      { after: 'M250', reading: 'gospel' }
+    ],
+    'raf3-bakhour-3asheya': [
+      { before: 'M209', heading: 'أوشية الإنجيل', key: 'engil' },
+      { after: 'M220', reading: 'psalm' },
+      { after: 'M230', reading: 'gospel' }
+    ]
+  };
+
+  var SLOT_LABEL = {
+    pauline: 'البولس', catholic: 'الكاثوليكون', acts: 'الإبركسيس', psalm: 'المزمور', gospel: 'الإنجيل'
+  };
+
+  function readingSlotHTML(key) {
+    return '<details class="reading-slot" data-reading-slot="' + esc(key) + '">' +
+      '<summary><span class="slot-label">قراءة اليوم</span>' +
+      '<span class="slot-ref" data-slot-ref="' + esc(key) + '"></span></summary>' +
+      '<div class="reading-slot-body" data-slot-body="' + esc(key) + '"></div></details>';
+  }
+
+  function applyReadingSlots(service, secs) {
+    var rules = READING_SLOTS[service.id];
+    if (!rules) return secs;
+    var out = secs.map(function (x) {
+      var copy = {};
+      for (var k in x) copy[k] = x[k];
+      copy.items = (x.items || []).slice();
+      return copy;
+    });
+    rules.forEach(function (rule) {
+      var i, j;
+      if (rule.heading && rule.before) {
+        for (i = 0; i < out.length; i++) {
+          var at = -1;
+          for (j = 0; j < out[i].items.length; j++) {
+            if (out[i].items[j].id === rule.before) { at = j; break; }
+          }
+          if (at < 0) continue;
+          var tail = out[i].items.slice(at);
+          out[i].items = out[i].items.slice(0, at);
+          out.splice(i + 1, 0, {
+            id: out[i].id + '-' + (rule.key || 'reading'),
+            title: rule.heading,
+            short: rule.heading,
+            group: out[i].group,
+            items: tail
+          });
+          break;
+        }
+      }
+      if (rule.reading && rule.after) {
+        for (i = 0; i < out.length; i++) {
+          var pos = -1;
+          for (j = 0; j < out[i].items.length; j++) {
+            if (out[i].items[j].id === rule.after) { pos = j; break; }
+          }
+          if (pos < 0) continue;
+          out[i].items.splice(pos + 1, 0, { id: 'slot-' + rule.reading, slotReading: rule.reading });
+          break;
+        }
+      }
+    });
+    return out;
+  }
+
+  function fillReadingSlots() {
+    var day = katDay();
+    if (!day || !day.liturgy) return;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-reading-slot]'), function (el) {
+      var key = el.getAttribute('data-reading-slot');
+      var r = day.liturgy[key];
+      if (!r) return;
+      var refEl = el.querySelector('[data-slot-ref]');
+      if (refEl) refEl.textContent = ' — ' + (SLOT_LABEL[key] || '') + ': ' + arabicDigits(r.ref || '');
+      var bodyEl = el.querySelector('[data-slot-body]');
+      if (!bodyEl || bodyEl.getAttribute('data-filled')) return;
+      var intro = (key === 'gospel') ? '' : readingIntro(key, r.ref);
+      var txt = (KAT.texts && KAT.texts[r.t]) || '';
+      var concl = READING_CONCL[key] || '';
+      bodyEl.innerHTML =
+        (intro ? '<p class="line line--arabic reading-intro">' + esc(intro) + '</p>' : '') +
+        '<p class="line line--arabic">' + esc(txt) + '</p>' +
+        (concl ? '<p class="line line--arabic reading-concl">' + esc(concl) + '</p>' : '');
+      bodyEl.setAttribute('data-filled', '1');
+    });
+  }
 
   var readingOpen = null;
 
@@ -7916,6 +8028,8 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
           'مقدمة بديلة تُقال في حضور الأسقف أو البطريرك (قبل المقدمة الأساسية)</summary>' +
           '<p class="line line--arabic">' + BISHOP_INTRO + '</p></details>' : '') +
         (intro ? '<p class="line line--arabic reading-intro">' + esc(intro) + '</p>' : '') +
+        (k === 'gospel' ? '<p class="line line--arabic readings-call reading-call-in">' +
+          gospelCallRef(r.ref) + '</p>' : '') +
         '<p class="line line--arabic reading-text">' + esc(txt) + '</p>' +
         (concl ? '<p class="line line--arabic reading-concl">' + esc(concl) + '</p>' : '') +
       '</div></article>';
@@ -7941,8 +8055,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     if (pLabel && pLabel !== head) head = head ? head + ' · ' + pLabel : pLabel;
     if (head) out += '<h2 class="section-title"><span>' + esc(arabicDigits(head)) + '</span></h2>';
     if (day.liturgy) {
-      var call = gospelCall(day);
-      if (call) out += '<p class="line line--arabic readings-call">' + call + '</p>';
+
       var order = [['pauline', 'بولس'], ['catholic', 'كاثوليكون'], ['acts', 'إبركسيس'], ['psalm', 'مزمور'], ['gospel', 'إنجيل']];
       out += order.map(function (p) {
         var r = day.liturgy[p[0]];
