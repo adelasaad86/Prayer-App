@@ -6843,7 +6843,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
 
   /* ---------- الحالة ---------- */
   function loadPrefs() {
-    var d = { layers: { coptic: true, arabized: true, arabic: true }, size: 'md', theme: 'light', palette: 'cool', layout: 'rows', flags: {} };
+    var d = { layers: { coptic: true, arabized: true, arabic: true }, size: 'md', theme: 'light', palette: 'cool', layout: 'columns', flags: {} };
     try {
       var raw = localStorage.getItem(STORE_KEY);
       if (!raw) return d;
@@ -7920,11 +7920,13 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   var READING_SLOTS = {
     'raf3-bakhour-bakar': [
       { before: 'M229', heading: 'أوشية الإنجيل', key: 'engil' },
+      { before: 'M240', heading: 'القراءات', key: 'qiraat' },
       { after: 'M240', reading: 'psalm' },
       { after: 'M250', reading: 'gospel' }
     ],
     'raf3-bakhour-3asheya': [
       { before: 'M209', heading: 'أوشية الإنجيل', key: 'engil' },
+      { before: 'M220', heading: 'القراءات', key: 'qiraat' },
       { after: 'M220', reading: 'psalm' },
       { after: 'M230', reading: 'gospel' }
     ]
@@ -7968,6 +7970,20 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
             group: out[i].group,
             items: tail
           });
+          break;
+        }
+      }
+      if (rule.swap) {
+        for (i = 0; i < out.length; i++) {
+          var pa = -1, pb = -1;
+          for (j = 0; j < out[i].items.length; j++) {
+            if (out[i].items[j].id === rule.swap[0]) pa = j;
+            if (out[i].items[j].id === rule.swap[1]) pb = j;
+          }
+          if (pa < 0 || pb < 0) continue;
+          var tmp = out[i].items[pa];
+          out[i].items[pa] = out[i].items[pb];
+          out[i].items[pb] = tmp;
           break;
         }
       }
@@ -8024,12 +8040,12 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
         '<span class="reading-chev">' + icon('chevronDown') + '</span>' +
       '</button>' +
       '<div class="reading-body"' + (open ? '' : ' hidden') + '>' +
+        (k === 'gospel' ? '<p class="line line--arabic readings-call reading-call-in">' +
+          gospelCallRef(r.ref) + '</p>' : '') +
         (k === 'gospel' ? '<details class="reading-alt"><summary>' +
           'مقدمة بديلة تُقال في حضور الأسقف أو البطريرك (قبل المقدمة الأساسية)</summary>' +
           '<p class="line line--arabic">' + BISHOP_INTRO + '</p></details>' : '') +
         (intro ? '<p class="line line--arabic reading-intro">' + esc(intro) + '</p>' : '') +
-        (k === 'gospel' ? '<p class="line line--arabic readings-call reading-call-in">' +
-          gospelCallRef(r.ref) + '</p>' : '') +
         '<p class="line line--arabic reading-text">' + esc(txt) + '</p>' +
         (concl ? '<p class="line line--arabic reading-concl">' + esc(concl) + '</p>' : '') +
       '</div></article>';
