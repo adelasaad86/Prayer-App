@@ -1171,6 +1171,24 @@ body.has-day-bar .reader-head { padding-top: 0; }
   padding: 9px 12px; border-radius: 12px;
   border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--ink);
 }
+.day-date {
+  width: 100%; box-sizing: border-box; font-family: inherit; font-size: 14px;
+  padding: 9px 12px; border-radius: 12px;
+  border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--ink);
+}
+.day-cop { display: flex; gap: 6px; }
+.day-cop__sel, .day-cop__year {
+  font-family: inherit; font-size: 13.5px; padding: 9px 8px; border-radius: 12px;
+  border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--ink);
+  min-width: 0; box-sizing: border-box;
+}
+.day-cop__sel { flex: 1; }
+.day-cop__year { flex: 0 0 82px; text-align: center; }
+.day-apply {
+  width: 100%; margin-top: 12px; padding: 11px 14px; border-radius: 14px;
+  border: 1px solid var(--accent); background: var(--accent); color: #fff;
+  font-family: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
+}
 .day-hint { margin: 8px 2px 0; font-size: 11.5px; color: var(--muted); min-height: 15px; }
 .day-group__label {
   margin: 16px 4px 4px; font-size: 11.5px; font-weight: 600; color: var(--muted);
@@ -6557,6 +6575,9 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   window.CopDate = {
     ready: ready,
     forDate: entry,
+    months: function () { return data().months_ar.slice(); },
+    jdnFromCoptic: jdnFromCoptic,
+    isoOfJdn: isoOfJdn,
     today: function () { return entry(isoLocal(new Date())); },
     dateText: function (e) { return e ? e.coptic : null; },
     /* أجزاء المناسبة: كل جزء {name, note} — note معناها علامة هادية «مش بيتعيد بيها» */
@@ -8573,7 +8594,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     { key: 'pascha', title: 'أيام البصخة',
       ids: ['lazarus', 'palm', 'holy_pascha', 'covenant', 'good_friday', 'holy_saturday'] },
     { key: 'other', title: 'مناسبات تانية',
-      ids: ['nayrouz', 'stmark', 'apostles', 'thomas', 'jonahs_feast'] }
+      ids: ['nayrouz', 'stmark', 'apostles', 'jonahs_feast'] }
   ];
 
   var DAY_LISTS = {};
@@ -8589,20 +8610,34 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
        عشان يوم تغيير التوقيت ما يتشالش من القائمة */
     var day0 = new Date(cy + 283, 8, 1);
     var prevIso = null;
+    var lentSundayN = 0;
+    var LENT_ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع'];
     for (var i = 0; i < 426; i++) {
       var cur = new Date(day0.getFullYear(), day0.getMonth(), day0.getDate() + i);
       var iso = isoOfDate(cur);
       var e = cal.forDate(iso);
       if (e && e.copticYear === cy) {
+        /* الآحاد العادية مش بتتحط في القائمة: اليوم بيحلها التقويم لوحده.
+           بنسيب بس الأحد اللي ليه اسم في الكنيسة: مناسبة مسماة، أو أحد من
+           آحاد الصوم الكبير (بترتيبه). */
         if (cur.getDay() === 0) {
-          /* اسم الأحد = المناسبة اللي عليه بس، مش حالة اليوم (صوم/خماسين) */
-          var sundayName = '';
-          if (e.occasions && e.occasions.length) {
-            sundayName = e.occasions.map(function (o) { return o.name; }).join('، ');
-          } else if (e.extra && e.extra.length) {
-            sundayName = e.extra[0].name;
+          var isLentSunday = !!(e.state && (e.state.id === 'lent' || e.state.id === 'lent_pre_palm'));
+          var ordName = '';
+          if (isLentSunday) {
+            lentSundayN += 1;
+            ordName = 'الأحد ' + (LENT_ORD[lentSundayN - 1] || arabicDigits(String(lentSundayN))) + ' من الصوم';
           }
-          sundays.push({ iso: iso, name: sundayName || 'أحد' });
+          /* الآحاد اللي بتتحط: آحاد الصوم، وأحد الشعانين، وأحد القيامة، وأحد توما.
+             أي مناسبة تانية واقعة يوم أحد مكانها مجموعتها، مش هنا. */
+          var keepIds = { thomas: 1 };
+          var keepName = '';
+          (e.occasions || []).forEach(function (o) {
+            if (keepIds[o.id]) keepName = o.name;
+          });
+          /* أحد الشعانين مش بيتكرر هنا باسم «الأحد السابع»: مكانه أيام البصخة */
+          var hasOcc = !!(e.occasions && e.occasions.length);
+          var sundayName = keepName || (hasOcc ? '' : ordName);
+          if (sundayName) sundays.push({ iso: iso, name: sundayName });
         }
         var found = [];
         (e.occasions || []).forEach(function (o) {
@@ -8650,12 +8685,18 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     '</div>';
 
     html += '<div class="field">' +
-      '<span class="field__label">تاريخ معين</span>' +
-      '<div class="day-input">' +
-        '<input type="date" data-day-input value="' + esc(viewed || '') + '">' +
-        '<button class="sheet__done" data-action="day-apply-input">روح</button>' +
+      '<span class="field__label">التاريخ الميلادي</span>' +
+      '<input type="date" class="day-date" data-day-input value="' + esc(viewed || '') + '">' +
+    '</div>' +
+    '<div class="field">' +
+      '<span class="field__label">التاريخ القبطي</span>' +
+      '<div class="day-cop">' +
+        '<select class="day-cop__sel" data-cop-day>' + dayOptions(ve && ve.month === 13 ? 6 : 30, ve ? ve.day : 1) + '</select>' +
+        '<select class="day-cop__sel" data-cop-month>' + monthOptions(ve ? ve.month : 1) + '</select>' +
+        '<input class="day-cop__year" type="number" inputmode="numeric" data-cop-year value="' + esc(String(ve ? ve.copticYear : '')) + '">' +
       '</div>' +
-      '<p class="day-hint" data-day-hint>' + esc(ve ? ('القبطي: ' + arabicDigits(ve.coptic) + (dayTitle(ve) ? ' — ' + dayTitle(ve) : '')) : '') + '</p>' +
+      '<p class="day-hint" data-day-hint>' + esc(dayTitle(ve)) + '</p>' +
+      '<button class="day-apply" data-action="day-apply">روح لليوم ده</button>' +
     '</div>';
 
     var cy = ve ? ve.copticYear : (te ? te.copticYear : null);
@@ -8692,6 +8733,70 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     return html;
   }
 
+  /* ---------- خانة التاريخ القبطي: يوم / شهر / سنة ---------- */
+  function dayOptions(max, sel) {
+    var out = '';
+    for (var i = 1; i <= max; i++) {
+      out += '<option value="' + i + '"' + (i === +sel ? ' selected' : '') + '>' + arabicDigits(String(i)) + '</option>';
+    }
+    return out;
+  }
+
+  function monthOptions(sel) {
+    var cal = window.CopDate;
+    var months = (cal && cal.months) ? cal.months() : [];
+    var out = '';
+    for (var i = 0; i < months.length; i++) {
+      out += '<option value="' + (i + 1) + '"' + ((i + 1) === +sel ? ' selected' : '') + '>' + esc(months[i]) + '</option>';
+    }
+    return out;
+  }
+
+  function setDayHint(e) {
+    var hint = document.querySelector('[data-day-hint]');
+    if (!hint) return;
+    if (e === null) { hint.textContent = 'اليوم ده مش موجود في الشهر ده'; return; }
+    hint.textContent = e ? dayTitle(e) : '';
+  }
+
+  /* من الميلادي للقبطي */
+  function syncCopticFields(iso) {
+    var cal = window.CopDate;
+    var e = (cal && iso) ? cal.forDate(iso) : null;
+    if (!e) return;
+    var msel = document.querySelector('[data-cop-month]');
+    var dsel = document.querySelector('[data-cop-day]');
+    var yinp = document.querySelector('[data-cop-year]');
+    if (msel) msel.value = String(e.month);
+    if (dsel) dsel.innerHTML = dayOptions(e.month === 13 ? 6 : 30, e.day);
+    if (yinp) yinp.value = String(e.copticYear);
+    setDayHint(e);
+  }
+
+  /* من القبطي للميلادي */
+  function copticFieldsToIso() {
+    var cal = window.CopDate;
+    var dsel = document.querySelector('[data-cop-day]');
+    var msel = document.querySelector('[data-cop-month]');
+    var yinp = document.querySelector('[data-cop-year]');
+    if (!cal || !cal.jdnFromCoptic || !cal.isoOfJdn || !dsel || !msel || !yinp) return null;
+    var d = +dsel.value, m = +msel.value, y = parseInt(yinp.value, 10);
+    if (!(d > 0 && m > 0 && y > 1000)) return null;
+    var iso = cal.isoOfJdn(cal.jdnFromCoptic(y, m, d));
+    var back = cal.forDate(iso);
+    if (!back || back.day !== d || back.month !== m || back.copticYear !== y) return { bad: true };
+    return { iso: iso, e: back };
+  }
+
+  function syncGregorianField() {
+    var r = copticFieldsToIso();
+    if (!r) return;
+    if (r.bad) { setDayHint(null); return; }
+    var ginp = document.querySelector('[data-day-input]');
+    if (ginp) ginp.value = r.iso;
+    setDayHint(r.e);
+  }
+
   function openDaySheet() {
     ensureDayUI();
     var sheet = document.querySelector('[data-day-sheet]');
@@ -8705,14 +8810,28 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     if (sheet) sheet.classList.remove('is-open');
   }
 
+  /* الميلادي بيتغيّر → القبطي يتبعه */
+  document.addEventListener('change', function (ev) {
+    var t = ev.target;
+    if (!t || !t.hasAttribute) return;
+    if (t.hasAttribute('data-day-input')) { syncCopticFields(t.value); return; }
+    if (t.hasAttribute('data-cop-month')) {
+      var dsel = document.querySelector('[data-cop-day]');
+      if (dsel) {
+        var keep = dsel.value;
+        dsel.innerHTML = dayOptions(+t.value === 13 ? 6 : 30, keep);
+      }
+      syncGregorianField();
+      return;
+    }
+    if (t.hasAttribute('data-cop-day') || t.hasAttribute('data-cop-year')) { syncGregorianField(); }
+  });
+
+  /* القبطي بيتغيّر → الميلادي يتبعه */
   document.addEventListener('input', function (ev) {
-    var inp = ev.target;
-    if (!inp || !inp.getAttribute || !inp.hasAttribute('data-day-input')) return;
-    var hint = document.querySelector('[data-day-hint]');
-    if (!hint) return;
-    var cal = window.CopDate;
-    var e = (cal && inp.value) ? cal.forDate(inp.value) : null;
-    hint.textContent = e ? ('القبطي: ' + arabicDigits(e.coptic) + (dayTitle(e) ? ' — ' + dayTitle(e) : '')) : '';
+    var t = ev.target;
+    if (!t || !t.hasAttribute) return;
+    if (t.hasAttribute('data-cop-year')) syncGregorianField();
   });
 
   function render() {
@@ -8809,7 +8928,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     if (action === 'day-today') { closeDaySheet(); setViewedDay(null); return; }
     if (action === 'day-next-sunday') { closeDaySheet(); setViewedDay(nextSundayIso()); return; }
     if (action === 'day-pick') { closeDaySheet(); setViewedDay(el.dataset.iso); return; }
-    if (action === 'day-apply-input') {
+    if (action === 'day-apply') {
       var dayInput = document.querySelector('[data-day-input]');
       if (dayInput && dayInput.value) { closeDaySheet(); setViewedDay(dayInput.value); }
       return;
