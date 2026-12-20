@@ -1118,6 +1118,74 @@ html[dir="ltr"] .switch[aria-checked="true"]::after { transform: translateX(19px
     font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
     color: var(--accent);
   }
+
+/* ---------- منتقي المناسبة ---------- */
+.hero__row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.hero__row .coptic-date { flex: 1; min-width: 0; }
+.day-btn {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px;
+  margin-top: 8px; padding: 6px 11px;
+  border: 1px solid var(--line-strong); border-radius: 999px;
+  background: var(--surface); color: var(--accent);
+  font-size: 11.5px; font-weight: 600; cursor: pointer;
+}
+.day-btn svg { width: 12px; height: 12px; opacity: .75; }
+.day-btn.is-on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.day-btn.is-on svg { opacity: .9; }
+
+.day-bar {
+  flex: 0 0 auto;
+  display: flex; align-items: center; gap: 8px;
+  padding: calc(env(safe-area-inset-top) + 6px) 14px 6px;
+  background: var(--warn-tint);
+  border-bottom: 1px solid var(--accent-line);
+  color: var(--warn); font-size: 11.5px; font-weight: 600; line-height: 1.35;
+}
+.day-bar[hidden] { display: none; }
+.day-bar__icon { flex: 0 0 auto; display: flex; }
+.day-bar__icon svg { width: 14px; height: 14px; }
+.day-bar__text { flex: 1; min-width: 0; }
+.day-bar__back {
+  flex: 0 0 auto; border: 1px solid var(--accent-line); border-radius: 999px;
+  background: var(--surface); color: var(--accent);
+  font-size: 11px; font-weight: 600; padding: 4px 10px; cursor: pointer;
+}
+body.has-day-bar .hero { padding-top: 16px; }
+body.has-day-bar .reader-head { padding-top: 0; }
+
+.sheet--day .sheet__panel { max-height: 88vh; display: flex; flex-direction: column; }
+.day-sheet__body { overflow-y: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
+.day-quick { display: flex; gap: 8px; margin-bottom: 16px; }
+.day-quick__btn {
+  flex: 1; display: flex; flex-direction: column; gap: 3px; align-items: flex-start;
+  padding: 11px 13px; border-radius: 14px;
+  border: 1px solid var(--line-strong); background: var(--surface);
+  font-family: inherit; text-align: start; cursor: pointer;
+}
+.day-quick__btn.is-current { border-color: var(--accent-line); background: var(--accent-tint); }
+.day-quick__title { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.day-quick__sub { font-size: 11px; color: var(--muted); }
+.day-input { display: flex; gap: 8px; align-items: center; }
+.day-input input {
+  flex: 1; min-width: 0; font-family: inherit; font-size: 14px;
+  padding: 9px 12px; border-radius: 12px;
+  border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--ink);
+}
+.day-hint { margin: 8px 2px 0; font-size: 11.5px; color: var(--muted); min-height: 15px; }
+.day-group__label {
+  margin: 16px 4px 4px; font-size: 11.5px; font-weight: 600; color: var(--muted);
+  letter-spacing: .2px;
+}
+.day-row {
+  display: flex; align-items: baseline; gap: 10px; width: 100%;
+  padding: 10px 12px; border: 0; border-radius: 12px;
+  background: transparent; font-family: inherit; text-align: start; cursor: pointer;
+}
+.day-row:active { background: var(--accent-tint); }
+.day-row.is-current { background: var(--accent-tint); }
+.day-row__name { flex: 1; min-width: 0; font-size: 13.5px; color: var(--ink); line-height: 1.35; }
+.day-row__note { display: block; font-size: 10.5px; color: var(--muted); font-weight: 400; }
+.day-row__date { flex: 0 0 auto; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
 </style>
 </head>
 <body>
@@ -7166,7 +7234,8 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       if (extra) sub += ' · ' + arabicDigits(extra);
       return '<a class="card card--primary" href="#/readings">' +
         '<span class="card__icon">' + icon('book') + '</span>' +
-        '<span class="card__text"><span class="card__title">قراءات اليوم</span>' +
+        '<span class="card__text"><span class="card__title">' +
+          (dayIsOverridden() ? ('قراءات ' + copticShort(e)) : 'قراءات اليوم') + '</span>' +
         '<span class="card__sub">' + esc(sub) + '</span></span>' +
         '<span class="card__chev">' + icon('chevronLeft') + '</span></a>';
     })();
@@ -7209,7 +7278,12 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
             '<h1>المنجلية</h1>' +
           '</span>' +
         '</div>' +
-        '<p class="coptic-date" data-coptic-date hidden></p>' +
+        '<div class="hero__row">' +
+          '<p class="coptic-date" data-coptic-date hidden></p>' +
+          '<button class="day-btn" data-day-btn data-action="open-day" aria-haspopup="dialog">' +
+            '<span data-day-btn-label>النهاردة</span>' + icon('chevronDown') +
+          '</button>' +
+        '</div>' +
       '</header>' +
       '<main class="screen__body">' +
         '<div class="group-label">النهاردة</div>' + todayCard +
@@ -8361,11 +8435,285 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     }
     return '<header class="reader-head"><div class="reader-bar">' +
         '<button class="icon-btn" data-action="back" aria-label="رجوع">' + icon('chevronRight') + '</button>' +
-        '<div class="reader-bar__titles"><h1>قراءات اليوم</h1>' +
+        '<div class="reader-bar__titles"><h1>' +
+          (dayIsOverridden() ? ('قراءات ' + copticShort(e)) : 'قراءات اليوم') + '</h1>' +
           (e ? '<p class="coptic-date coptic-date--bar">' + esc(arabicDigits(e.coptic || '')) + '</p>' : '') +
         '</div></div></header>' +
       '<main class="reader reader--readings">' + body + '</main>';
   }
+
+
+  /* ---------- منتقي المناسبة ----------
+     اليوم المعروض واحد للتطبيق كله. كل حاجة بتقرا التقويم بتمر على
+     CopDay.liturgicalIso، فبنلفّها هنا بدل ما نلمس كل شاشة لوحدها.
+     الاختيار في الذاكرة بس — يقفل التطبيق ويفتح يرجع للنهاردة. */
+  var DAY = { iso: null };
+  var dayOriginal = null;
+  (function () {
+    var d = window.CopDay;
+    if (!d || typeof d.liturgicalIso !== 'function') return;
+    dayOriginal = d.liturgicalIso;
+    d.liturgicalIso = function (now) {
+      if (DAY.iso) return DAY.iso;
+      return dayOriginal.call(d, now);
+    };
+  })();
+
+  function realDayIso() {
+    try { return dayOriginal ? dayOriginal.call(window.CopDay, new Date()) : null; }
+    catch (e) { return null; }
+  }
+  function viewedDayIso() { return DAY.iso || realDayIso(); }
+  function dayIsOverridden() { return !!DAY.iso; }
+
+  function setViewedDay(iso) {
+    var real = realDayIso();
+    DAY.iso = (!iso || iso === real) ? null : iso;
+    render();
+  }
+
+  function isoOfDate(d) {
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+
+  /* «٢٩ كيهك» من غير السنة */
+  function copticShort(e) {
+    if (!e) return '';
+    return arabicDigits(String(e.coptic || '').replace(/\s+\d+\s*$/, ''));
+  }
+
+  function dayTitle(e) {
+    var cal = window.CopDate;
+    if (!e || !cal) return '';
+    var t = cal.occasionText ? cal.occasionText(e) : null;
+    if (t) return t;
+    var st = cal.stateText ? cal.stateText(e) : null;
+    if (st) return st;
+    return '';
+  }
+
+  function nextSundayIso() {
+    var base = viewedDayIso();
+    if (!base) return null;
+    var d = new Date(base + 'T12:00:00');
+    var add = (7 - d.getDay()) % 7;
+    if (add === 0) add = 7;
+    d.setDate(d.getDate() + add);
+    return isoOfDate(d);
+  }
+
+  /* ---------- الشريط + الشيت ---------- */
+  function dayBarHTML() {
+    return '<div class="day-bar" data-day-bar hidden>' +
+      '<span class="day-bar__icon">' + icon('info') + '</span>' +
+      '<span class="day-bar__text" data-day-bar-text></span>' +
+      '<button class="day-bar__back" data-action="day-today">رجوع للنهاردة</button>' +
+      '</div>';
+  }
+
+  function daySheetHTML() {
+    return '' +
+      '<div class="sheet sheet--day" data-day-sheet>' +
+        '<div class="sheet__backdrop" data-action="close-day"></div>' +
+        '<div class="sheet__panel">' +
+          '<div class="sheet__grip"></div>' +
+          '<div class="sheet__head"><h2>أنهي يوم؟</h2>' +
+            '<button class="sheet__done" data-action="close-day">تم</button></div>' +
+          '<div class="day-sheet__body" data-day-body></div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function ensureDayUI() {
+    if (!document.querySelector('[data-day-sheet]')) {
+      var holder = document.createElement('div');
+      holder.innerHTML = daySheetHTML();
+      while (holder.firstChild) document.body.appendChild(holder.firstChild);
+    }
+  }
+
+  function mountDayBar() {
+    var app = document.getElementById('app');
+    if (!app || app.querySelector('[data-day-bar]')) return;
+    app.insertAdjacentHTML('afterbegin', dayBarHTML());
+  }
+
+  function paintDayBar() {
+    var label = document.querySelector('[data-day-btn-label]');
+    if (label) label.textContent = dayIsOverridden() ? 'تغيير اليوم' : 'النهاردة';
+    var btn = document.querySelector('[data-day-btn]');
+    if (btn) btn.classList.toggle('is-on', dayIsOverridden());
+    var bar = document.querySelector('[data-day-bar]');
+    if (!bar) return;
+    if (!dayIsOverridden()) {
+      bar.hidden = true;
+      document.body.classList.remove('has-day-bar');
+      return;
+    }
+    var cal = window.CopDate;
+    var e = cal ? cal.forDate(DAY.iso) : null;
+    var nm = dayTitle(e);
+    bar.querySelector('[data-day-bar-text]').textContent =
+      'بتشوف ' + (e ? copticShort(e) : DAY.iso) + (nm ? ' — ' + nm : '') + '، مش النهاردة';
+    bar.hidden = false;
+    document.body.classList.add('has-day-bar');
+  }
+
+  /* ---------- قائمة السنة من تقويم التطبيق نفسه ---------- */
+  var DAY_CATS = [
+    { key: 'lord', title: 'أعياد سيدية',
+      ids: ['nativity', 'circumcision', 'epiphany', 'cana', 'presentation', 'cross_tout',
+            'cross_paramhat', 'annunciation', 'transfiguration', 'entry_egypt',
+            'resurrection', 'ascension', 'pentecost'] },
+    { key: 'theotokos', title: 'أعياد والدة الإله',
+      ids: ['assumption', 'mary_nativity', 'mary_annunciation', 'dormition_mary', 'theotokos_temple'] },
+    { key: 'fast', title: 'أصوام',
+      ids: ['nativity_fast', 'jonahs_fast', 'lent', 'st_marys_fast', 'apostles_fast',
+            'paramoun_nativity', 'paramoun_epiphany'] },
+    { key: 'pascha', title: 'أيام البصخة',
+      ids: ['lazarus', 'palm', 'holy_pascha', 'covenant', 'good_friday', 'holy_saturday'] },
+    { key: 'other', title: 'مناسبات تانية',
+      ids: ['nayrouz', 'stmark', 'apostles', 'thomas', 'jonahs_feast'] }
+  ];
+
+  var DAY_LISTS = {};
+
+  /* بنلف على سنة قبطية كاملة يوم بيوم وناخد اللي التقويم نفسه بيقول عليه
+     مناسبة أو صوم. النتيجة بتتخزن، فبتتحسب مرة واحدة للسنة. */
+  function buildDayList(cy) {
+    if (DAY_LISTS[cy]) return DAY_LISTS[cy];
+    var cal = window.CopDate;
+    var rows = [], sundays = [], lastIdx = {};
+    if (!cal || !cal.forDate) return { rows: rows, sundays: sundays };
+    /* بنمشي بالتقويم المحلي (سنة/شهر/يوم) مش بجمع ٨٦٤٠٠٠٠٠ مللي،
+       عشان يوم تغيير التوقيت ما يتشالش من القائمة */
+    var day0 = new Date(cy + 283, 8, 1);
+    var prevIso = null;
+    for (var i = 0; i < 426; i++) {
+      var cur = new Date(day0.getFullYear(), day0.getMonth(), day0.getDate() + i);
+      var iso = isoOfDate(cur);
+      var e = cal.forDate(iso);
+      if (e && e.copticYear === cy) {
+        if (cur.getDay() === 0) {
+          /* اسم الأحد = المناسبة اللي عليه بس، مش حالة اليوم (صوم/خماسين) */
+          var sundayName = '';
+          if (e.occasions && e.occasions.length) {
+            sundayName = e.occasions.map(function (o) { return o.name; }).join('، ');
+          } else if (e.extra && e.extra.length) {
+            sundayName = e.extra[0].name;
+          }
+          sundays.push({ iso: iso, name: sundayName || 'أحد' });
+        }
+        var found = [];
+        (e.occasions || []).forEach(function (o) {
+          found.push({ id: o.id, name: o.name, note: o.suppressed ? 'مش بيتعيد بيها' : '' });
+        });
+        (e.extra || []).forEach(function (x) {
+          found.push({ id: x.id, name: x.name, note: '' });
+        });
+        if (e.state && e.state.id) found.push({ id: e.state.id, name: e.state.name, note: '' });
+        found.forEach(function (f) {
+          var cat = null;
+          for (var c = 0; c < DAY_CATS.length; c++) {
+            if (DAY_CATS[c].ids.indexOf(f.id) !== -1) { cat = DAY_CATS[c].key; break; }
+          }
+          if (!cat) return;
+          var idx = lastIdx[f.id];
+          if (idx !== undefined && rows[idx].endIso === prevIso) { rows[idx].endIso = iso; return; }
+          rows.push({ id: f.id, name: f.name, note: f.note, cat: cat, iso: iso, endIso: iso });
+          lastIdx[f.id] = rows.length - 1;
+        });
+      }
+      prevIso = iso;
+    }
+    DAY_LISTS[cy] = { rows: rows, sundays: sundays };
+    return DAY_LISTS[cy];
+  }
+
+  function daySheetBody() {
+    var cal = window.CopDate;
+    var today = realDayIso();
+    var viewed = viewedDayIso();
+    var te = (cal && today) ? cal.forDate(today) : null;
+    var ve = (cal && viewed) ? cal.forDate(viewed) : null;
+    var html = '';
+
+    html += '<div class="day-quick">' +
+      '<button class="day-quick__btn' + (dayIsOverridden() ? '' : ' is-current') + '" data-action="day-today">' +
+        '<span class="day-quick__title">النهاردة</span>' +
+        '<span class="day-quick__sub">' + esc(copticShort(te)) + '</span>' +
+      '</button>' +
+      '<button class="day-quick__btn" data-action="day-next-sunday">' +
+        '<span class="day-quick__title">الأحد الجاي</span>' +
+        '<span class="day-quick__sub">' + esc(copticShort(cal ? cal.forDate(nextSundayIso()) : null)) + '</span>' +
+      '</button>' +
+    '</div>';
+
+    html += '<div class="field">' +
+      '<span class="field__label">تاريخ معين</span>' +
+      '<div class="day-input">' +
+        '<input type="date" data-day-input value="' + esc(viewed || '') + '">' +
+        '<button class="sheet__done" data-action="day-apply-input">روح</button>' +
+      '</div>' +
+      '<p class="day-hint" data-day-hint>' + esc(ve ? ('القبطي: ' + arabicDigits(ve.coptic) + (dayTitle(ve) ? ' — ' + dayTitle(ve) : '')) : '') + '</p>' +
+    '</div>';
+
+    var cy = ve ? ve.copticYear : (te ? te.copticYear : null);
+    if (cy) {
+      var list = buildDayList(cy);
+      var groups = DAY_CATS.concat([{ key: 'sunday', title: 'آحاد' }]);
+      groups.forEach(function (g) {
+        var items;
+        if (g.key === 'sunday') {
+          items = list.sundays.map(function (s) { return { iso: s.iso, name: s.name, note: '', endIso: s.iso }; });
+        } else {
+          items = list.rows.filter(function (r) { return r.cat === g.key; })
+            .map(function (r) { return { iso: r.iso, name: r.name, note: r.note, endIso: r.endIso }; });
+        }
+        if (!items.length) return;
+        items.sort(function (a, b) { return a.iso < b.iso ? -1 : a.iso > b.iso ? 1 : 0; });
+        html += '<div class="day-group__label">' + esc(g.title) + '</div>';
+        html += items.map(function (it) {
+          var e = cal.forDate(it.iso);
+          var multi = it.endIso && it.endIso !== it.iso;
+          var range = multi
+            ? ('من ' + copticShort(e) + ' لـ' + copticShort(cal.forDate(it.endIso)))
+            : copticShort(e);
+          return '<button class="day-row' + (it.iso === viewed ? ' is-current' : '') + '"' +
+            ' data-action="day-pick" data-iso="' + esc(it.iso) + '">' +
+            '<span class="day-row__name">' + esc(it.name) +
+              (it.note ? '<span class="day-row__note">' + esc(it.note) + '</span>' : '') +
+            '</span>' +
+            '<span class="day-row__date">' + esc(range) + '</span>' +
+          '</button>';
+        }).join('');
+      });
+    }
+    return html;
+  }
+
+  function openDaySheet() {
+    ensureDayUI();
+    var sheet = document.querySelector('[data-day-sheet]');
+    if (!sheet) return;
+    var body = sheet.querySelector('[data-day-body]');
+    if (body) body.innerHTML = daySheetBody();
+    sheet.classList.add('is-open');
+  }
+  function closeDaySheet() {
+    var sheet = document.querySelector('[data-day-sheet]');
+    if (sheet) sheet.classList.remove('is-open');
+  }
+
+  document.addEventListener('input', function (ev) {
+    var inp = ev.target;
+    if (!inp || !inp.getAttribute || !inp.hasAttribute('data-day-input')) return;
+    var hint = document.querySelector('[data-day-hint]');
+    if (!hint) return;
+    var cal = window.CopDate;
+    var e = (cal && inp.value) ? cal.forDate(inp.value) : null;
+    hint.textContent = e ? ('القبطي: ' + arabicDigits(e.coptic) + (dayTitle(e) ? ' — ' + dayTitle(e) : '')) : '';
+  });
 
   function render() {
     var route = parseHash();
@@ -8395,7 +8743,9 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     }
 
     applyDisplay();
+    mountDayBar();
     paintCopticDate();
+    paintDayBar();
     scheduleDayRepaint();
     initDaySource();
     var readerEl = document.querySelector('.reader');
@@ -8452,6 +8802,16 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
         if (backSvc && backSvc.hub) { location.replace('#/' + backSvc.hub); return; }
       }
       location.replace('#/');
+      return;
+    }
+    if (action === 'open-day') { openDaySheet(); return; }
+    if (action === 'close-day') { closeDaySheet(); return; }
+    if (action === 'day-today') { closeDaySheet(); setViewedDay(null); return; }
+    if (action === 'day-next-sunday') { closeDaySheet(); setViewedDay(nextSundayIso()); return; }
+    if (action === 'day-pick') { closeDaySheet(); setViewedDay(el.dataset.iso); return; }
+    if (action === 'day-apply-input') {
+      var dayInput = document.querySelector('[data-day-input]');
+      if (dayInput && dayInput.value) { closeDaySheet(); setViewedDay(dayInput.value); }
       return;
     }
     if (action === 'open-index') {
