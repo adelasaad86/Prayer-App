@@ -7145,7 +7145,9 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       tasbeha: '<path d="M7 20.6V6.4C7 4.8 8 3.4 9.5 3.4c4 0 7 3.3 7 7.3v9.9"/><path d="M6.4 20.6h11.2"/><path d="M10.6 8.6v12M13.4 11.6v9"/>',
       readings: '<path d="M12 6.6C10 5 7.6 4.6 4.6 4.8v13.1c3-.2 5.4.2 7.4 1.7 2-1.5 4.4-1.9 7.4-1.7V4.8C16.4 4.6 14 5 12 6.6z"/><path d="M12 6.6v13"/>',
       tamagid: '<path d="M4.2 17.8h15.6"/><path d="M4.6 17.8L3.4 8.6l4.9 3.4L12 5.4l3.7 6.6 4.9-3.4-1.2 9.2z"/>',
-      bible: '<path d="M7 3.6h9.4a1.8 1.8 0 0 1 1.8 1.8v15H8.8A1.8 1.8 0 0 1 7 18.6z"/><path d="M7 18.6a1.8 1.8 0 0 1 1.8-1.8h9.4"/><path d="M12.6 6.8v6M10.2 9h4.8"/>'
+      bible: '<path d="M7 3.6h9.4a1.8 1.8 0 0 1 1.8 1.8v15H8.8A1.8 1.8 0 0 1 7 18.6z"/><path d="M7 18.6a1.8 1.8 0 0 1 1.8-1.8h9.4"/><path d="M12.6 6.8v6M10.2 9h4.8"/>',
+      censerMorning: '<circle cx="15" cy="3.4" r="1.1"/><path d="M14.2 4.3l-1.4 5M15.8 4.3l1.4 5"/><path d="M10.6 9.6h8.8"/><path d="M10.8 9.6a4.2 4.2 0 0 0 8.4 0"/><path d="M15 13.8v1.4M12.8 15.4h4.4"/><path d="M2.6 9h6.2"/><path d="M3.9 9a1.8 1.8 0 0 1 3.6 0"/><path d="M5.7 4.6v1.3M2.9 5.8l.9.9M8.5 5.8l-.9.9"/>',
+      censerEvening: '<circle cx="15" cy="3.4" r="1.1"/><path d="M14.2 4.3l-1.4 5M15.8 4.3l1.4 5"/><path d="M10.6 9.6h8.8"/><path d="M10.8 9.6a4.2 4.2 0 0 0 8.4 0"/><path d="M15 13.8v1.4M12.8 15.4h4.4"/><path d="M2.6 15.4h6.2"/><path d="M3.9 15.4a1.8 1.8 0 0 0 3.6 0"/><path d="M5.7 19.8v-1.3M2.9 18.6l.9-.9M8.5 18.6l-.9-.9"/>'
     };
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" ' +
       'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (paths[name] || '') + '</svg>';
@@ -7400,9 +7402,26 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     { title: 'الخولاجي', sub: 'صلوات القداس', icon: 'kholagy' },
     { title: 'التسبحة', sub: 'تسبحة عشية', icon: 'tasbeha' },
     { title: 'القراءات', sub: 'قطمارس اليوم', icon: 'readings', href: '#/readings' },
-    { title: 'الكتاب المقدس', sub: 'العهدين', icon: 'bible' },
-    { title: 'التماجيد', sub: 'تمجيد القديسين', icon: 'tamagid', wide: true }
+    { title: 'الكتاب المقدس', sub: 'العهدين', icon: 'bible' }
   ];
+
+  /* كروت الخدمات الجاهزة (رفع بخور باكر وعشية) — بنقراها من الخدمات نفسها */
+  var HOME_SERVICE_CARDS = {
+    'raf3-bakhour-bakar': { sub: 'بخور الصباح', icon: 'censerMorning' },
+    'raf3-bakhour-3asheya': { sub: 'بخور المساء', icon: 'censerEvening' }
+  };
+
+  function homeCards() {
+    var cards = HOME_SECTIONS.slice();
+    SERVICES.forEach(function (s) {
+      if (s.status !== 'ready' || s.hidden || s.hub) return;
+      var meta = HOME_SERVICE_CARDS[s.id];
+      if (!meta) return;
+      cards.push({ title: s.title, sub: meta.sub, icon: meta.icon, href: '#/reader/' + s.id });
+    });
+    cards.push({ title: 'التماجيد', sub: 'تمجيد القديسين', icon: 'tamagid', wide: true });
+    return cards;
+  }
 
   function homeSectionCard(s) {
     var inner = '<span class="sec-card__icon">' + icon(s.icon) + '</span>' +
@@ -7423,17 +7442,6 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   }
 
   function homeHTML() {
-    var more = SERVICES.filter(function (s) {
-      return s.status === 'ready' && !s.hidden && !s.hub && s.id !== 'agbeya';
-    });
-    var moreHTML = more.map(function (s) {
-      return '<a class="home-row" href="#/reader/' + esc(s.id) + '">' +
-        '<span class="home-row__icon">' + icon('book') + '</span>' +
-        '<span class="home-row__title">' + esc(s.title) + '</span>' +
-        '<span class="home-row__chev">' + icon('chevronLeft') + '</span>' +
-      '</a>';
-    }).join('');
-
     return '' +
       '<header class="home-hero">' +
         '<div class="home-brand">' +
@@ -7458,8 +7466,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
           '<span class="home-cta__chev">' + icon('chevronLeft') + '</span>' +
         '</a>' +
         '<div class="group-label">الأقسام</div>' +
-        '<div class="sec-grid">' + HOME_SECTIONS.map(homeSectionCard).join('') + '</div>' +
-        (moreHTML ? '<div class="group-label">متاح كمان</div><div class="home-more">' + moreHTML + '</div>' : '') +
+        '<div class="sec-grid">' + homeCards().map(homeSectionCard).join('') + '</div>' +
         '<a class="home-about" href="#/about">عن التطبيق</a>' +
       '</main>' +
       tabbar('home');
