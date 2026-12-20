@@ -7921,13 +7921,11 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     'raf3-bakhour-bakar': [
       { before: 'M229', heading: 'أوشية الإنجيل', key: 'engil' },
       { before: 'M240', heading: 'القراءات', key: 'qiraat' },
-      { after: 'M240', reading: 'psalm' },
       { after: 'M250', reading: 'gospel' }
     ],
     'raf3-bakhour-3asheya': [
       { before: 'M209', heading: 'أوشية الإنجيل', key: 'engil' },
       { before: 'M220', heading: 'القراءات', key: 'qiraat' },
-      { after: 'M220', reading: 'psalm' },
       { after: 'M230', reading: 'gospel' }
     ]
   };
@@ -8010,10 +8008,19 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       var r = day.liturgy[key];
       if (!r) return;
       var refEl = el.querySelector('[data-slot-ref]');
-      if (refEl) refEl.textContent = ' — ' + (SLOT_LABEL[key] || '') + ': ' + arabicDigits(r.ref || '');
+      if (refEl) {
+        var extra = '';
+        if (key === 'gospel' && day.liturgy.psalm) extra = ' · المزمور: ' + arabicDigits(day.liturgy.psalm.ref || '');
+        refEl.textContent = ' — ' + (SLOT_LABEL[key] || '') + ': ' + arabicDigits(r.ref || '') + extra;
+      }
       var bodyEl = el.querySelector('[data-slot-body]');
       if (!bodyEl || bodyEl.getAttribute('data-filled')) return;
-      var intro = (key === 'gospel') ? '' : readingIntro(key, r.ref);
+      if (key === 'gospel') {
+        bodyEl.innerHTML = gospelBlockHTML(day);
+        bodyEl.setAttribute('data-filled', '1');
+        return;
+      }
+      var intro = readingIntro(key, r.ref);
       var txt = (KAT.texts && KAT.texts[r.t]) || '';
       var concl = READING_CONCL[key] || '';
       bodyEl.innerHTML =
@@ -8022,6 +8029,26 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
         (concl ? '<p class="line line--arabic reading-concl">' + esc(concl) + '</p>' : '');
       bodyEl.setAttribute('data-filled', '1');
     });
+  }
+
+  var readingDay = null;
+
+  function gospelBlockHTML(day) {
+    var g = day.liturgy && day.liturgy.gospel;
+    if (!g) return '';
+    var ps = day.liturgy.psalm;
+    var out = '<p class="line line--arabic readings-call reading-call-in">' + gospelCallRef(g.ref) + '</p>';
+    if (ps) {
+      out += '<p class="line line--arabic reading-intro">' + esc(readingIntro('psalm', ps.ref)) + '</p>' +
+        '<p class="line line--arabic">' + esc((KAT.texts && KAT.texts[ps.t]) || '') + '</p>' +
+        '<p class="line line--arabic reading-concl">' + esc(READING_CONCL.psalm || '') + '</p>';
+    }
+    out += '<details class="reading-alt"><summary>' +
+      'مقدمة بديلة تُقال في حضور الأسقف أو البطريرك (قبل المقدمة الأساسية)</summary>' +
+      '<p class="line line--arabic">' + BISHOP_INTRO + '</p></details>' +
+      '<p class="line line--arabic reading-intro">' + esc(GOSPEL_INTRO) + '</p>' +
+      '<p class="line line--arabic">' + esc((KAT.texts && KAT.texts[g.t]) || '') + '</p>';
+    return out;
   }
 
   var readingOpen = null;
@@ -8033,6 +8060,10 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     var intro = readingIntro(k, r.ref);
     var concl = READING_CONCL[k] || '';
     var open = readingOpen === k;
+    var composite = (k === 'gospel' && readingDay && readingDay.liturgy && readingDay.liturgy.gospel);
+    if (composite && readingDay.liturgy.psalm) {
+      ref = ref + ' · المزمور: ' + arabicDigits(readingDay.liturgy.psalm.ref || '');
+    }
     return '<article class="item reading reading-card" data-has="arabic" data-reading="' + esc(k) + '" data-open="' + (open ? '1' : '0') + '">' +
       '<button class="reading-head" type="button" data-reading-toggle="' + esc(k) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
         '<span class="role">' + esc(label) + '</span>' +
@@ -8040,14 +8071,10 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
         '<span class="reading-chev">' + icon('chevronDown') + '</span>' +
       '</button>' +
       '<div class="reading-body"' + (open ? '' : ' hidden') + '>' +
-        (k === 'gospel' ? '<p class="line line--arabic readings-call reading-call-in">' +
-          gospelCallRef(r.ref) + '</p>' : '') +
-        (k === 'gospel' ? '<details class="reading-alt"><summary>' +
-          'مقدمة بديلة تُقال في حضور الأسقف أو البطريرك (قبل المقدمة الأساسية)</summary>' +
-          '<p class="line line--arabic">' + BISHOP_INTRO + '</p></details>' : '') +
-        (intro ? '<p class="line line--arabic reading-intro">' + esc(intro) + '</p>' : '') +
-        '<p class="line line--arabic reading-text">' + esc(txt) + '</p>' +
-        (concl ? '<p class="line line--arabic reading-concl">' + esc(concl) + '</p>' : '') +
+        (composite ? gospelBlockHTML(readingDay) :
+          ((intro ? '<p class="line line--arabic reading-intro">' + esc(intro) + '</p>' : '') +
+           '<p class="line line--arabic reading-text">' + esc(txt) + '</p>' +
+           (concl ? '<p class="line line--arabic reading-concl">' + esc(concl) + '</p>' : ''))) +
       '</div></article>';
   }
 
@@ -8072,7 +8099,8 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     if (head) out += '<h2 class="section-title"><span>' + esc(arabicDigits(head)) + '</span></h2>';
     if (day.liturgy) {
 
-      var order = [['pauline', 'بولس'], ['catholic', 'كاثوليكون'], ['acts', 'إبركسيس'], ['psalm', 'مزمور'], ['gospel', 'إنجيل']];
+      readingDay = day;
+      var order = [['pauline', 'بولس'], ['catholic', 'كاثوليكون'], ['acts', 'إبركسيس'], ['gospel', 'إنجيل']];
       out += order.map(function (p) {
         var r = day.liturgy[p[0]];
         return r ? readingCard(p[1], r, p[0]) : '';
