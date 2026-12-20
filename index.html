@@ -1081,6 +1081,43 @@ html[dir="ltr"] .switch[aria-checked="true"]::after { transform: translateX(19px
   .readings-warn svg { width: 20px; height: 20px; flex: none; margin-top: 3px; opacity: .8; }
   .readings-warn p { margin: 0 0 4px; line-height: 1.7; }
   .qatamars-ref { font-weight: 600; }
+  /* ---------- القراءات: المقدمة والنهاية بخط ولون مختلفين + الشاهد ---------- */
+  .line--arabic.reading-intro,
+  .line--arabic.reading-concl {
+    font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+    font-size: calc(15px * var(--scale));
+    font-weight: 500;
+    line-height: 1.8;
+    letter-spacing: 0;
+    color: var(--accent);
+    opacity: 1;
+  }
+  .line--arabic.reading-intro {
+    padding-bottom: 10px;
+    border-bottom: 1px dashed var(--line-strong);
+  }
+  .line--arabic.reading-concl {
+    margin-top: 12px !important;
+    padding-top: 10px;
+    border-top: 1px dashed var(--line-strong);
+    font-weight: 600;
+  }
+  .reading-head .reading-chev { margin-inline-start: auto; }
+  .line--arabic.reading-shahid {
+    font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+    font-size: calc(13px * var(--scale));
+    font-weight: 600;
+    line-height: 1.6;
+    letter-spacing: 0;
+    color: var(--accent-2);
+    margin: 9px 0 7px;
+    opacity: 1;
+  }
+  .line--arabic.readings-call,
+  .line--arabic.reading-call-in {
+    font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+    color: var(--accent);
+  }
 </style>
 </head>
 <body>
@@ -7937,7 +7974,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   function readingSlotHTML(key) {
     return '<details class="reading-slot" data-reading-slot="' + esc(key) + '">' +
       '<summary><span class="slot-label">قراءة اليوم</span>' +
-      '<span class="slot-ref" data-slot-ref="' + esc(key) + '"></span></summary>' +
+      '<span class="slot-ref"> — ' + esc(SLOT_LABEL[key] || '') + '</span></summary>' +
       '<div class="reading-slot-body" data-slot-body="' + esc(key) + '"></div></details>';
   }
 
@@ -8007,12 +8044,6 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       var key = el.getAttribute('data-reading-slot');
       var r = day.liturgy[key];
       if (!r) return;
-      var refEl = el.querySelector('[data-slot-ref]');
-      if (refEl) {
-        var extra = '';
-        if (key === 'gospel' && day.liturgy.psalm) extra = ' · المزمور: ' + arabicDigits(day.liturgy.psalm.ref || '');
-        refEl.textContent = ' — ' + (SLOT_LABEL[key] || '') + ': ' + arabicDigits(r.ref || '') + extra;
-      }
       var bodyEl = el.querySelector('[data-slot-body]');
       if (!bodyEl || bodyEl.getAttribute('data-filled')) return;
       if (key === 'gospel') {
@@ -8025,6 +8056,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       var concl = READING_CONCL[key] || '';
       bodyEl.innerHTML =
         (intro ? '<p class="line line--arabic reading-intro">' + esc(intro) + '</p>' : '') +
+        shahidHTML(r.ref) +
         '<p class="line line--arabic">' + esc(txt) + '</p>' +
         (concl ? '<p class="line line--arabic reading-concl">' + esc(concl) + '</p>' : '');
       bodyEl.setAttribute('data-filled', '1');
@@ -8040,6 +8072,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     var out = '<p class="line line--arabic readings-call reading-call-in">' + gospelCallRef(g.ref) + '</p>';
     if (ps) {
       out += '<p class="line line--arabic reading-intro">' + esc(readingIntro('psalm', ps.ref)) + '</p>' +
+        shahidHTML(ps.ref) +
         '<p class="line line--arabic">' + esc((KAT.texts && KAT.texts[ps.t]) || '') + '</p>' +
         '<p class="line line--arabic reading-concl">' + esc(READING_CONCL.psalm || '') + '</p>';
     }
@@ -8047,32 +8080,36 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       'مقدمة بديلة تُقال في حضور الأسقف أو البطريرك (قبل المقدمة الأساسية)</summary>' +
       '<p class="line line--arabic">' + BISHOP_INTRO + '</p></details>' +
       '<p class="line line--arabic reading-intro">' + esc(GOSPEL_INTRO) + '</p>' +
+      shahidHTML(g.ref) +
       '<p class="line line--arabic">' + esc((KAT.texts && KAT.texts[g.t]) || '') + '</p>';
     return out;
   }
 
   var readingOpen = null;
 
+  /* الشاهد: مرجع القراءة، بيتحط قبل النص بعد الخط المنقط */
+  function shahidHTML(ref) {
+    var r = arabicDigits(String(ref == null ? '' : ref).trim());
+    if (!r) return '';
+    return '<p class="line line--arabic reading-shahid">الشاهد: ' + esc(r) + '</p>';
+  }
+
   function readingCard(label, r, key) {
     var txt = (KAT.texts && KAT.texts[r.t]) || '';
     var k = key || READING_KEY[label] || label;
-    var ref = arabicDigits(r.ref || '');
     var intro = readingIntro(k, r.ref);
     var concl = READING_CONCL[k] || '';
     var open = readingOpen === k;
     var composite = (k === 'gospel' && readingDay && readingDay.liturgy && readingDay.liturgy.gospel);
-    if (composite && readingDay.liturgy.psalm) {
-      ref = ref + ' · المزمور: ' + arabicDigits(readingDay.liturgy.psalm.ref || '');
-    }
     return '<article class="item reading reading-card" data-has="arabic" data-reading="' + esc(k) + '" data-open="' + (open ? '1' : '0') + '">' +
       '<button class="reading-head" type="button" data-reading-toggle="' + esc(k) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
         '<span class="role">' + esc(label) + '</span>' +
-        '<span class="reading-head-ref">' + esc(ref) + '</span>' +
         '<span class="reading-chev">' + icon('chevronDown') + '</span>' +
       '</button>' +
       '<div class="reading-body"' + (open ? '' : ' hidden') + '>' +
         (composite ? gospelBlockHTML(readingDay) :
           ((intro ? '<p class="line line--arabic reading-intro">' + esc(intro) + '</p>' : '') +
+           shahidHTML(r.ref) +
            '<p class="line line--arabic reading-text">' + esc(txt) + '</p>' +
            (concl ? '<p class="line line--arabic reading-concl">' + esc(concl) + '</p>' : ''))) +
       '</div></article>';
