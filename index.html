@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="app-version" content="v38">
+<meta name="app-version" content="v40">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -1559,6 +1559,52 @@ body.has-day-bar .home-hero { padding-top: 14px; }
 }
 .syn-note { margin: 6px 0 2px; font-size: 12px; color: var(--muted); }
 .syn-src { margin: 10px 0 0; font-size: 10.5px; color: var(--muted); }
+.syn-intro {
+  margin: 4px 0 10px; padding: 10px 12px; border-radius: 12px; background: var(--accent-tint);
+}
+.syn-intro__top { display: flex; align-items: flex-start; gap: 8px; }
+.syn-intro__t {
+  flex: 1 1 auto; color: var(--accent); font-weight: 700;
+  font-size: calc(13.5px * var(--scale)); line-height: 1.65;
+}
+.syn-intro__p {
+  margin: 6px 0 0; font-family: 'Noto Naskh Arabic', serif;
+  font-size: calc(13px * var(--scale)); line-height: 1.95; color: var(--ink-soft);
+}
+.syn-pick { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; }
+.syn-step {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; flex: 0 0 auto; padding: 0; border-radius: 9px; cursor: pointer;
+  background: var(--surface); color: var(--accent); border: 1px solid var(--line);
+}
+.syn-step svg { width: 16px; height: 16px; }
+.syn-step:active { background: var(--accent-tint); }
+.syn-sel {
+  flex: 1 1 0; min-width: 0; height: 30px; padding: 0 6px; border-radius: 9px;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+  font-family: inherit; font-size: 12.5px; text-align: center; text-align-last: center;
+  -webkit-appearance: none; appearance: none;
+}
+.syn-today {
+  flex: 0 0 auto; margin: 0; padding: 3px 10px; border-radius: 999px;
+  background: var(--surface); color: var(--accent); border: 1px solid var(--line);
+  cursor: pointer; font-family: inherit; font-size: 11.5px; font-weight: 600;
+}
+.syn-list { margin-top: 4px; }
+.syn-acc { border-top: 1px solid var(--line); }
+.syn-acc:first-child { border-top: 0; }
+.syn-acc__head {
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 11px 0;
+  background: none; border: 0; cursor: pointer; text-align: start;
+  font-family: inherit; font-size: calc(13.5px * var(--scale)); font-weight: 600;
+  color: var(--accent); line-height: 1.65;
+}
+.syn-acc__title { flex: 1 1 auto; }
+.syn-acc__chev { flex: 0 0 auto; color: var(--muted); transition: transform .18s ease; }
+.syn-acc__chev svg { width: 15px; height: 15px; display: block; }
+.syn-acc.is-open .syn-acc__chev { transform: rotate(180deg); }
+.syn-acc__body { padding-bottom: 2px; }
+.syn-acc__body .syn-p:last-child { margin-bottom: 6px; }
 
 /* ---------- تاب العهدين ---------- */
 .bible-part-tab { margin: 4px 0 12px; }
@@ -7918,6 +7964,16 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   }
 
   /* ---------- الراوتر ---------- */
+  /* جذر القسم: أي شاشة جوّه قسم، الرجوع بيرجّع بضغطة واحدة
+     لصفحة القسم الرئيسية (الكتاب المقدس، التماجيد، ...). */
+  var SECTION_ROOTS = { bible: '#/bible', tamagid: '#/tamagid', agbeya: '#/agbeya', readings: '#/readings' };
+  function sectionRoot(h) {
+    var parts = String(h || '').replace(/^#/, '').split('?')[0].split('/').filter(Boolean);
+    var root = SECTION_ROOTS[parts[0]];
+    if (root && parts.length >= 2) return root;
+    return '#/';
+  }
+
   function parseHash() {
     var raw = String(location.hash || '').replace(/^#/, '');
     if (!raw) return { name: 'home' };
@@ -9386,7 +9442,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
      مصدرها موقع الأنبا تكلا، وبتتحمّل أول مرة تفتح القراءات.
      ============================================================ */
   var SYN_URL = './synaxarium-full.json.gz';
-  var SYN = { state: 'idle', data: null, waiters: [] };
+  var SYN = { state: 'idle', data: null, waiters: [], pick: null };
 
   function synDone(ok, text) {
     if (ok) {
@@ -9430,9 +9486,78 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     return SYN.data[String(e.month) + '-' + String(e.day)] || null;
   }
 
-  /* كارت السنكسار: بيتحط تحت قراءات اليوم */
-  function synaxariumCard(e) {
-    if (!e) return '';
+  /* كارت السنكسار: بيتحط تحت قراءات اليوم.
+     كل تذكار مطوي بعنوانه، والضغط عليه بيفتح قصته.
+     وفيه اختيار يوم (أسهم + الشهر واليوم)، فتقدر تشوف سنكسار أي يوم. */
+  var SYN_MONTHS = (window.COPTC_CALENDAR_DATA && window.COPTC_CALENDAR_DATA.months_ar) ||
+    ['توت', 'بابه', 'هاتور', 'كيهك', 'طوبة', 'أمشير', 'برمهات', 'برمودة', 'بشنس', 'بؤونة', 'أبيب', 'مسرى', 'النسئ'];
+  var SYN_MONTH_DAYS = [30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 6];
+  var SYN_ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر',
+    'الحادي عشر', 'الثاني عشر', 'الثالث عشر', 'الرابع عشر', 'الخامس عشر', 'السادس عشر', 'السابع عشر', 'الثامن عشر',
+    'التاسع عشر', 'العشرون', 'الحادي والعشرون', 'الثاني والعشرون', 'الثالث والعشرون', 'الرابع والعشرون',
+    'الخامس والعشرون', 'السادس والعشرون', 'السابع والعشرون', 'الثامن والعشرون', 'التاسع والعشرون', 'الثلاثون'];
+
+  /* مقدمة اليوم زي ما هي في المصدر: النص واحد، اللي بيتغير رقم اليوم
+     واسم الشهر، والفعل: «إستقباله» من أول الشهر لحد ١٥، و«إنقضاؤه» من ١٦ لآخره. */
+  function synIntroTitle(m, d) {
+    return 'اليوم ' + (SYN_ORD[d - 1] || '') + ' من شهر ' + (SYN_MONTHS[m - 1] || '') + ' المبارك';
+  }
+
+  function synIntroText(m, d) {
+    var verb = d <= 15 ? 'إستقباله' : 'إنقضاؤه';
+    return synIntroTitle(m, d) + '، أحسن الله ' + verb +
+      '، وأعاده علينا وعليكم ونحن وأنتم في هدوء واطمئنان، مغفوري الخطايا والآثام والزلات،' +
+      ' من قبل مراحم الرب يا آبائي وإخوتي. آمين.';
+  }
+
+  function synDaysIn(m) { return SYN_MONTH_DAYS[m - 1] || 30; }
+
+  function synToday() {
+    var t = katToday();
+    return (t && t.month && t.day) ? { month: t.month, day: t.day } : null;
+  }
+
+  function synPicked() {
+    if (SYN.pick) return { month: SYN.pick.month, day: SYN.pick.day };
+    return synToday();
+  }
+
+  function synIsToday(sel) {
+    var t = synToday();
+    return !!(t && sel && t.month === sel.month && t.day === sel.day);
+  }
+
+  /* تنقّل يوم ليوم في السنة القبطية (١٢ شهر × ٣٠ + النسيء ٦ = ٣٦٦) */
+  function synStep(sel, dir) {
+    var idx = 0, m = 1, d = 1;
+    for (m = 1; m < sel.month; m++) idx += synDaysIn(m);
+    idx += sel.day - 1;
+    idx = (idx + dir + 366) % 366;
+    for (m = 1; m <= 13; m++) {
+      if (idx < synDaysIn(m)) { d = idx + 1; break; }
+      idx -= synDaysIn(m);
+    }
+    return { month: m, day: d };
+  }
+
+  function synSetPick(m, d) {
+    if (!m || !d) return;
+    var t = synToday();
+    SYN.pick = (t && t.month === m && t.day === d) ? null : { month: m, day: d };
+    synRefresh();
+  }
+
+  /* بنعيد رسم الكارت لوحده، عشان مايتقفلش ولا القراءات تتلخبط */
+  function synRefresh() {
+    var card = document.querySelector('.syn-card');
+    if (!card || !card.parentNode) { render(); return; }
+    var box = document.createElement('div');
+    box.innerHTML = synaxariumCard();
+    var fresh = box.firstChild;
+    if (fresh && fresh.className === 'syn-card') card.parentNode.replaceChild(fresh, card);
+  }
+
+  function synaxariumCard() {
     if (SYN.state !== 'ready') {
       if (SYN.state === 'idle' || SYN.state === 'loading') {
         synLoad(function () { setTimeout(render, 0); });
@@ -9441,18 +9566,55 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       }
       return '';
     }
-    var items = synDayItems(e);
-    if (!items || !items.length) return '';
-    var inner = items.map(function (it) {
-      return '<h4 class="syn-item">' + esc(it.t) + '</h4>' +
-        (it.p || []).map(function (p) { return '<p class="syn-p">' + esc(p) + '</p>'; }).join('');
+    var sel = synPicked();
+    if (!sel) return '';
+    var items = SYN.data[String(sel.month) + '-' + String(sel.day)] || [];
+    var monthOpts = '', dayOpts = '', m, d;
+    for (m = 1; m <= 13; m++) {
+      monthOpts += '<option value="' + m + '"' + (m === sel.month ? ' selected' : '') + '>' +
+        esc(SYN_MONTHS[m - 1] || '') + '</option>';
+    }
+    for (d = 1; d <= synDaysIn(sel.month); d++) {
+      dayOpts += '<option value="' + d + '"' + (d === sel.day ? ' selected' : '') + '>' +
+        arabicDigits(d) + '</option>';
+    }
+    var head = synIntroTitle(sel.month, sel.day);
+    var list = items.map(function (it, i) {
+      return '<div class="syn-acc">' +
+          '<button class="syn-acc__head" type="button" data-syn-item="' + i + '" aria-expanded="false">' +
+            '<span class="syn-acc__title">' + esc(it.t) + '</span>' +
+            '<span class="syn-acc__chev">' + icon('chevronDown') + '</span>' +
+          '</button>' +
+          '<div class="syn-acc__body" hidden>' +
+            (it.p || []).map(function (p) { return '<p class="syn-p">' + esc(p) + '</p>'; }).join('') +
+          '</div>' +
+        '</div>';
     }).join('');
     return '<div class="syn-card">' +
         '<div class="syn-card__head">' + icon('book') +
           '<h3>السنكسار</h3>' +
-          '<span class="syn-count">' + arabicDigits(items.length) + (items.length === 1 ? ' تذكار' : ' تذكارات') + '</span>' +
+          '<span class="syn-count">' + (items.length
+            ? arabicDigits(items.length) + (items.length === 1 ? ' تذكار' : ' تذكارات')
+            : 'مفيش تذكارات') + '</span>' +
         '</div>' +
-        inner +
+        '<div class="syn-intro">' +
+          '<div class="syn-intro__top">' +
+            '<span class="syn-intro__t">' + esc(head) + '</span>' +
+            (synIsToday(sel) ? '' : '<button class="syn-today" type="button" data-syn-today>النهاردة</button>') +
+          '</div>' +
+          '<p class="syn-intro__p">' + esc(synIntroText(sel.month, sel.day)) + '</p>' +
+        '</div>' +
+        '<div class="syn-pick">' +
+          '<button class="syn-step" type="button" data-syn-step="-1" aria-label="اليوم السابق">' +
+            icon('chevronRight') + '</button>' +
+          '<select class="syn-sel" data-syn-month aria-label="الشهر">' + monthOpts + '</select>' +
+          '<select class="syn-sel" data-syn-daynum aria-label="اليوم">' + dayOpts + '</select>' +
+          '<button class="syn-step" type="button" data-syn-step="1" aria-label="اليوم التالي">' +
+            icon('chevronLeft') + '</button>' +
+        '</div>' +
+        (items.length
+          ? '<div class="syn-list">' + list + '</div>'
+          : '<p class="syn-note">مفيش تذكارات محفوظة لليوم ده.</p>') +
         '<p class="syn-src">المصدر: موقع الأنبا تكلا — السنكسار القبطي.</p>' +
       '</div>';
   }
@@ -9483,7 +9645,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
           secs[name].map(function (r) { return readingCard(r.type, r); }).join('');
       }).join('');
     }
-    return out + synaxariumCard(katToday());
+    return out + synaxariumCard();
   }
 
   function readingsMissing(e) {
@@ -10588,7 +10750,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     return bibleHead('#/bible/' + book.part, book.title, sub, BIBLE_SHEET_BTN,
         prev ? '#/bible/' + prev.id : null,
         next ? '#/bible/' + next.id : null, 'book') +
-      '<main class="screen__body">' + body + '</main>' + bibleSheetHTML(book.id);
+      '<main class="screen__body">' + biblePartsTab(book.part) + body + '</main>' + bibleSheetHTML(book.id);
   }
 
   /* ---------- تظليل آيات الكتاب المقدس ----------
@@ -10782,6 +10944,8 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
 
   function render() {
     var route = parseHash();
+    /* لو خرجت من القراءات، كارت السنكسار يرجع لسنكسار النهاردة */
+    if (route.name !== 'readings') SYN.pick = null;
     var app = document.getElementById('app');
     override = readOverride(route.params);
     var curHash = location.hash || '#/';
@@ -10858,17 +11022,36 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   document.addEventListener('click', function (ev) {
     var navBack = ev.target.closest ? ev.target.closest('[data-nav-back]') : null;
     if (navBack) {
-      var fallback = navBack.getAttribute('data-fallback') || '#/';
+      /* ضغطة واحدة بتخرج لصفحة القسم الرئيسية على طول */
       var cur = location.hash || '#/';
-      var to = null;
-      while (NAV.stack.length) {
-        var cand = NAV.stack.pop();
-        if (cand && cand !== cur) { to = cand; break; }
-      }
-      if (to) { NAV.back = true; location.hash = to; }
-      else if (fallback !== cur) { location.hash = fallback; }
+      var root = sectionRoot(cur) || navBack.getAttribute('data-fallback') || '#/';
+      if (root === cur) root = '#/';
+      NAV.stack.length = 0;
+      NAV.back = true;
+      location.hash = root;
       return;
     }
+    /* ---- السنكسار: فتح/قفل تذكار، تنقّل بين الأيام ---- */
+    var synItem = ev.target.closest ? ev.target.closest('[data-syn-item]') : null;
+    if (synItem) {
+      var accBody = synItem.parentNode.querySelector('.syn-acc__body');
+      var wasOpen = synItem.getAttribute('aria-expanded') === 'true';
+      synItem.setAttribute('aria-expanded', wasOpen ? 'false' : 'true');
+      if (synItem.parentNode.classList) synItem.parentNode.classList.toggle('is-open', !wasOpen);
+      if (accBody) accBody.hidden = wasOpen;
+      return;
+    }
+    var synStepBtn = ev.target.closest ? ev.target.closest('[data-syn-step]') : null;
+    if (synStepBtn) {
+      var curSel = synPicked();
+      if (curSel) {
+        var nx = synStep(curSel, parseInt(synStepBtn.getAttribute('data-syn-step'), 10) || 0);
+        synSetPick(nx.month, nx.day);
+      }
+      return;
+    }
+    var synTodayBtn = ev.target.closest ? ev.target.closest('[data-syn-today]') : null;
+    if (synTodayBtn) { SYN.pick = null; synRefresh(); return; }
     var readHead = ev.target.closest ? ev.target.closest('[data-reading-toggle]') : null;
     if (readHead) {
       toggleReading(readHead.getAttribute('data-reading-toggle'));
@@ -11019,6 +11202,20 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     var v = t.closest('.bible-text .verse') || t.closest('.tmg-text .verse');
     if (!v) return;
     hlToggle(v);
+  });
+
+  /* اختيار الشهر أو اليوم من قوائم السنكسار */
+  document.addEventListener('change', function (ev) {
+    var t = ev.target;
+    if (!t || !t.getAttribute) return;
+    var cur = synPicked() || synToday() || { month: 1, day: 1 };
+    if (t.hasAttribute('data-syn-month')) {
+      var m = parseInt(t.value, 10) || 1;
+      var d = Math.min(cur.day, synDaysIn(m));
+      synSetPick(m, d);
+    } else if (t.hasAttribute('data-syn-daynum')) {
+      synSetPick(cur.month, parseInt(t.value, 10) || 1);
+    }
   });
 
   window.addEventListener('hashchange', render);
