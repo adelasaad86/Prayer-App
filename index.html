@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="app-version" content="v33">
+<meta name="app-version" content="v34">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -1539,6 +1539,44 @@ body.has-day-bar .home-hero { padding-top: 14px; }
   box-decoration-break: clone;
 }
 .verse:active { background: var(--accent-tint); }
+
+/* ---------- التماجيد ---------- */
+.tmg-list { display: flex; flex-direction: column; gap: 8px; }
+.tmg-item {
+  display: block; padding: 12px 14px; border-radius: 14px;
+  background: var(--surface); border: 1px solid var(--line);
+  text-decoration: none; color: var(--ink); box-shadow: var(--shadow);
+}
+.tmg-item__t { display: block; font-size: 14.5px; font-weight: 600; line-height: 1.65; }
+.tmg-item__m { display: block; margin-top: 3px; font-size: 11.5px; color: var(--muted); line-height: 1.7; }
+.tmg-count { font-size: 11.5px; color: var(--muted); }
+.tmg-head .reader-bar__titles h1 {
+  white-space: normal; overflow: visible; text-overflow: clip;
+  font-size: 14.5px; line-height: 1.4; display: -webkit-box;
+  -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.tmg-text { text-align: start; padding-top: 2px; }
+.tmg-text .verse { font-size: calc(17px * var(--scale)); line-height: 2.1; margin-bottom: 2px; }
+.tmg-break { height: 10px; }
+.tmg-refrain {
+  margin: 10px 0 12px; padding: 8px 12px; border-radius: 12px;
+  background: var(--accent-tint); color: var(--ink-soft);
+  font-family: 'Noto Naskh Arabic', serif; font-size: calc(15px * var(--scale)); line-height: 1.9;
+}
+.tmg-part-title {
+  margin: 22px 0 10px; font-size: calc(14px * var(--scale)); font-weight: 600;
+  color: var(--accent); text-align: center;
+}
+.tmg-meta-line { font-size: 12px; color: var(--muted); line-height: 1.8; margin: 0 0 4px; text-align: center; }
+.tmg-nav { display: flex; gap: 10px; margin: 26px 0 6px; }
+.tmg-nav a {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 12px 10px; border-radius: 14px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--accent); text-decoration: none;
+  font-size: 12.5px; line-height: 1.5; text-align: center;
+}
+.tmg-nav a svg { width: 15px; height: 15px; flex: 0 0 auto; }
+.tmg-nav a.is-next { border-color: var(--accent-line); }
 
 .bible-nav { display: flex; gap: 10px; margin: 24px 0 6px; }
 .bible-nav a {
@@ -7854,6 +7892,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     var params = new URLSearchParams(bits[1] || '');
     if (parts[0] === 'reader') return { name: 'reader', id: parts[1], params: params };
     if (parts[0] === 'bible') return { name: 'bible', book: parts[1] || null, ch: parts[2] ? parseInt(parts[2], 10) || 0 : 0, params: params };
+    if (parts[0] === 'tamagid') return { name: 'tamagid', ch: parts[1] || null, item: parts[2] || null, params: params };
     if (parts[0] === 'search') return { name: 'search', params: params };
     if (parts[0] === 'readings') return { name: 'readings', params: params };
     if (parts[0] === 'agbeya') return { name: 'agbeya', params: params };
@@ -7993,11 +8032,11 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
      اللي جاهز بيفتح، واللي لسه بيقول «قريبًا» ومش بيفتح. */
   var HOME_SECTIONS = [
     { title: 'الخولاجي', sub: 'صلوات القداس', icon: 'kholagy', wide: true },
-    { title: 'الأجبية', sub: 'صلوات الساعات', icon: 'agpeya', href: '#/agbeya', wide: true },
+    { title: 'الأجبية', sub: 'صلوات السواعي', icon: 'agpeya', href: '#/agbeya', wide: true },
     { title: 'القراءات', sub: 'قطمارس اليوم', icon: 'readings', href: '#/readings' },
     { title: 'الكتاب المقدس', sub: '٣٧ سفر', icon: 'bible', href: '#/bible' },
     { title: 'التسبحة', sub: 'تسبحة عشية', icon: 'tasbeha', wide: true },
-    { title: 'التماجيد', sub: 'تمجيد القديسين', icon: 'tamagid', wide: true }
+    { title: 'التماجيد', sub: 'الدرة الأرثوذكسية', icon: 'tamagid', href: '#/tamagid', wide: true }
   ];
 
   /* كروت البخور بتتحط بعد الخولاجي على طول، وباكر قبل عشية */
@@ -10127,6 +10166,181 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       '</div>';
   }
 
+  /* ============================================================
+     التماجيد — «الدرة الأرثوذكسية»
+     ٨ أبواب، وكل باب فيه مدائحه. البيانات في tamagid.json.gz
+     وبتتحمّل أول مرة يتفتح القسم بس (مش مع فتح التطبيق).
+     ============================================================ */
+  var TMG_URL = './tamagid.json.gz';
+  var TMG = { state: 'idle', data: null, waiters: [] };
+
+  function tmgDone(ok, text) {
+    if (ok) {
+      try { TMG.data = JSON.parse(text); TMG.state = 'ready'; }
+      catch (e) { TMG.state = 'error'; }
+    } else if (TMG.state !== 'ready') {
+      TMG.state = 'error';
+    }
+    var ws = TMG.waiters; TMG.waiters = [];
+    ws.forEach(function (cb) { try { cb(TMG.state === 'ready'); } catch (e) {} });
+  }
+
+  function tmgLoad(cb) {
+    if (TMG.state === 'ready') { if (cb) cb(true); return; }
+    if (cb) TMG.waiters.push(cb);
+    if (TMG.state === 'loading' || TMG.state === 'error' || TMG.state === 'unsupported') return;
+    TMG.state = 'loading';
+    var fallback = function (bytes) {
+      if (!window.PrayerGunzip) { TMG.state = 'unsupported'; tmgDone(false); return; }
+      try { tmgDone(true, window.PrayerGunzip(bytes)); }
+      catch (e) { TMG.state = 'error'; tmgDone(false); }
+    };
+    var inflate = function (bytes) {
+      if (window.DecompressionStream && window.Blob && window.Response) {
+        try {
+          var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+          new Response(stream).text().then(function (t) { tmgDone(true, t); })
+            .catch(function () { fallback(bytes); });
+          return;
+        } catch (e) { /* بنكمل للبديل */ }
+      }
+      fallback(bytes);
+    };
+    if (!window.fetch) { TMG.state = 'unsupported'; tmgDone(false); return; }
+    fetch(TMG_URL).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.arrayBuffer();
+    }).then(function (buf) { inflate(new Uint8Array(buf)); })
+      .catch(function () { TMG.state = 'error'; tmgDone(false); });
+  }
+
+  function tmgChapters() { return (TMG.data && TMG.data.chapters) || []; }
+
+  function tmgChapter(id) {
+    var list = tmgChapters();
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+
+  function tmgItem(chId, itemId) {
+    var ch = tmgChapter(chId);
+    if (!ch) return null;
+    for (var i = 0; i < ch.items.length; i++) if (ch.items[i].id === itemId) return { ch: ch, item: ch.items[i], idx: i };
+    return null;
+  }
+
+  function tmgWaitHTML() {
+    return '<p class="bible-note">بنجهّز المدائح… لحظة.</p>';
+  }
+
+  function tmgFailHTML() {
+    return '<p class="bible-note">التماجيد مش محفوظة على التليفون ولسه محتاجة نت أول مرة تفتحها. جرّب تاني.</p>';
+  }
+
+  /* شاشة أبواب التماجيد */
+  function tmgIndexHTML() {
+    if (TMG.state !== 'ready') {
+      if (TMG.state === 'error' || TMG.state === 'unsupported') {
+        return bibleHead('#/', 'التماجيد', 'الدرة الأرثوذكسية') +
+          '<main class="screen__body">' + tmgFailHTML() + '</main>';
+      }
+      tmgLoad(function () { setTimeout(render, 0); });
+      return bibleHead('#/', 'التماجيد', 'الدرة الأرثوذكسية') +
+        '<main class="screen__body">' + tmgWaitHTML() + '</main>';
+    }
+    var rows = tmgChapters().map(function (c) {
+      var sub = (c.sub ? c.sub + ' · ' : '') + arabicDigits(c.items.length) + ' مديح';
+      return '<a class="card" href="#/tamagid/' + c.id + '">' +
+          '<span class="card__icon">' + icon('tamagid') + '</span>' +
+          '<span class="card__text"><span class="card__title">' + esc(c.title) + '</span>' +
+            '<span class="card__sub">' + esc(sub) + '</span></span>' +
+          '<span class="card__chev">' + icon('chevronLeft') + '</span></a>';
+    }).join('');
+    return bibleHead('#/', 'التماجيد', 'الدرة الأرثوذكسية') +
+      '<main class="screen__body">' +
+        '<div class="group-label">الأبواب</div>' +
+        '<div class="tmg-list">' + rows + '</div>' +
+      '</main>';
+  }
+
+  /* قائمة مدائح باب واحد */
+  function tmgChapterHTML(chId) {
+    if (TMG.state !== 'ready') {
+      if (TMG.state === 'error' || TMG.state === 'unsupported') {
+        return bibleHead('#/tamagid', 'التماجيد', 'الدرة الأرثوذكسية') +
+          '<main class="screen__body">' + tmgFailHTML() + '</main>';
+      }
+      tmgLoad(function () { setTimeout(render, 0); });
+      return bibleHead('#/tamagid', 'التماجيد', 'الدرة الأرثوذكسية') +
+        '<main class="screen__body">' + tmgWaitHTML() + '</main>';
+    }
+    var ch = tmgChapter(chId);
+    if (!ch) return tmgIndexHTML();
+    var rows = ch.items.map(function (it) {
+      var note = (it.meta && it.meta.length) ? String(it.meta[0]) : '';
+      return '<a class="tmg-item" href="#/tamagid/' + ch.id + '/' + it.id + '">' +
+          '<span class="tmg-item__t">' + esc(it.title) + '</span>' +
+          (note ? '<span class="tmg-item__m">' + esc(note) + '</span>' : '') +
+        '</a>';
+    }).join('');
+    return bibleHead('#/tamagid', ch.title, ch.sub) +
+      '<main class="screen__body">' +
+        '<div class="group-label">' + arabicDigits(ch.items.length) + ' مديح</div>' +
+        '<div class="tmg-list">' + rows + '</div>' +
+      '</main>';
+  }
+
+  /* قراءة مديح */
+  function tmgItemHTML(chId, itemId) {
+    if (TMG.state !== 'ready') {
+      if (TMG.state === 'error' || TMG.state === 'unsupported') {
+        return bibleHead('#/tamagid/' + chId, 'التماجيد', '') +
+          '<main class="screen__body">' + tmgFailHTML() + '</main>';
+      }
+      tmgLoad(function () { setTimeout(render, 0); });
+      return bibleHead('#/tamagid/' + chId, 'التماجيد', '') +
+        '<main class="screen__body">' + tmgWaitHTML() + '</main>';
+    }
+    var hit = tmgItem(chId, itemId);
+    if (!hit) return tmgChapterHTML(chId);
+    var ch = hit.ch, it = hit.item, idx = hit.idx;
+    var body = '', n = 0;
+    it.parts.forEach(function (pt) {
+      if (pt.t) body += '<div class="tmg-part-title">' + esc(pt.t) + '</div>';
+      if (pt.r) body += '<p class="tmg-refrain">' + esc(pt.r) + '</p>';
+      (pt.l || []).forEach(function (line) {
+        if (!line) { body += '<div class="tmg-break"></div>'; return; }
+        n += 1;
+        var key = 't:' + it.id + ':' + n;
+        body += '<p class="verse' + (hlColorOf(key) ? ' is-hl' : '') + '" data-hl-key="' + key + '">' + esc(line) + '</p>';
+      });
+    });
+    var meta = (it.meta && it.meta.length)
+      ? '<p class="tmg-meta-line">' + esc(it.meta.join(' · ')) + '</p>' : '';
+    var prev = idx > 0 ? ch.items[idx - 1] : null;
+    var next = idx < ch.items.length - 1 ? ch.items[idx + 1] : null;
+    var nav = '';
+    if (prev) nav += '<a href="#/tamagid/' + ch.id + '/' + prev.id + '">' + icon('chevronRight') + 'السابق</a>';
+    if (next) nav += '<a class="is-next" href="#/tamagid/' + ch.id + '/' + next.id + '">التالي' + icon('chevronLeft') + '</a>';
+    return '<div class="reader-head tmg-head"><div class="reader-bar">' +
+        '<a class="icon-btn" href="#/tamagid/' + ch.id + '" aria-label="رجوع">' + icon('chevronRight') + '</a>' +
+        '<div class="reader-bar__titles"><h1>' + esc(it.title) + '</h1>' +
+          '<p>' + esc(ch.title) + '</p></div>' +
+        '<button class="icon-btn icon-btn--text" data-action="open-sheet" aria-label="حجم الخط والمظهر">Aa</button>' +
+      '</div></div>' +
+      '<main class="screen__body">' +
+        meta +
+        '<article class="bible-text tmg-text">' + body + '</article>' +
+        (nav ? '<nav class="tmg-nav">' + nav + '</nav>' : '') +
+      '</main>' + sheetHTML();
+  }
+
+  function tamagidHTML(route) {
+    if (!route.ch) return tmgIndexHTML();
+    if (!route.item) return tmgChapterHTML(route.ch);
+    return tmgItemHTML(route.ch, route.item);
+  }
+
   /* ---------- الشاشات ---------- */
   function bibleIndexHTML() {
     var pos = biblePosition();
@@ -10451,6 +10665,9 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     } else if (route.name === 'agbeya') {
       app.innerHTML = agbeyaHTML();
       app.dataset.screen = 'agbeya';
+    } else if (route.name === 'tamagid') {
+      app.innerHTML = tamagidHTML(route);
+      app.dataset.screen = 'tamagid';
     } else if (route.name === 'about') {
       app.innerHTML = aboutHTML();
       app.dataset.screen = 'about';
@@ -10645,7 +10862,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   document.addEventListener('click', function (ev) {
     var t = ev.target;
     if (!t || !t.closest) return;
-    var v = t.closest('.bible-text .verse');
+    var v = t.closest('.bible-text .verse') || t.closest('.tmg-text .verse');
     if (!v) return;
     hlToggle(v);
   });
