@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="v20">
+<meta name="app-version" content="v21">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -1689,6 +1689,28 @@ body.has-day-bar .home-hero { padding-top: 14px; }
   box-shadow: inset 0 -2px 0 var(--accent-line);
 }
 .smsg { margin: 10px 4px; font-size: 13px; line-height: 1.85; color: var(--muted); }
+.smore { margin: 14px 0 6px; }
+.smore > summary {
+  list-style: none; cursor: pointer;
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 14px; border-radius: 14px;
+  background: var(--surface-2); border: 1px dashed var(--line-strong);
+  color: var(--ink-soft); font-size: 13px; font-weight: 500;
+}
+.smore > summary::-webkit-details-marker { display: none; }
+.smore > summary::before {
+  content: ''; width: 7px; height: 7px; flex: 0 0 auto;
+  border-right: 1.6px solid var(--muted); border-bottom: 1.6px solid var(--muted);
+  transform: rotate(45deg) translate(-1px, -1px);
+}
+.smore[open] > summary::before { transform: rotate(-135deg) translate(-2px, -2px); }
+.smore__n {
+  margin-inline-start: auto; padding: 1px 9px; border-radius: 999px;
+  background: var(--surface); border: 1px solid var(--line);
+  font-size: 12px; color: var(--accent);
+}
+.smore[open] > summary { border-style: solid; }
+.smore__body { padding-top: 10px; }
 .stips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 2px; }
 .sres__tip {
   padding: 8px 14px; border-radius: 999px;
@@ -10497,28 +10519,99 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     return out;
   }
 
-  function sRun(q) {
-    var terms = sTerms(q);
-    if (!terms.length || !SEARCH.idx) return { terms: terms, ids: [] };
+  /* المطابقة الكاملة: الكلمة زي ما هي */
+  function sExact(terms) {
     var lists = [];
     for (var i = 0; i < terms.length; i++) {
       var l = SEARCH.idx.map[terms[i]];
-      if (!l) return { terms: terms, ids: [] };
+      if (!l) return [];
       lists.push(l);
     }
     lists.sort(function (a, b) { return a.length - b.length; });
     var res = lists[0];
     for (var k = 1; k < lists.length && res.length; k++) res = sAnd(res, lists[k]);
-    return { terms: terms, ids: res };
+    return res;
+  }
+
+  /* الكلمة جوه الكلمة: «بعلزبول» تلاقي «ببعلزبول» */
+  var SEARCH_LOOSE_MAX = 2000;
+  function sSubWords(term) {
+    var out = [];
+    var words = SEARCH.idx.words;
+    for (var i = 0; i < words.length; i++) {
+      var w = words[i];
+      if (w.length >= term.length && w.indexOf(term) >= 0) {
+        out.push(w);
+        if (out.length > SEARCH_LOOSE_MAX) return null;   /* كلمة عامة أوي، مش هنلف عليها */
+      }
+    }
+    return out;
+  }
+
+  function sLoose(terms, have) {
+    var lists = [];
+    for (var i = 0; i < terms.length; i++) {
+      if (terms[i].length < 2) return [];
+      var ws = sSubWords(terms[i]);
+      if (!ws || !ws.length) return [];
+      var set = {};
+      for (var j = 0; j < ws.length; j++) {
+        var p = SEARCH.idx.map[ws[j]];
+        for (var k = 0; k < p.length; k++) set[p[k]] = 1;
+      }
+      var arr = [];
+      for (var key in set) arr.push(+key);
+      arr.sort(function (a, b) { return a - b; });
+      lists.push(arr);
+    }
+    lists.sort(function (a, b) { return a.length - b.length; });
+    var res = lists[0];
+    for (var m = 1; m < lists.length && res.length; m++) res = sAnd(res, lists[m]);
+    var skip = {};
+    for (var h = 0; h < have.length; h++) skip[have[h]] = 1;
+    var out = [];
+    for (var n = 0; n < res.length; n++) if (!skip[res[n]]) out.push(res[n]);
+    return out;
+  }
+
+  function sRun(q) {
+    var terms = sTerms(q);
+    if (!terms.length || !SEARCH.idx) return { terms: terms, ids: [], extra: [] };
+    var ids = sExact(terms);
+    /* الخطوة التانية: الكلمة جوه الكلمة — قايمة لوحدها، مش بتتخلط بالكاملة */
+    var extra = [];
+    if (ids.length < SEARCH_LIMIT) extra = sLoose(terms, ids);
+    return { terms: terms, ids: ids, extra: extra };
+  }
+
+  /* قسم مطوي تحت النتايج الأساسية */
+  function sMoreHTML(ids, terms) {
+    var n = Math.min(ids.length, SEARCH_LIMIT);
+    var rows = '';
+    for (var i = 0; i < n; i++) rows += sResultHTML(ids[i], terms, true);
+    var rest = ids.length > n
+      ? '<p class="smsg">لسه ' + arabicDigits(ids.length - n) + ' نتيجة. جرّب كلمة زيادة عشان تضيّق البحث.</p>'
+      : '';
+    return '<details class="smore">' +
+      '<summary><span>نتايج تانية فيها الكلمة جوه كلمة أطول</span>' +
+      '<span class="smore__n">' + arabicDigits(ids.length) + '</span></summary>' +
+      '<div class="smore__body">' + rows + rest + '</div></details>';
   }
 
   /* ---------- تعليم الكلمة في النص ---------- */
-  function sMark(text, terms) {
+  function sMark(text, terms, loose) {
     var out = '', last = 0, m;
     SEARCH_WORD.lastIndex = 0;
     while ((m = SEARCH_WORD.exec(text))) {
       var w = m[0];
-      if (terms.indexOf(sBare(sNorm(w))) >= 0) {
+      var nw = sBare(sNorm(w));
+      var hit = terms.indexOf(nw) >= 0;
+      if (!hit && loose) {
+        for (var t = 0; t < terms.length; t++) {
+          if (nw.indexOf(terms[t]) >= 0) { hit = true; break; }
+        }
+      }
+      if (hit) {
         out += esc(text.slice(last, m.index)) + '<mark>' + esc(w) + '</mark>';
         last = m.index + w.length;
       }
@@ -10527,7 +10620,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   }
 
   /* ---------- شاشة البحث ---------- */
-  function sResultHTML(id, terms) {
+  function sResultHTML(id, terms, loose) {
     var d = SEARCH.idx.docs[id];
     if (!d) return '';
     var ref, href, text;
@@ -10552,7 +10645,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     }
     return '<a class="sres" href="' + href + '">' +
       '<span class="sres__ref">' + esc(ref) + '</span>' +
-      '<span class="sres__text">' + sMark(text || '', terms) + '</span>' +
+      '<span class="sres__text">' + sMark(text || '', terms, loose) + '</span>' +
       '</a>';
   }
 
@@ -10576,15 +10669,21 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     if (!q) return sTipsHTML();
     var r = sRun(q);
     if (!r.terms.length) return sTipsHTML();
-    if (!r.ids.length) {
+    if (!r.ids.length && !r.extra.length) {
       return '<p class="smsg">مفيش نتائج لـ«' + esc(q) + '».</p>' + sTipsHTML();
     }
-    var n = Math.min(r.ids.length, SEARCH_LIMIT);
-    var out = '<p class="scount">' + arabicDigits(r.ids.length) + ' نتيجة</p>';
-    for (var i = 0; i < n; i++) out += sResultHTML(r.ids[i], r.terms);
-    if (r.ids.length > n) {
-      out += '<p class="smsg">لسه ' + arabicDigits(r.ids.length - n) + ' نتيجة. جرّب كلمة زيادة عشان تضيّق البحث.</p>';
+    var out = '';
+    if (r.ids.length) {
+      var n = Math.min(r.ids.length, SEARCH_LIMIT);
+      out += '<p class="scount">' + arabicDigits(r.ids.length) + ' نتيجة</p>';
+      for (var i = 0; i < n; i++) out += sResultHTML(r.ids[i], r.terms, false);
+      if (r.ids.length > n) {
+        out += '<p class="smsg">لسه ' + arabicDigits(r.ids.length - n) + ' نتيجة. جرّب كلمة زيادة عشان تضيّق البحث.</p>';
+      }
+    } else {
+      out += '<p class="smsg">مفيش نتائج مطابقة تمامًا لـ«' + esc(q) + '».</p>';
     }
+    if (r.extra.length) out += sMoreHTML(r.extra, r.terms);
     return out;
   }
 
