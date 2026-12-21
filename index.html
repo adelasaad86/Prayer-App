@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="v26">
+<meta name="app-version" content="v29">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -8054,6 +8054,20 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       tabbar('home');
   }
 
+  /* ---------- رقم الإصدار ---------- */
+  /* رقم «الإصدار» الظاهر في «عن التطبيق» بيتقرا من meta app-version نفسه،
+     فالتغيير في مكان واحد بس. v29 -> «الإصدار ٢٩»، ولما نطلع Live
+     نخلي الميتا "1" فيظهر «الإصدار ١» من غير أي لمسة تانية. */
+  function appVersionRaw() {
+    var m = document.querySelector('meta[name="app-version"]');
+    return m ? String(m.getAttribute('content') || '').trim() : '';
+  }
+
+  function appVersionLabel() {
+    var v = appVersionRaw().replace(/^v\s*/i, '');
+    return v ? arabicDigits(v) : '—';
+  }
+
   /* ---------- عن التطبيق ---------- */
   function aboutHTML() {
     return '<div class="reader-head"><div class="reader-bar">' +
@@ -8066,17 +8080,16 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
           '<span class="about__mark">' + icon('logo') + '</span>' +
           '<h2>المنجلية</h2>' +
           '<p class="about__tag">الصلوات الليتورجية للكنيسة القبطية الأرثوذكسية</p>' +
-          '<span class="about__ver">الإصدار ١٩</span>' +
+          '<span class="about__ver">الإصدار ' + appVersionLabel() + '</span>' +
           '<p class="about__built">٢٠ ديسمبر ٢٠٢٦، ١١:٥٦ م</p>' +
         '</div>' +
         '<p class="about__p">تطبيق لصلوات الكنيسة القبطية الأرثوذكسية: الأجبية (صلوات الساعات)، ' +
           'الخولاجي (صلوات القداس)، التسبحة، القراءات اليومية، والتماجيد. ' +
           'بيشتغل من غير إنترنت بعد أول فتحة، والنصوص كلها بالعربي.</p>' +
         '<div class="about__block"><h3>المصادر</h3><ul>' +
-          '<li>الخولاجي المطبوع (طبعة المحروق)</li>' +
+          '<li>الطبعة الرابعة - دير السيدة العذراء مريم - المحرق</li>' +
           '<li>موقع الأنبا تكلا — st-takla.org</li>' +
           '<li>الكتاب المقدس — العهد القديم والعهد الجديد، نص موقع الأنبا تكلا</li>' +
-          '<li>القراءات والسنكسار المُدخلين في التطبيق</li>' +
         '</ul></div>' +
         '<div class="about__block"><h3>ملاحظة</h3>' +
           '<p class="about__p">النصوص لسه تحت المراجعة، وأي خطأ أو نقص بيتصلّح في التحديث اللي بعده.</p></div>' +
