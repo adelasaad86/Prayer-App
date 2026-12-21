@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="v9">
+<meta name="app-version" content="v19">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -1487,6 +1487,160 @@ body.has-day-bar .home-hero { padding-top: 14px; }
   text-align: justify;
 }
 .intro__body p:last-child { margin-bottom: 0; }
+
+/* ---------- معاينة v10: تنقّل بين الأسفار ---------- */
+.bible-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+}
+.bible-title h1 { flex: 0 1 auto; min-width: 0; }
+.bible-arrow {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 26px; height: 26px;
+  border-radius: 9px;
+  color: var(--muted);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.bible-arrow:active { background: var(--accent-tint); }
+.bible-arrow svg { width: 15px; height: 15px; display: block; }
+.bible-arrow.is-off { visibility: hidden; }
+.reader-bar__acts { display: flex; align-items: center; gap: 2px; }
+.sheet--bible .sheet__panel { max-height: 80vh; display: flex; flex-direction: column; }
+.bible-sheet__list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 8px 18px;
+  -webkit-overflow-scrolling: touch;
+}
+.bible-sheet__list .idx-row { padding: 10px 10px; }
+.bible-sheet__list .bible-num { width: 30px; height: 30px; flex: 0 0 30px; font-size: 14px; border-radius: 9px; }
+
+/* ---------- معاينة v12: السفر السابق / التالي ---------- */
+.bible-sibs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 14px 0 4px;
+}
+.bible-sibs.is-single { grid-template-columns: 1fr; }
+.bible-sib {
+  padding: 11px 13px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  text-decoration: none;
+}
+.bible-sib__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.bible-sib__label svg { width: 13px; height: 13px; display: block; }
+.bible-sib__title {
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.bible-sib__sub { font-size: 11.5px; color: var(--muted); }
+
+/* ---------- معاينة v14: تابّين في شيت الأسفار ---------- */
+.bible-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 0 12px 8px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--bg, #f6f7f6);
+}
+.bible-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 6px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.bible-tab.is-active { background: var(--surface); color: var(--accent); box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+.bible-tab__n { font-size: 11px; font-weight: 500; opacity: .65; font-variant-numeric: tabular-nums; }
+.bible-pane[hidden] { display: none; }
+
+/* ---------- معاينة v15: زرار «الأسفار» بشكل pill ---------- */
+.bible-pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.bible-pill:active { background: var(--accent-tint); color: var(--accent); }
+.bible-pill svg { width: 15px; height: 15px; display: block; flex: 0 0 auto; }
+.bible-pill__label { display: block; }
+@media (max-width: 380px) {
+  .bible-pill { padding: 0 7px; gap: 3px; font-size: 11px; }
+  .bible-pill svg { width: 14px; height: 14px; }
+}
+@media (max-width: 340px) {
+  .bible-pill__label { display: none; }
+  .bible-pill { width: 34px; padding: 0; }
+}
+
+/* ---------- معاينة v16: زرار «اختار المناسبة» ---------- */
+.day-btn { max-width: 100%; }
+.day-btn [data-day-btn-label] { white-space: nowrap; }
+@media (max-width: 390px) {
+  .day-btn { font-size: 11px; padding: 6px 10px; }
+}
+@media (max-width: 370px) {
+  .day-btn { font-size: 10.5px; padding: 6px 9px; gap: 3px; }
+}
+@media (max-width: 350px) {
+  .day-btn { font-size: 10px; padding: 5px 8px; }
+}
+@media (max-width: 330px) {
+  .day-btn { font-size: 9.5px; padding: 5px 7px; }
+  .day-btn svg { width: 11px; height: 11px; }
+}
+
+.bible-sheet__list .idx-row { text-decoration: none; }
 </style>
 </head>
 <body>
@@ -7651,7 +7805,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
           '<span class="about__mark">' + icon('logo') + '</span>' +
           '<h2>المنجلية</h2>' +
           '<p class="about__tag">الصلوات الليتورجية للكنيسة القبطية الأرثوذكسية</p>' +
-          '<span class="about__ver">الإصدار ٩</span>' +
+          '<span class="about__ver">الإصدار ١٩</span>' +
           '<p class="about__built">٢٠ ديسمبر ٢٠٢٦، ١١:٥٦ م</p>' +
         '</div>' +
         '<p class="about__p">تطبيق لصلوات الكنيسة القبطية الأرثوذكسية: الأجبية (صلوات الساعات)، ' +
@@ -9059,7 +9213,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
 
   function paintDayBar() {
     var label = document.querySelector('[data-day-btn-label]');
-    if (label) label.textContent = 'التقويم';
+    if (label) label.textContent = 'اختار المناسبة';
     var btn = document.querySelector('[data-day-btn]');
     if (btn) btn.classList.toggle('is-on', dayIsOverridden());
     var bar = document.querySelector('[data-day-bar]');
@@ -9478,13 +9632,69 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     try { localStorage.setItem(BIBLE_POS_KEY, JSON.stringify({ book: book, ch: ch })); } catch (e) { /* تجاهل */ }
   }
 
-  function bibleHead(backHref, title, sub, rightHTML) {
+  function bibleHead(backHref, title, sub, rightHTML, prevHref, nextHref, kind) {
+    var what = kind === 'book' ? 'السفر' : 'الإصحاح';
+    function arrow(href, dir, label) {
+      if (!href) return '<span class="bible-arrow is-off"></span>';
+      return '<a class="bible-arrow" href="' + href + '" aria-label="' + label + '">' + icon(dir) + '</a>';
+    }
+    var t = '<h1>' + esc(title) + '</h1>';
+    if (prevHref || nextHref) {
+      t = '<div class="bible-title">' + arrow(prevHref, 'chevronRight', what + ' السابق') + t +
+        arrow(nextHref, 'chevronLeft', what + ' التالي') + '</div>';
+    }
     return '<header class="reader-head"><div class="reader-bar">' +
         '<a class="icon-btn" href="' + backHref + '" aria-label="رجوع">' + icon('chevronRight') + '</a>' +
-        '<div class="reader-bar__titles"><h1>' + esc(title) + '</h1>' +
+        '<div class="reader-bar__titles">' + t +
           (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div>' +
         (rightHTML || '<span class="icon-btn" style="visibility:hidden">' + icon('chevronRight') + '</span>') +
       '</div></header>';
+  }
+
+  var BIBLE_SHEET_BTN = '<button class="bible-pill" data-action="open-bible-sheet" aria-label="كل الأسفار">' +
+    icon('book') + '<span class="bible-pill__label">الأسفار</span></button>';
+
+  function bibleSheetHTML(currentId) {
+    var cur = bibleBook(currentId);
+    var activePart = cur ? cur.part : BIBLE_PARTS[0].id;
+    var tabs = '', panes = '';
+    BIBLE_PARTS.forEach(function (p) {
+      var list = BIBLE_BOOKS.filter(function (b) { return b.part === p.id; });
+      tabs += '<button class="bible-tab' + (p.id === activePart ? ' is-active' : '') +
+        '" type="button" data-bible-tab="' + p.id + '">' + esc(p.title) +
+        '<span class="bible-tab__n">' + arabicDigits(list.length) + '</span></button>';
+      panes += '<div class="bible-pane" data-bible-pane="' + p.id + '"' +
+        (p.id === activePart ? '' : ' hidden') + '>' +
+        list.map(function (b, i) {
+          return '<a class="idx-row' + (b.id === currentId ? ' is-current' : '') + '" href="#/bible/' + b.id +
+            '" data-part="' + p.id + '" data-action="close-bible-sheet">' +
+            '<span class="bible-num">' + arabicDigits(i + 1) + '</span>' +
+            '<span class="idx-row__text"><span class="idx-row__title">' + esc(b.title) + '</span></span></a>';
+        }).join('') + '</div>';
+    });
+    return '<div class="sheet sheet--bible" data-bible-sheet>' +
+        '<div class="sheet__backdrop" data-action="close-bible-sheet"></div>' +
+        '<div class="sheet__panel">' +
+          '<div class="sheet__grip"></div>' +
+          '<div class="sheet__head"><h2>الأسفار</h2>' +
+            '<button class="sheet__done" data-action="close-bible-sheet">تم</button></div>' +
+          '<div class="bible-tabs">' + tabs + '</div>' +
+          '<div class="bible-sheet__list">' + panes + '</div>' +
+        '</div></div>';
+  }
+
+  /* تبديل تاب العهد جوه شيت الأسفار */
+  function bibleSheetTab(sh, partId) {
+    var tabs = sh.querySelectorAll('[data-bible-tab]');
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].classList.toggle('is-active', tabs[i].getAttribute('data-bible-tab') === partId);
+    }
+    var panes = sh.querySelectorAll('[data-bible-pane]');
+    for (var j = 0; j < panes.length; j++) {
+      panes[j].hidden = panes[j].getAttribute('data-bible-pane') !== partId;
+    }
+    var lst = sh.querySelector('.bible-sheet__list');
+    if (lst) lst.scrollTop = 0;
   }
 
   function bibleWaitHTML(book) {
@@ -9553,6 +9763,21 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     return n === 1 ? 'إصحاح واحد' : arabicDigits(n) + ' إصحاح';
   }
 
+  /* السفر اللي جنبه — بس جوه نفس العهد، مش بيعدّي للعهد التاني */
+  function bibleNeighbour(book, delta) {
+    var b = BIBLE_BOOKS[bibleIndex(book.id) + delta];
+    return (b && b.part === book.part) ? b : null;
+  }
+
+  function bibleSibCard(b, dir) {
+    var isPrev = dir === 'prev';
+    return '<a class="card bible-sib" href="#/bible/' + b.id + '">' +
+        '<span class="bible-sib__label">' + icon(isPrev ? 'chevronRight' : 'chevronLeft') +
+          (isPrev ? 'السفر السابق' : 'السفر التالي') + '</span>' +
+        '<span class="bible-sib__title">' + esc(b.title) + '</span>' +
+        '<span class="bible-sib__sub">' + bibleChaptersLabel(b.chapters) + '</span></a>';
+  }
+
   function bibleBookRow(b, i) {
     return '<a class="card bible-row" href="#/bible/' + b.id + '">' +
         '<span class="bible-num">' + arabicDigits(i + 1) + '</span>' +
@@ -9575,7 +9800,9 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
 
   function bibleBookHTML(book) {
     var idx = bibleIndex(book.id);
-    var next = BIBLE_BOOKS[idx + 1];
+    var next = bibleNeighbour(book, 1);
+    var prev = bibleNeighbour(book, -1);
+    var endNote = next ? '' : (book.part === 'ot' ? 'انتهى العهد القديم' : 'انتهى الكتاب');
     if (!bibleCache[book.id] && bibleState[book.id] !== 'error') {
       bibleLoad(book.id, function () { setTimeout(render, 0); });
     }
@@ -9588,15 +9815,19 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
         cells += '<a class="ch-cell' + (ci === chNums.length - 1 ? ' is-last' : '') +
           '" href="#/bible/' + book.id + '/' + cn + '">' + arabicDigits(cn) + '</a>';
       }
+      var sibs = (prev ? bibleSibCard(prev, 'prev') : '') + (next ? bibleSibCard(next, 'next') : '');
       body = bibleIntroHTML(book, bibleCache[book.id]) +
         '<div class="group-label">الإصحاحات</div>' +
         '<div class="ch-grid">' + cells + '</div>' +
-        (next ? '<div class="group-label">السفر اللي بعده</div>' + bibleBookRow(next, idx + 1) : '');
+        (sibs ? '<div class="bible-sibs' + (prev && next ? '' : ' is-single') + '">' + sibs + '</div>' : '');
     } else {
       body = bibleWaitHTML(book);
     }
-    return bibleHead('#/bible/' + book.part, book.title, bibleChaptersLabel(book.chapters)) +
-      '<main class="screen__body">' + body + '</main>';
+    var sub = bibleChaptersLabel(book.chapters) + (endNote ? ' · ' + endNote : '');
+    return bibleHead('#/bible/' + book.part, book.title, sub, BIBLE_SHEET_BTN,
+        prev ? '#/bible/' + prev.id : null,
+        next ? '#/bible/' + next.id : null, 'book') +
+      '<main class="screen__body">' + body + '</main>' + bibleSheetHTML(book.id);
   }
 
   function bibleChapterHTML(book, ch) {
@@ -9637,15 +9868,38 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     var chTitle = book.chapters === 1 ? book.title : book.title + ' ' + arabicDigits(ch);
     return bibleHead('#/bible/' + book.id, chTitle,
         arabicDigits(verses.length) + ' آية',
-        '<a class="icon-btn" href="#/bible/' + book.id + '" aria-label="الإصحاحات">' + icon('sections') + '</a>') +
+        '<span class="reader-bar__acts">' +
+          '<a class="icon-btn" href="#/bible/' + book.id + '" aria-label="الإصحاحات">' + icon('sections') + '</a>' +
+          BIBLE_SHEET_BTN + '</span>',
+        pos > 0 ? '#/bible/' + book.id + '/' + chNums[pos - 1] : null,
+        pos < chNums.length - 1 ? '#/bible/' + book.id + '/' + chNums[pos + 1] : null) +
       '<main class="screen__body">' +
         '<article class="bible-text">' + paras + '</article>' +
         (nav ? '<nav class="bible-nav">' + nav + '</nav>' : '') +
         after +
-      '</main>';
+      '</main>' + bibleSheetHTML(book.id);
+  }
+
+  /* لو اسم السفر طويل والمساحة ضيقة: صغّر خط العنوان شوية بدل ما يتقطع */
+  function bibleFitTitle() {
+    if (!document.querySelector('.bible-pill')) return;
+    var h = document.querySelector('.reader-bar__titles h1');
+    if (!h) return;
+    var size = 17, guard = 0;
+    h.style.fontSize = '';
+    while (h.scrollWidth > h.clientWidth && size > 12.5 && guard++ < 20) {
+      size -= 0.5;
+      h.style.fontSize = size + 'px';
+    }
+    if (size < 17 && size > 12.5) h.style.fontSize = (size - 0.25) + 'px';
   }
 
   function bibleHTML(route) {
+    setTimeout(bibleFitTitle, 0);
+    setTimeout(bibleFitTitle, 400);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () { setTimeout(bibleFitTitle, 0); });
+    }
     if (!route.book) return bibleIndexHTML();
     if (route.book === 'ot' || route.book === 'nt') return biblePartHTML(route.book);
     var book = bibleBook(route.book);
@@ -9669,6 +9923,36 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       var open = intro.getAttribute('aria-expanded') === 'true';
       intro.setAttribute('aria-expanded', open ? 'false' : 'true');
       if (box) box.hidden = open;
+      return;
+    }
+    var openS = ev.target.closest ? ev.target.closest('[data-action="open-bible-sheet"]') : null;
+    if (openS) {
+      var sh = document.querySelector('[data-bible-sheet]');
+      if (sh) {
+        sh.classList.add('is-open');
+        var cur = sh.querySelector('.idx-row.is-current');
+        var part = cur ? cur.getAttribute('data-part') : null;
+        if (part) bibleSheetTab(sh, part);
+        var lst = sh.querySelector('.bible-sheet__list');
+        if (cur && lst) {
+          var lr = lst.getBoundingClientRect(), cr = cur.getBoundingClientRect();
+          lst.scrollTop += (cr.top - lr.top) - (lst.clientHeight / 2 - cr.height / 2);
+        } else if (lst) {
+          lst.scrollTop = 0;
+        }
+      }
+      return;
+    }
+    var tabBtn = ev.target.closest ? ev.target.closest('[data-bible-tab]') : null;
+    if (tabBtn) {
+      var sheetEl = tabBtn.closest ? tabBtn.closest('[data-bible-sheet]') : null;
+      if (sheetEl) bibleSheetTab(sheetEl, tabBtn.getAttribute('data-bible-tab'));
+      return;
+    }
+    var closeS = ev.target.closest ? ev.target.closest('[data-action="close-bible-sheet"]') : null;
+    if (closeS) {
+      var sh2 = document.querySelector('[data-bible-sheet]');
+      if (sh2) sh2.classList.remove('is-open');
       return;
     }
     var btn = ev.target.closest ? ev.target.closest('[data-bible-retry]') : null;
