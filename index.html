@@ -2,8 +2,8 @@
 <html lang="ar" dir="rtl" data-theme="light" data-size="md" data-layers="coptic arabized arabic">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="v31">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="app-version" content="v33">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -234,6 +234,15 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* منع تحديد/نسخ النص في التطبيق كله (خانات الكتابة بس هي المسموح فيها) */
+html, body {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+input, textarea { -webkit-user-select: text; -moz-user-select: text; user-select: text; }
 html[data-theme="dark"] { --hl-tint: rgba(230, 176, 60, .16); --hl-edge: #E2B54C; }
 html[data-season="black"] { --hl-tint: rgba(230, 176, 60, .20); --hl-edge: #E9C05A; }
 html[data-season="black"][data-theme="dark"] { --hl-tint: rgba(230, 176, 60, .17); --hl-edge: #E9C05A; }
@@ -1530,31 +1539,6 @@ body.has-day-bar .home-hero { padding-top: 14px; }
   box-decoration-break: clone;
 }
 .verse:active { background: var(--accent-tint); }
-
-.hl-bar {
-  position: fixed;
-  inset-inline: 0;
-  bottom: calc(78px + env(safe-area-inset-bottom));
-  margin-inline: auto;
-  width: max-content;
-  max-width: calc(100% - 24px);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
-  background: var(--surface);
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  box-shadow: 0 8px 26px rgba(0, 0, 0, .22);
-  z-index: 55;
-}
-.hl-bar[hidden] { display: none; }
-.hl-bar__label { font-size: 12.5px; color: var(--ink-soft); }
-.hl-act {
-  border: 0; background: var(--surface-2); color: var(--ink-soft);
-  font: inherit; font-size: 12.5px; padding: 7px 12px; border-radius: 999px; cursor: pointer;
-}
-.hl-act--done { background: var(--accent); color: #fff; }
 
 .bible-nav { display: flex; gap: 10px; margin: 24px 0 6px; }
 .bible-nav a {
@@ -7732,6 +7716,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       if (saved && typeof saved.seasonal === 'boolean') d.seasonal = saved.seasonal;
       if (saved && saved.flags && typeof saved.flags === 'object') d.flags = saved.flags;
       if (saved && saved.hl && typeof saved.hl === 'object') d.hl = saved.hl;
+      if (saved && typeof saved.hlLast === 'string') d.hlLast = saved.hlLast;
     } catch (e) { /* تجاهل */ }
     return d;
   }
@@ -8004,15 +7989,15 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   }
 
   /* الأقسام بالترتيب اللي على الرئيسية:
-     الخولاجي ← البخور ← الأجبية ← التسبحة ← التماجيد ← القراءات والكتاب.
+     الخولاجي ← البخور ← الأجبية ← القراءات ← الكتاب المقدس ← التسبحة ← التماجيد.
      اللي جاهز بيفتح، واللي لسه بيقول «قريبًا» ومش بيفتح. */
   var HOME_SECTIONS = [
     { title: 'الخولاجي', sub: 'صلوات القداس', icon: 'kholagy', wide: true },
     { title: 'الأجبية', sub: 'صلوات الساعات', icon: 'agpeya', href: '#/agbeya', wide: true },
-    { title: 'التسبحة', sub: 'تسبحة عشية', icon: 'tasbeha', wide: true },
-    { title: 'التماجيد', sub: 'تمجيد القديسين', icon: 'tamagid', wide: true },
     { title: 'القراءات', sub: 'قطمارس اليوم', icon: 'readings', href: '#/readings' },
-    { title: 'الكتاب المقدس', sub: '٣٧ سفر', icon: 'bible', href: '#/bible' }
+    { title: 'الكتاب المقدس', sub: '٣٧ سفر', icon: 'bible', href: '#/bible' },
+    { title: 'التسبحة', sub: 'تسبحة عشية', icon: 'tasbeha', wide: true },
+    { title: 'التماجيد', sub: 'تمجيد القديسين', icon: 'tamagid', wide: true }
   ];
 
   /* كروت البخور بتتحط بعد الخولاجي على طول، وباكر قبل عشية */
@@ -8020,8 +8005,8 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
 
   /* كروت الخدمات الجاهزة (رفع بخور باكر وعشية) — بنقراها من الخدمات نفسها */
   var HOME_SERVICE_CARDS = {
-    'raf3-bakhour-bakar': { sub: 'بخور الصباح', icon: 'censerMorning' },
-    'raf3-bakhour-3asheya': { sub: 'بخور المساء', icon: 'censerEvening' }
+    'raf3-bakhour-bakar': { sub: '', icon: 'censerMorning' },
+    'raf3-bakhour-3asheya': { sub: '', icon: 'censerEvening' }
   };
 
   function homeCards() {
@@ -8054,7 +8039,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   function homeSectionCard(s) {
     var inner = '<span class="sec-card__icon">' + icon(s.icon) + '</span>' +
       '<span class="sec-card__title">' + esc(s.title) + '</span>' +
-      '<span class="sec-card__sub">' + esc(s.sub) + '</span>' +
+      (s.sub ? '<span class="sec-card__sub">' + esc(s.sub) + '</span>' : '') +
       (s.href ? '' : '<span class="badge-soon">قريبًا</span>');
     if (s.href) {
       return '<a class="sec-card' + (s.wide ? ' sec-card--wide' : '') + '" href="' + s.href + '">' + inner + '</a>';
@@ -8135,7 +8120,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
           'الخولاجي (صلوات القداس)، التسبحة، القراءات اليومية، والتماجيد. ' +
           'بيشتغل من غير إنترنت بعد أول فتحة، والنصوص كلها بالعربي.</p>' +
         '<div class="about__block"><h3>المصادر</h3><ul>' +
-          '<li>الطبعة الرابعة - دير السيدة العذراء مريم - المحرق</li>' +
+          '<li>الخولاجي — الطبعة الرابعة - دير السيدة العذراء مريم - المحرق</li>' +
           '<li>موقع الأنبا تكلا — st-takla.org</li>' +
           '<li>الكتاب المقدس — العهد القديم والعهد الجديد، نص موقع الأنبا تكلا</li>' +
         '</ul></div>' +
@@ -8734,6 +8719,45 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   });
   window.addEventListener('pageshow', function () { paintCopticDate(); scheduleDayRepaint(); });
   window.addEventListener('focus', function () { paintCopticDate(); scheduleDayRepaint(); });
+
+  /* ---------- الشاشة تفضل منورة طول ما التطبيق مفتوح ----------
+     Wake Lock لو المتصفح بيدعمها. لو مش مدعومة أو اترفضت، بنكمل عادي
+     من غير أي رسالة. وبنفكها لما التطبيق يروح للخلفية عشان البطارية. */
+  var wakeLockSentinel = null;
+  var wakeLockTried = false;
+
+  function keepAwake() {
+    if (wakeLockTried) return;
+    wakeLockTried = true;
+    try {
+      if (!navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') return;
+      if (document.hidden || wakeLockSentinel) return;
+      navigator.wakeLock.request('screen').then(function (sentinel) {
+        wakeLockSentinel = sentinel;
+        if (sentinel && sentinel.addEventListener) {
+          sentinel.addEventListener('release', function () { wakeLockSentinel = null; });
+        }
+      }).catch(function () { wakeLockSentinel = null; });
+    } catch (e) { /* تجاهل */ }
+  }
+
+  function releaseAwake() {
+    try {
+      if (wakeLockSentinel && typeof wakeLockSentinel.release === 'function') wakeLockSentinel.release();
+    } catch (e) { /* تجاهل */ }
+    wakeLockSentinel = null;
+    wakeLockTried = false;
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) releaseAwake();
+    else { wakeLockTried = false; keepAwake(); }
+  });
+  window.addEventListener('pageshow', function () { wakeLockTried = false; keepAwake(); });
+  /* بعض المتصفحات بترفض الطلب قبل ما المستخدم يلمس الشاشة، فبنعيد المحاولة
+     مع أول لمسة — مرة واحدة بس. */
+  document.addEventListener('pointerdown', function () { wakeLockTried = false; keepAwake(); }, { passive: true });
+  keepAwake();
 
   /* ---------- فهرس الأقسام ---------- */
   function idxRow(target, title, sub, sec, count, full) {
@@ -10106,6 +10130,10 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   /* ---------- الشاشات ---------- */
   function bibleIndexHTML() {
     var pos = biblePosition();
+    /* لو فيه آية مظللة، «كمّل قرايتك» بيروح على آخر آية اتظللت.
+       ولو مفيش تظليل، بيفضل زي الأول: آخر موضع قراءة. */
+    var last = hlLastTarget();
+    if (last) pos = { book: last.book, ch: last.ch, v: last.v };
     var cont = '';
     if (pos) {
       var pb = bibleBook(pos.book);
@@ -10187,7 +10215,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     var idx = bibleIndex(book.id);
     var next = bibleNeighbour(book, 1);
     var prev = bibleNeighbour(book, -1);
-    var endNote = next ? '' : (book.part === 'ot' ? 'انتهى العهد القديم' : 'انتهى الكتاب');
+    var endNote = next ? '' : (book.part === 'ot' ? 'انتهى العهد القديم' : 'انتهى العهد الجديد');
     if (!bibleCache[book.id] && bibleState[book.id] !== 'error') {
       bibleLoad(book.id, function () { setTimeout(render, 0); });
     }
@@ -10220,7 +10248,6 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
      والنص بيفضل بلونه زي ما هو، وفيه شريط رفيع على جنب الآية.
      المفتاح: "سفر/إصحاح/آية" — بيتحفظ في prefs.hl ويرجع بعد قفل التطبيق. */
   var HL_KEYS = ['y'];            /* لون واحد دلوقتي؛ زوّد مفاتيح هنا لو بقوا أكتر */
-  var hlBarHidden = false;
 
   function hlKeyOf(book, ch, n) { return book + '/' + ch + '/' + n; }
 
@@ -10235,59 +10262,34 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     if (c) el.classList.add('is-hl');
   }
 
-  function hlBar() { return document.querySelector('[data-hl-bar]'); }
-
-  function hlChapterVerses() {
-    var art = document.querySelector('.bible-text');
-    return art ? Array.prototype.slice.call(art.querySelectorAll('.verse')) : [];
-  }
-
-  function hlCount() {
-    var map = prefs.hl || {}, n = 0;
-    hlChapterVerses().forEach(function (v) { if (map[v.getAttribute('data-hl-key') || '']) n++; });
-    return n;
-  }
-
-  function hlSync() {
-    var bar = hlBar();
-    if (!bar) return;
-    var n = hlCount();
-    if (!n || hlBarHidden) { bar.setAttribute('hidden', ''); return; }
-    bar.removeAttribute('hidden');
-    var lab = bar.querySelector('[data-hl-count]');
-    if (lab) {
-      var txt;
-      if (n === 1) txt = 'آية واحدة مظللة';
-      else if (n === 2) txt = 'آيتين مظللتين';
-      else if (n <= 10) txt = arabicDigits(n) + ' آيات مظللة';
-      else txt = arabicDigits(n) + ' آية مظللة';
-      lab.textContent = txt;
-    }
+  /* آخر آية اتظللت — «كمّل قرايتك» بيروح عليها لو لسه مظللة */
+  function hlLastTarget() {
+    var k = prefs.hlLast;
+    if (!k || !(prefs.hl || {})[k]) return null;
+    var p = String(k).split('/');
+    var b = bibleBook(p[0]);
+    var ch = parseInt(p[1], 10), v = parseInt(p[2], 10);
+    if (!b || !ch) return null;
+    return { book: b.id, ch: ch, v: v || 1 };
   }
 
   function hlToggle(el) {
     var key = el.getAttribute('data-hl-key');
     if (!key) return;
     prefs.hl = prefs.hl || {};
-    if (prefs.hl[key]) delete prefs.hl[key]; else prefs.hl[key] = HL_KEYS[0];
-    hlBarHidden = false;
+    var was = !!prefs.hl[key];
+    if (was) {
+      delete prefs.hl[key];
+      if (prefs.hlLast === key) {
+        var rest = Object.keys(prefs.hl);
+        if (rest.length) prefs.hlLast = rest[rest.length - 1]; else delete prefs.hlLast;
+      }
+    } else {
+      prefs.hl[key] = HL_KEYS[0];
+      prefs.hlLast = key;
+    }
     savePrefs();
     hlPaint(el);
-    hlSync();
-  }
-
-  function hlClearChapter() {
-    var map = prefs.hl || {}, n = 0;
-    hlChapterVerses().forEach(function (v) {
-      var k = v.getAttribute('data-hl-key');
-      if (k && map[k]) { delete map[k]; n++; hlPaint(v); }
-    });
-    if (n) {
-      savePrefs();
-      hlBarHidden = true;
-      hlSync();
-      toast('اتشال التظليل من ' + arabicDigits(n) + ' آية');
-    }
   }
 
   function bibleChapterHTML(book, ch, jumpV) {
@@ -10338,11 +10340,6 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
           BIBLE_SHEET_BTN + '</span>',
         pos > 0 ? '#/bible/' + book.id + '/' + chNums[pos - 1] : null,
         pos < chNums.length - 1 ? '#/bible/' + book.id + '/' + chNums[pos + 1] : null) +
-      '<div class="hl-bar" data-hl-bar hidden>' +
-        '<span class="hl-bar__label" data-hl-count></span>' +
-        '<button class="hl-act" data-hl-clear>مسح التظليل</button>' +
-        '<button class="hl-act hl-act--done" data-hl-done>تم</button>' +
-      '</div>' +
       '<main class="screen__body">' +
         '<article class="bible-text">' + paras + '</article>' +
         (nav ? '<nav class="bible-nav">' + nav + '</nav>' : '') +
@@ -10439,7 +10436,6 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     var route = parseHash();
     var app = document.getElementById('app');
     override = readOverride(route.params);
-    hlBarHidden = false;
 
     if (route.name === 'reader') {
       var service = findService(route.id);
@@ -10498,7 +10494,6 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     });
     fillQatamars();
     searchAfterRender(route);
-    hlSync();
   }
 
   /* ---------- الأحداث ---------- */
@@ -10650,10 +10645,6 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   document.addEventListener('click', function (ev) {
     var t = ev.target;
     if (!t || !t.closest) return;
-    var clr = t.closest('[data-hl-clear]');
-    if (clr) { hlClearChapter(); return; }
-    var done = t.closest('[data-hl-done]');
-    if (done) { hlBarHidden = true; hlSync(); return; }
     var v = t.closest('.bible-text .verse');
     if (!v) return;
     hlToggle(v);
