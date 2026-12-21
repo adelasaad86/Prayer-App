@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="app-version" content="v36">
+<meta name="app-version" content="v38">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -1539,6 +1539,34 @@ body.has-day-bar .home-hero { padding-top: 14px; }
   box-decoration-break: clone;
 }
 .verse:active { background: var(--accent-tint); }
+
+/* ---------- السنكسار ---------- */
+.syn-card {
+  margin-top: 22px; padding: 14px 14px 10px; border-radius: 16px;
+  background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow);
+}
+.syn-card__head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.syn-card__head svg { width: 17px; height: 17px; color: var(--accent); flex: 0 0 auto; }
+.syn-card__head h3 { margin: 0; font-size: 14.5px; color: var(--ink); }
+.syn-count { margin-inline-start: auto; font-size: 11px; color: var(--muted); }
+.syn-item {
+  margin: 14px 0 6px; font-size: calc(13.5px * var(--scale)); font-weight: 600;
+  color: var(--accent); line-height: 1.7;
+}
+.syn-p {
+  margin: 0 0 8px; font-family: 'Noto Naskh Arabic', serif;
+  font-size: calc(14.5px * var(--scale)); line-height: 1.95; color: var(--ink-soft);
+}
+.syn-note { margin: 6px 0 2px; font-size: 12px; color: var(--muted); }
+.syn-src { margin: 10px 0 0; font-size: 10.5px; color: var(--muted); }
+
+/* ---------- تاب العهدين ---------- */
+.bible-part-tab { margin: 4px 0 12px; }
+.bible-part-tab .seg__btn { text-decoration: none; text-align: center; display: block; padding: 9px 4px; }
+.bible-part-tab .seg__btn.is-on {
+  background: var(--surface); color: var(--accent);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .10);
+}
 
 /* ---------- التماجيد ---------- */
 .tmg-list { display: flex; flex-direction: column; gap: 8px; }
@@ -7698,6 +7726,10 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     cool: { light: '#F1F5F6', dark: '#0B1417' }
   };
 
+  /* كومة التنقل: بتمشي على ترتيب اللي المستخدم دخله فعلاً،
+     والرجوع بيرجع خطوة لورا لحد نقطة البداية. */
+  var NAV = { stack: [], last: null, back: false };
+
   var prefs = loadPrefs();
   var session = { layers: null };  /* اختيار الطبقات جوه القارئ — مش بيتحفظ */
   var override = {};               /* من اللينك، للعرض المباشر */
@@ -9348,6 +9380,83 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     });
   }
 
+  /* ============================================================
+     السنكسار الكامل — كل تذكارات اليوم بقصصها
+     البيانات في synaxarium-full.json.gz (٣٦٦ يوم / ٨٦٧ تذكار)،
+     مصدرها موقع الأنبا تكلا، وبتتحمّل أول مرة تفتح القراءات.
+     ============================================================ */
+  var SYN_URL = './synaxarium-full.json.gz';
+  var SYN = { state: 'idle', data: null, waiters: [] };
+
+  function synDone(ok, text) {
+    if (ok) {
+      try { SYN.data = JSON.parse(text); SYN.state = 'ready'; }
+      catch (e) { SYN.state = 'error'; }
+    } else if (SYN.state !== 'ready') { SYN.state = 'error'; }
+    var ws = SYN.waiters; SYN.waiters = [];
+    ws.forEach(function (cb) { try { cb(SYN.state === 'ready'); } catch (e) {} });
+  }
+
+  function synLoad(cb) {
+    if (SYN.state === 'ready') { if (cb) cb(true); return; }
+    if (cb) SYN.waiters.push(cb);
+    if (SYN.state === 'loading' || SYN.state === 'error' || SYN.state === 'unsupported') return;
+    SYN.state = 'loading';
+    var fallback = function (bytes) {
+      if (!window.PrayerGunzip) { SYN.state = 'unsupported'; synDone(false); return; }
+      try { synDone(true, window.PrayerGunzip(bytes)); } catch (e) { SYN.state = 'error'; synDone(false); }
+    };
+    var inflate = function (bytes) {
+      if (window.DecompressionStream && window.Blob && window.Response) {
+        try {
+          var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+          new Response(stream).text().then(function (t) { synDone(true, t); })
+            .catch(function () { fallback(bytes); });
+          return;
+        } catch (e) { /* بنكمل للبديل */ }
+      }
+      fallback(bytes);
+    };
+    if (!window.fetch) { SYN.state = 'unsupported'; synDone(false); return; }
+    fetch(SYN_URL).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.arrayBuffer();
+    }).then(function (buf) { inflate(new Uint8Array(buf)); })
+      .catch(function () { SYN.state = 'error'; synDone(false); });
+  }
+
+  function synDayItems(e) {
+    if (!e || !SYN.data) return null;
+    return SYN.data[String(e.month) + '-' + String(e.day)] || null;
+  }
+
+  /* كارت السنكسار: بيتحط تحت قراءات اليوم */
+  function synaxariumCard(e) {
+    if (!e) return '';
+    if (SYN.state !== 'ready') {
+      if (SYN.state === 'idle' || SYN.state === 'loading') {
+        synLoad(function () { setTimeout(render, 0); });
+        return '<div class="syn-card"><div class="syn-card__head">' + icon('book') +
+          '<h3>السنكسار</h3></div><p class="syn-note">بيتم تجهيز سنكسار اليوم…</p></div>';
+      }
+      return '';
+    }
+    var items = synDayItems(e);
+    if (!items || !items.length) return '';
+    var inner = items.map(function (it) {
+      return '<h4 class="syn-item">' + esc(it.t) + '</h4>' +
+        (it.p || []).map(function (p) { return '<p class="syn-p">' + esc(p) + '</p>'; }).join('');
+    }).join('');
+    return '<div class="syn-card">' +
+        '<div class="syn-card__head">' + icon('book') +
+          '<h3>السنكسار</h3>' +
+          '<span class="syn-count">' + arabicDigits(items.length) + (items.length === 1 ? ' تذكار' : ' تذكارات') + '</span>' +
+        '</div>' +
+        inner +
+        '<p class="syn-src">المصدر: موقع الأنبا تكلا — السنكسار القبطي.</p>' +
+      '</div>';
+  }
+
   function readingsBody(day) {
     var out = '';
     var head = day.title || '';
@@ -9374,7 +9483,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
           secs[name].map(function (r) { return readingCard(r.type, r); }).join('');
       }).join('');
     }
-    return out;
+    return out + synaxariumCard(katToday());
   }
 
   function readingsMissing(e) {
@@ -10092,7 +10201,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
         arrow(nextHref, 'chevronLeft', what + ' التالي') + '</div>';
     }
     return '<header class="reader-head"><div class="reader-bar">' +
-        '<a class="icon-btn" href="' + backHref + '" aria-label="رجوع">' + icon('chevronRight') + '</a>' +
+        '<button class="icon-btn" data-nav-back data-fallback="' + backHref + '" aria-label="رجوع">' + icon('chevronRight') + '</button>' +
         '<div class="reader-bar__titles">' + t +
           (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div>' +
         (rightHTML || '<span class="icon-btn" style="visibility:hidden">' + icon('chevronRight') + '</span>') +
@@ -10338,7 +10447,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     if (prev) nav += '<a href="#/tamagid/' + ch.id + '/' + prev.id + '">' + icon('chevronRight') + 'السابق</a>';
     if (next) nav += '<a class="is-next" href="#/tamagid/' + ch.id + '/' + next.id + '">التالي' + icon('chevronLeft') + '</a>';
     return '<div class="reader-head tmg-head"><div class="reader-bar">' +
-        '<a class="icon-btn" href="#/tamagid/' + ch.id + '" aria-label="رجوع">' + icon('chevronRight') + '</a>' +
+        '<button class="icon-btn" data-nav-back data-fallback="#/tamagid/' + ch.id + '" aria-label="رجوع">' + icon('chevronRight') + '</button>' +
         '<div class="reader-bar__titles"><h1>' + esc(it.title) + '</h1>' +
           '<p>' + esc(ch.title) + '</p></div>' +
         '<button class="icon-btn icon-btn--text" data-action="open-sheet" aria-label="حجم الخط والمظهر">Aa</button>' +
@@ -10428,6 +10537,15 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
         '<span class="card__chev">' + icon('chevronLeft') + '</span></a>';
   }
 
+  /* تاب العهد التاني: وانت جوه عهد، بتنقل للعهد التاني على طول */
+  function biblePartsTab(activeId) {
+    return '<div class="seg bible-part-tab">' + BIBLE_PARTS.map(function (p) {
+      return '<a class="seg__btn' + (p.id === activeId ? ' is-on' : '') +
+        '" href="' + p.href + '"' + (p.id === activeId ? ' aria-current="true"' : '') + '>' +
+        esc(p.title) + '</a>';
+    }).join('') + '</div>';
+  }
+
   function biblePartHTML(partId) {
     var part = null;
     for (var i = 0; i < BIBLE_PARTS.length; i++) if (BIBLE_PARTS[i].id === partId) part = BIBLE_PARTS[i];
@@ -10436,6 +10554,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     var rows = list.map(bibleBookRow).join('');
     return bibleHead('#/bible', part.title, arabicDigits(list.length) + ' سفرًا') +
       '<main class="screen__body">' +
+        biblePartsTab(partId) +
         '<div class="group-label">الأسفار</div>' + rows +
       '</main>';
   }
@@ -10665,6 +10784,13 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     var route = parseHash();
     var app = document.getElementById('app');
     override = readOverride(route.params);
+    var curHash = location.hash || '#/';
+    if (NAV.back) { NAV.back = false; }
+    else if (NAV.last && NAV.last !== curHash) {
+      NAV.stack.push(NAV.last);
+      if (NAV.stack.length > 40) NAV.stack.shift();
+    }
+    NAV.last = curHash;
 
     if (route.name === 'reader') {
       var service = findService(route.id);
@@ -10730,6 +10856,19 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
 
   /* ---------- الأحداث ---------- */
   document.addEventListener('click', function (ev) {
+    var navBack = ev.target.closest ? ev.target.closest('[data-nav-back]') : null;
+    if (navBack) {
+      var fallback = navBack.getAttribute('data-fallback') || '#/';
+      var cur = location.hash || '#/';
+      var to = null;
+      while (NAV.stack.length) {
+        var cand = NAV.stack.pop();
+        if (cand && cand !== cur) { to = cand; break; }
+      }
+      if (to) { NAV.back = true; location.hash = to; }
+      else if (fallback !== cur) { location.hash = fallback; }
+      return;
+    }
     var readHead = ev.target.closest ? ev.target.closest('[data-reading-toggle]') : null;
     if (readHead) {
       toggleReading(readHead.getAttribute('data-reading-toggle'));
