@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="v24">
+<meta name="app-version" content="v26">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -35,6 +35,11 @@
 :root {
   --radius: 18px;
   --scale: 1;
+  /* الافتراضي = لون التمييز؛ الموسم بيغيّره في بلوكاته */
+  --hero-a: var(--accent);
+  --hero-b: var(--accent-2);
+  --hero-ink: #fff;
+  --hero-shadow: rgba(10, 40, 48, .9);
 }
 
 /* ---------- الطابع الدافئ — فاتح ---------- */
@@ -131,6 +136,83 @@ html[data-palette="cool"][data-theme="dark"] {
   --warn: #E0AE63;
   --warn-tint: rgba(224, 174, 99, .15);
   --shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 12px 30px -18px rgba(0, 0, 0, .9);
+}
+
+/* ============================================================
+   ألوان الستارة — أحمر طول السنة، أسود أسبوع الآلام،
+   أبيض القيامة والخمسين المقدسة.
+   البلوكات دي بعد طابعي دافئ/بارد، فبتغلبهم لما data-season موجود.
+   كل بلوك بيعرّف نفس مجموعة المتغيرات كاملة، عشان مفيش لون
+   بيتسرّب من الطابع اللي تحته.
+   ============================================================ */
+
+html[data-season="red"] {
+  --bg: #F7F0EB; --bg-2: #EEDFDA; --surface: #FFFCFA; --surface-2: #F6E9E5;
+  --ink: #2A1418; --ink-soft: #5A3038; --muted: #957077;
+  --line: rgba(110, 26, 38, .14); --line-strong: rgba(110, 26, 38, .26);
+  --accent: #6E1D26; --accent-2: #93404A;
+  --accent-tint: rgba(110, 29, 38, .09); --accent-line: rgba(110, 29, 38, .28);
+  --coptic: #7B3030; --arabized: #8A5A12; --scrim: rgba(20, 8, 10, .55);
+  --warn: #A8661C; --warn-tint: rgba(168, 102, 28, .13);
+  --shadow: 0 1px 2px rgba(70, 15, 22, .06), 0 10px 26px -16px rgba(70, 15, 22, .40);
+  --hero-a: #6E1D26; --hero-b: #93404A; --hero-ink: #FFF6F2; --hero-shadow: rgba(70, 12, 20, .55);
+}
+html[data-season="red"][data-theme="dark"] {
+  --bg: #141011; --bg-2: #0C0909; --surface: #1D1718; --surface-2: #251D1E;
+  --ink: #F4E9E6; --ink-soft: #CDB7B4; --muted: #9B8481;
+  --line: rgba(255, 220, 214, .11); --line-strong: rgba(255, 220, 214, .22);
+  --accent: #B0525C; --accent-2: #C9767E;
+  --accent-tint: rgba(176, 82, 92, .15); --accent-line: rgba(176, 82, 92, .36);
+  --coptic: #D9A7A0; --arabized: #C79A78; --scrim: rgba(0, 0, 0, .66);
+  --warn: #E0A45C; --warn-tint: rgba(224, 164, 92, .15);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 12px 28px -18px rgba(0, 0, 0, .85);
+  --hero-a: #7E2A34; --hero-b: #A05059; --hero-ink: #FFF3EF; --hero-shadow: rgba(0, 0, 0, .75);
+}
+
+html[data-season="black"] {
+  --bg: #17171A; --bg-2: #0D0D0F; --surface: #212125; --surface-2: #292930;
+  --ink: #F1EEE9; --ink-soft: #C4C0B8; --muted: #94908A;
+  --line: rgba(255, 252, 244, .10); --line-strong: rgba(255, 252, 244, .20);
+  --accent: #A8874F; --accent-2: #C4A469;
+  --accent-tint: rgba(168, 135, 79, .16); --accent-line: rgba(168, 135, 79, .38);
+  --coptic: #D8C49A; --arabized: #C9B183; --scrim: rgba(0, 0, 0, .70);
+  --warn: #DDA766; --warn-tint: rgba(221, 167, 102, .15);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .40), 0 12px 28px -18px rgba(0, 0, 0, .90);
+  --hero-a: #1C1C1F; --hero-b: #33333A; --hero-ink: #FFFBF2; --hero-shadow: rgba(0, 0, 0, .80);
+}
+html[data-season="black"][data-theme="dark"] {
+  --bg: #0A0A0B; --bg-2: #050506; --surface: #141416; --surface-2: #1B1B1E;
+  --ink: #EFEDE8; --ink-soft: #BAB6AE; --muted: #86827C;
+  --line: rgba(255, 252, 244, .09); --line-strong: rgba(255, 252, 244, .18);
+  --accent: #9C7C46; --accent-2: #BC9C60;
+  --accent-tint: rgba(156, 124, 70, .16); --accent-line: rgba(156, 124, 70, .36);
+  --coptic: #CDB98F; --arabized: #BFA97C; --scrim: rgba(0, 0, 0, .75);
+  --warn: #D49E5E; --warn-tint: rgba(212, 158, 94, .15);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .50), 0 12px 28px -18px rgba(0, 0, 0, .95);
+  --hero-a: #121214; --hero-b: #242429; --hero-ink: #FFFBF2; --hero-shadow: rgba(0, 0, 0, .85);
+}
+
+html[data-season="white"] {
+  --bg: #FCFAF5; --bg-2: #F4EFE3; --surface: #FFFFFF; --surface-2: #F9F4E8;
+  --ink: #2B2517; --ink-soft: #5E5440; --muted: #9A8F76;
+  --line: rgba(140, 110, 50, .15); --line-strong: rgba(140, 110, 50, .28);
+  --accent: #A07C2E; --accent-2: #C9A85F;
+  --accent-tint: rgba(160, 124, 46, .10); --accent-line: rgba(160, 124, 46, .32);
+  --coptic: #8A6A1E; --arabized: #96702A; --scrim: rgba(40, 30, 5, .50);
+  --warn: #A8661C; --warn-tint: rgba(168, 102, 28, .12);
+  --shadow: 0 1px 2px rgba(90, 70, 25, .05), 0 10px 26px -16px rgba(90, 70, 25, .35);
+  --hero-a: #A07C2E; --hero-b: #C9A85F; --hero-ink: #FFFDF7; --hero-shadow: rgba(120, 90, 20, .45);
+}
+html[data-season="white"][data-theme="dark"] {
+  --bg: #14120E; --bg-2: #0B0A08; --surface: #1E1B15; --surface-2: #26221A;
+  --ink: #F6EFDF; --ink-soft: #D2C6AC; --muted: #A0947C;
+  --line: rgba(246, 239, 223, .11); --line-strong: rgba(246, 239, 223, .22);
+  --accent: #C9A85F; --accent-2: #E4D3A2;
+  --accent-tint: rgba(201, 168, 95, .14); --accent-line: rgba(201, 168, 95, .34);
+  --coptic: #DCC79A; --arabized: #CBB282; --scrim: rgba(0, 0, 0, .70);
+  --warn: #DDA766; --warn-tint: rgba(221, 167, 102, .15);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 12px 28px -18px rgba(0, 0, 0, .85);
+  --hero-a: #B08F4C; --hero-b: #D2B46C; --hero-ink: #FFFDF7; --hero-shadow: rgba(0, 0, 0, .75);
 }
 
 /* ---------- الأساسيات ---------- */
@@ -1268,11 +1350,11 @@ body.has-day-bar .home-hero { padding-top: 14px; }
   display: flex; align-items: center; gap: 12px;
   width: 100%; margin: 16px 0 4px; padding: 15px 16px;
   border: 0; border-radius: var(--radius);
-  background: linear-gradient(155deg, var(--accent), var(--accent-2));
-  color: #fff; text-align: start; text-decoration: none; cursor: pointer;
-  box-shadow: 0 14px 28px -20px rgba(10, 40, 48, .9);
+  background: linear-gradient(155deg, var(--hero-a), var(--hero-b));
+  color: var(--hero-ink); text-align: start; text-decoration: none; cursor: pointer;
+  box-shadow: 0 14px 28px -20px var(--hero-shadow);
 }
-.home-cta__icon { width: 32px; height: 32px; flex: 0 0 auto; color: rgba(255, 255, 255, .92); display: flex; }
+.home-cta__icon { width: 32px; height: 32px; flex: 0 0 auto; color: var(--hero-ink); opacity: .92; display: flex; }
 .home-cta__icon svg { width: 100%; height: 100%; }
 .home-cta__text { flex: 1; min-width: 0; }
 .home-cta__title { display: block; font-size: 16.5px; font-weight: 700; }
@@ -1296,6 +1378,7 @@ body.has-day-bar .home-hero { padding-top: 14px; }
 .sec-card--soon { background: transparent; border-style: dashed; box-shadow: none; cursor: default; }
 .sec-card--soon .sec-card__icon { color: var(--muted); opacity: .85; }
 .sec-card--soon .sec-card__title { color: var(--ink-soft); }
+.sec-card--wide .badge-soon { margin-inline-start: auto; }
 .badge-soon {
   font-size: 10px; font-weight: 500; padding: 1px 7px; border-radius: 999px;
   background: var(--accent-tint); color: var(--muted);
@@ -7589,7 +7672,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
 
   /* ---------- الحالة ---------- */
   function loadPrefs() {
-    var d = { layers: { coptic: true, arabized: true, arabic: true }, size: 'md', theme: 'light', palette: 'cool', layout: 'columns', flags: {} };
+    var d = { layers: { coptic: true, arabized: true, arabic: true }, size: 'md', theme: 'light', palette: 'cool', layout: 'columns', flags: {}, seasonal: true };
     try {
       var raw = localStorage.getItem(STORE_KEY);
       if (!raw) return d;
@@ -7599,6 +7682,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       if (saved && ['light', 'dark', 'system'].indexOf(saved.theme) > -1) d.theme = saved.theme;
       if (saved && ['warm', 'cool'].indexOf(saved.palette) > -1) d.palette = saved.palette;
       if (saved && LAYOUTS.indexOf(saved.layout) > -1) d.layout = saved.layout;
+      if (saved && typeof saved.seasonal === 'boolean') d.seasonal = saved.seasonal;
       if (saved && saved.flags && typeof saved.flags === 'object') d.flags = saved.flags;
     } catch (e) { /* تجاهل */ }
     return d;
@@ -7613,6 +7697,49 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   }
 
   function effectiveSize() { return override.size || prefs.size; }
+
+  /* ---------- ألوان الستارة ---------- */
+  var SEASON_COLOR = {
+    red: { light: '#F7F0EB', dark: '#141011' },
+    black: { light: '#17171A', dark: '#0A0A0B' },
+    white: { light: '#FCFAF5', dark: '#14120E' }
+  };
+
+  /* الموسم من محرك التقويم نفسه: أسود أسبوع الآلام، أبيض القيامة والخمسين،
+     وأحمر الباقي — بما فيه الأعياد والأصوام، لأن الستارة بتفضل حمرا. */
+  function seasonOf(e, now) {
+    if (!e) return 'red';
+    var ids = e.rawIds || [];
+    if (e.tune === 'Pascha' || ids.indexOf('palm') > -1) return 'black';
+    /* سبت لعازر: أحمر لحد ١٢ الضهر، وبعدها أسود لحد سبت النور */
+    if (ids.indexOf('lazarus') > -1) return ((now || new Date()).getHours() >= 12) ? 'black' : 'red';
+    if (e.state && e.state.id === 'fifty_days') return 'white';
+    return 'red';
+  }
+
+  function currentEntry() {
+    try {
+      var cal = window.CopDate;
+      if (!cal || !cal.forDate) return null;
+      var iso = (window.CopDay && window.CopDay.liturgicalIso) ? window.CopDay.liturgicalIso() : null;
+      return cal.forDate(iso);
+    } catch (err) { return null; }
+  }
+
+  /* بيحسب الموسم ويكتبه على <html>. لو المستخدم قفل الميزة، بيتشال الخَصلة
+     وبيرجع للطابع العادي (دافئ/بارد) زي الأول. */
+  function applySeason() {
+    var root = document.documentElement;
+    var on = prefs.seasonal !== false;
+    var s = on ? seasonOf(currentEntry(), new Date()) : null;
+    if (s) root.dataset.season = s; else root.removeAttribute('data-season');
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta && s) meta.setAttribute('content', SEASON_COLOR[s][resolvedTheme()]);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-season-switch]'), function (b) {
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+  }
+
   function effectivePalette() { return override.palette || prefs.palette; }
   function effectiveLayout() { return override.layout || prefs.layout; }
   function effectiveTheme() { return override.theme || prefs.theme; }
@@ -7681,6 +7808,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     Array.prototype.forEach.call(document.querySelectorAll('[data-layer-switch]'), function (b) {
       b.setAttribute('aria-checked', prefs.layers[b.dataset.layerSwitch] ? 'true' : 'false');
     });
+    applySeason();
     syncFlags();
   }
 
@@ -7827,14 +7955,20 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     return v;
   }
 
-  /* الأقسام: اللي جاهز بيفتح، واللي لسه بيقول «قريبًا» ومش بيفتح */
+  /* الأقسام بالترتيب اللي على الرئيسية:
+     الخولاجي ← البخور ← الأجبية ← التسبحة ← التماجيد ← القراءات والكتاب.
+     اللي جاهز بيفتح، واللي لسه بيقول «قريبًا» ومش بيفتح. */
   var HOME_SECTIONS = [
+    { title: 'الخولاجي', sub: 'صلوات القداس', icon: 'kholagy', wide: true },
     { title: 'الأجبية', sub: 'صلوات الساعات', icon: 'agpeya', href: '#/agbeya', wide: true },
-    { title: 'الخولاجي', sub: 'صلوات القداس', icon: 'kholagy' },
-    { title: 'التسبحة', sub: 'تسبحة عشية', icon: 'tasbeha' },
+    { title: 'التسبحة', sub: 'تسبحة عشية', icon: 'tasbeha', wide: true },
+    { title: 'التماجيد', sub: 'تمجيد القديسين', icon: 'tamagid', wide: true },
     { title: 'القراءات', sub: 'قطمارس اليوم', icon: 'readings', href: '#/readings' },
     { title: 'الكتاب المقدس', sub: '٣٧ سفر', icon: 'bible', href: '#/bible' }
   ];
+
+  /* كروت البخور بتتحط بعد الخولاجي على طول، وباكر قبل عشية */
+  var CENSER_ORDER = ['raf3-bakhour-bakar', 'raf3-bakhour-3asheya'];
 
   /* كروت الخدمات الجاهزة (رفع بخور باكر وعشية) — بنقراها من الخدمات نفسها */
   var HOME_SERVICE_CARDS = {
@@ -7843,16 +7977,29 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   };
 
   function homeCards() {
-    var cards = HOME_SECTIONS.slice();
-    /* عدد أسفار الكتاب المقدس بيتحسب من القسم نفسه */
-    cards.forEach(function (x) { if (x.href === '#/bible') x.sub = arabicDigits(BIBLE_BOOKS.length) + ' سفر'; });
-    SERVICES.forEach(function (s) {
-      if (s.status !== 'ready' || s.hidden || s.hub) return;
-      var meta = HOME_SERVICE_CARDS[s.id];
-      if (!meta) return;
-      cards.push({ title: s.title, sub: meta.sub, icon: meta.icon, href: '#/reader/' + s.id });
+    var cards = [];
+    HOME_SECTIONS.forEach(function (x) {
+      var c = { title: x.title, sub: x.sub, icon: x.icon, href: x.href, wide: !!x.wide };
+      /* عدد أسفار الكتاب المقدس بيتحسب من القسم نفسه */
+      if (c.href === '#/bible') c.sub = arabicDigits(BIBLE_BOOKS.length) + ' سفر';
+      cards.push(c);
+      /* رفع بخور باكر وعشية بعد الخولاجي على طول */
+      if (x.title === 'الخولاجي') {
+        var censers = [];
+        SERVICES.forEach(function (sv) {
+          if (sv.status !== 'ready' || sv.hidden || sv.hub) return;
+          var meta = HOME_SERVICE_CARDS[sv.id];
+          if (!meta) return;
+          censers.push({ id: sv.id, title: sv.title, sub: meta.sub, icon: meta.icon, href: '#/reader/' + sv.id });
+        });
+        censers.sort(function (a, b) {
+          var ia = CENSER_ORDER.indexOf(a.id); if (ia < 0) ia = 99;
+          var ib = CENSER_ORDER.indexOf(b.id); if (ib < 0) ib = 99;
+          return ia - ib;
+        });
+        cards = cards.concat(censers);
+      }
     });
-    cards.push({ title: 'التماجيد', sub: 'تمجيد القديسين', icon: 'tamagid', wide: true });
     return cards;
   }
 
@@ -8306,6 +8453,15 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
             '</button>' +
           '</div>' +
         '</div>' +
+        '<div class="panel">' +
+          '<div class="row">' +
+            '<div>' +
+              '<div class="row__label">اللون حسب المناسبة</div>' +
+              '<div class="row__hint">أحمر طول السنة، أسود في أسبوع الآلام، أبيض في الخمسين</div>' +
+            '</div>' +
+            '<button class="switch" role="switch" data-season-switch aria-checked="true" aria-label="اللون حسب المناسبة"></button>' +
+          '</div>' +
+        '</div>' +
         '<div class="group-label">الطبقات الافتراضية</div>' +
         '<div class="panel">' +
           switchRow('coptic', 'قبطي', 'النص القبطي بالحروف القبطية') +
@@ -8474,6 +8630,8 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       });
       node.removeAttribute('hidden');
     });
+    /* اللون بيتقلب مع اليوم الطقسي من غير إعادة تشغيل */
+    applySeason();
   }
 
   /* اليوم الطقسي بيتغيّر عند الغروب، والتاريخ المدني عند نص الليل —
@@ -8487,6 +8645,12 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       try { at = window.CopDay.nextBoundaryMs(now); } catch (e) { at = null; }
     }
     if (!at) at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 5).getTime();
+    /* سبت لعازر بيتحول أسود ١٢ الضهر، وده مش حد يوم طقسي — فبنحط مؤقت لوحده */
+    var se = currentEntry();
+    if (se && (se.rawIds || []).indexOf('lazarus') > -1) {
+      var noon = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 2).getTime();
+      if (noon > now.getTime() && noon < at) at = noon;
+    }
     var ms = at - now.getTime();
     if (!(ms > 0)) ms = 1000;
     if (ms > 6 * 3600 * 1000) ms = 6 * 3600 * 1000;   /* حد أقصى للمؤقت */
@@ -10205,8 +10369,15 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       syncFlags();
       return;
     }
-    var el = ev.target.closest ? ev.target.closest('[data-action], [data-layer-switch]') : null;
+    var el = ev.target.closest ? ev.target.closest('[data-action], [data-layer-switch], [data-season-switch]') : null;
     if (!el) return;
+
+    if (el.hasAttribute('data-season-switch')) {
+      prefs.seasonal = prefs.seasonal === false;
+      savePrefs();
+      applyDisplay();
+      return;
+    }
 
     if (el.hasAttribute('data-layer-switch')) {
       var key = el.dataset.layerSwitch;
