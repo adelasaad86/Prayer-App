@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="v2">
+<meta name="app-version" content="v9">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -1361,6 +1361,132 @@ body.has-day-bar .home-hero { padding-top: 14px; }
 .about__block h3 { font-size: 13px; font-weight: 600; margin: 0 0 8px; color: var(--ink); }
 .about__block ul { margin: 0; padding-inline-start: 18px; }
 .about__block li { font-size: 13px; line-height: 1.85; color: var(--ink-soft); }
+/* ---------- الكتاب المقدس ---------- */
+.bible-intro {
+  margin: 12px 2px 6px;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.75;
+}
+.bible-num {
+  flex: 0 0 36px;
+  width: 36px; height: 36px;
+  display: grid; place-items: center;
+  border-radius: 11px;
+  background: var(--accent-tint);
+  color: var(--accent);
+  font-family: 'Noto Naskh Arabic', serif;
+  font-size: 16px;
+  font-weight: 700;
+}
+.bible-row { padding: 13px 15px; }
+.bible-row .card__title { font-size: 17.5px; }
+.bible-row .card__sub { font-size: 12px; }
+
+.ch-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin: 4px 0 6px;
+}
+.ch-cell {
+  display: grid; place-items: center;
+  height: 46px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  font-family: 'Noto Naskh Arabic', serif;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ch-cell:active { background: var(--accent-tint); }
+.ch-cell.is-last { border-color: var(--accent-line); color: var(--accent); }
+
+.bible-text {
+  font-family: 'Noto Naskh Arabic', serif;
+  font-size: calc(17px * var(--scale));
+  line-height: 2.05;
+  color: var(--ink);
+  text-align: justify;
+  padding: 6px 2px 0;
+}
+.verse { margin: 0 0 7px; }
+.verse:last-child { margin-bottom: 0; }
+.vnum {
+  display: inline-block;
+  min-width: 1.5em;
+  margin-inline-end: 7px;
+  color: var(--accent);
+  font-size: .74em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  vertical-align: .14em;
+}
+
+.bible-nav { display: flex; gap: 10px; margin: 24px 0 6px; }
+.bible-nav a {
+  flex: 1;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 12px 10px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  font-family: inherit;
+  font-size: 13px;
+}
+.bible-nav a.is-next { border-color: var(--accent-line); color: var(--accent); }
+.bible-nav svg { width: 15px; height: 15px; flex: 0 0 auto; }
+
+.bible-note {
+  margin: 16px 2px;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.75;
+}
+.bible-retry {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-line);
+  background: var(--accent-tint);
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* ---------- مقدمة السفر (سطر مقفول) ---------- */
+.intro { margin: 8px 0 0; }
+.intro__btn {
+  display: flex; align-items: center; gap: 8px;
+  width: 100%;
+  padding: 13px 2px;
+  border: 0; background: none;
+  font-family: inherit; font-size: 14px; color: var(--ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.intro__label { flex: 1; text-align: start; font-weight: 500; }
+.intro__chev { display: flex; color: var(--muted); transition: transform .18s ease; }
+.intro__chev svg { width: 16px; height: 16px; display: block; }
+.intro__btn[aria-expanded="true"] .intro__chev { transform: rotate(180deg); }
+.intro__body { padding: 0 2px 14px; }
+.intro__body[hidden] { display: none; }
+.intro__body p {
+  margin: 0 0 9px;
+  font-family: 'Noto Naskh Arabic', serif;
+  font-size: calc(14.5px * var(--scale));
+  line-height: 1.95;
+  color: var(--ink-soft);
+  text-align: justify;
+}
+.intro__body p:last-child { margin-bottom: 0; }
 </style>
 </head>
 <body>
@@ -6208,7 +6334,6 @@ window.PRAYER_APP = window.PRAYER_APP || { services: [] };
 [
   { id: "el-kholagy",   order: 2, title: "الخولاجي",      subtitle: "صلوات القداس",   status: "soon" },
   { id: "tasbeha",      order: 4, title: "التسبحة",       subtitle: "تسبحة عشية",     status: "soon" },
-  { id: "el-ketab",     order: 5, title: "الكتاب المقدس", subtitle: "العهدين",        status: "soon" },
   { id: "el-tamagued",  order: 6, title: "التماجيد",      subtitle: "تمجيد القديسين", status: "soon" }
 ].forEach(function (s) { window.PRAYER_APP.services.push(s); });
 
@@ -7301,6 +7426,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     var parts = bits[0].split('/').filter(Boolean);
     var params = new URLSearchParams(bits[1] || '');
     if (parts[0] === 'reader') return { name: 'reader', id: parts[1], params: params };
+    if (parts[0] === 'bible') return { name: 'bible', book: parts[1] || null, ch: parts[2] ? parseInt(parts[2], 10) || 0 : 0, params: params };
     if (parts[0] === 'readings') return { name: 'readings', params: params };
     if (parts[0] === 'agbeya') return { name: 'agbeya', params: params };
     if (parts[0] === 'about') return { name: 'about', params: params };
@@ -7440,7 +7566,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     { title: 'الخولاجي', sub: 'صلوات القداس', icon: 'kholagy' },
     { title: 'التسبحة', sub: 'تسبحة عشية', icon: 'tasbeha' },
     { title: 'القراءات', sub: 'قطمارس اليوم', icon: 'readings', href: '#/readings' },
-    { title: 'الكتاب المقدس', sub: 'العهدين', icon: 'bible' }
+    { title: 'الكتاب المقدس', sub: '٣٧ سفر', icon: 'bible', href: '#/bible' }
   ];
 
   /* كروت الخدمات الجاهزة (رفع بخور باكر وعشية) — بنقراها من الخدمات نفسها */
@@ -7451,6 +7577,8 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
 
   function homeCards() {
     var cards = HOME_SECTIONS.slice();
+    /* عدد أسفار الكتاب المقدس بيتحسب من القسم نفسه */
+    cards.forEach(function (x) { if (x.href === '#/bible') x.sub = arabicDigits(BIBLE_BOOKS.length) + ' سفر'; });
     SERVICES.forEach(function (s) {
       if (s.status !== 'ready' || s.hidden || s.hub) return;
       var meta = HOME_SERVICE_CARDS[s.id];
@@ -7523,8 +7651,8 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
           '<span class="about__mark">' + icon('logo') + '</span>' +
           '<h2>المنجلية</h2>' +
           '<p class="about__tag">الصلوات الليتورجية للكنيسة القبطية الأرثوذكسية</p>' +
-          '<span class="about__ver">الإصدار ٢</span>' +
-          '<p class="about__built">٢٠ ديسمبر ٢٠٢٦، ١٠:٢٤ م</p>' +
+          '<span class="about__ver">الإصدار ٩</span>' +
+          '<p class="about__built">٢٠ ديسمبر ٢٠٢٦، ١١:٥٦ م</p>' +
         '</div>' +
         '<p class="about__p">تطبيق لصلوات الكنيسة القبطية الأرثوذكسية: الأجبية (صلوات الساعات)، ' +
           'الخولاجي (صلوات القداس)، التسبحة، القراءات اليومية، والتماجيد. ' +
@@ -7532,6 +7660,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
         '<div class="about__block"><h3>المصادر</h3><ul>' +
           '<li>الخولاجي المطبوع (طبعة المحروق)</li>' +
           '<li>موقع الأنبا تكلا — st-takla.org</li>' +
+          '<li>الكتاب المقدس — العهد القديم والعهد الجديد، نص موقع الأنبا تكلا</li>' +
           '<li>القراءات والسنكسار المُدخلين في التطبيق</li>' +
         '</ul></div>' +
         '<div class="about__block"><h3>ملاحظة</h3>' +
@@ -9203,6 +9332,354 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     if (t.hasAttribute('data-cop-year')) syncGregorianField();
   });
 
+/* content/bible.js — قسم الكتاب المقدس.
+   العهد القديم: أول ١٠ أسفار، كل سفر في ملف بيانات لوحده (bible-XX-*.json)
+   بيتحمّل أول مرة يتفتح فيها السفر، وعامل الخدمة بيحفظه بعد كده للقراية من غير نت.
+   العهد الجديد والأسفار القانونية التانية: لسه «قريبًا». */
+
+  var BIBLE_BOOKS = [
+    { id: 'genesis', title: 'التكوين', chapters: 50, verses: 1533, part: 'ot' },
+    { id: 'exodus', title: 'الخروج', chapters: 40, verses: 1213, part: 'ot' },
+    { id: 'leviticus', title: 'اللاويين', chapters: 27, verses: 859, part: 'ot' },
+    { id: 'numbers', title: 'العدد', chapters: 36, verses: 1288, part: 'ot' },
+    { id: 'deuteronomy', title: 'التثنية', chapters: 34, verses: 959, part: 'ot' },
+    { id: 'joshua', title: 'يشوع', chapters: 24, verses: 658, part: 'ot' },
+    { id: 'judges', title: 'القضاة', chapters: 21, verses: 618, part: 'ot' },
+    { id: 'ruth', title: 'راعوث', chapters: 4, verses: 85, part: 'ot' },
+    { id: '1samuel', title: 'صموئيل الأول', chapters: 31, verses: 810, part: 'ot' },
+    { id: '2samuel', title: 'صموئيل الثاني', chapters: 24, verses: 695, part: 'ot' },
+    { id: '1kings', title: 'ملوك الأول', chapters: 22, verses: 816, part: 'ot' },
+    { id: '2kings', title: 'ملوك الثاني', chapters: 25, verses: 719, part: 'ot' },
+    { id: '1chronicles', title: 'أخبار الأيام الأول', chapters: 29, verses: 942, part: 'ot' },
+    { id: '2chronicles', title: 'أخبار الأيام الثاني', chapters: 36, verses: 822, part: 'ot' },
+    { id: 'ezra', title: 'عزرا', chapters: 10, verses: 280, part: 'ot' },
+    { id: 'nehemiah', title: 'نحميا', chapters: 13, verses: 407, part: 'ot' },
+    { id: 'tobit', title: 'طوبيا', chapters: 14, verses: 297, part: 'ot' },
+    { id: 'judith', title: 'يهوديت', chapters: 16, verses: 346, part: 'ot' },
+    { id: 'esther', title: 'أستير', chapters: 10, verses: 167, part: 'ot' },
+    { id: 'esther-rest', title: 'أستير — التكملة', chapters: 7, verses: 108, part: 'ot' },
+    { id: 'job', title: 'أيوب', chapters: 42, verses: 1070, part: 'ot' },
+    { id: 'psalms', title: 'المزامير', chapters: 150, verses: 2459, part: 'ot' },
+    { id: 'psalm151', title: 'المزمور ١٥١', chapters: 1, verses: 8, part: 'ot' },
+    { id: 'proverbs', title: 'الأمثال', chapters: 31, verses: 915, part: 'ot' },
+    { id: 'ecclesiastes', title: 'الجامعة', chapters: 12, verses: 222, part: 'ot' },
+    { id: 'song', title: 'نشيد الأنشاد', chapters: 8, verses: 117, part: 'ot' },
+    { id: 'wisdom', title: 'الحكمة', chapters: 19, verses: 439, part: 'ot' },
+    { id: 'sirach', title: 'يشوع بن سيراخ', chapters: 51, verses: 1592, part: 'ot' },
+    { id: 'isaiah', title: 'إشعياء', chapters: 66, verses: 1292, part: 'ot' },
+    { id: 'jeremiah', title: 'إرميا', chapters: 52, verses: 1364, part: 'ot' },
+    { id: 'lamentations', title: 'مراثي إرميا', chapters: 5, verses: 154, part: 'ot' },
+    { id: 'baruch', title: 'باروخ', chapters: 6, verses: 209, part: 'ot' },
+    { id: 'ezekiel', title: 'حزقيال', chapters: 48, verses: 1273, part: 'ot' },
+    { id: 'daniel', title: 'دانيال', chapters: 12, verses: 357, part: 'ot' },
+    { id: 'daniel-rest', title: 'دانيال — التكملة', chapters: 3, verses: 207, part: 'ot' },
+    { id: 'hosea', title: 'هوشع', chapters: 14, verses: 197, part: 'ot' },
+    { id: 'joel', title: 'يوئيل', chapters: 3, verses: 73, part: 'ot' },
+    { id: 'amos', title: 'عاموس', chapters: 9, verses: 146, part: 'ot' },
+    { id: 'obadiah', title: 'عوبديا', chapters: 1, verses: 21, part: 'ot' },
+    { id: 'jonah', title: 'يونان', chapters: 4, verses: 48, part: 'ot' },
+    { id: 'micah', title: 'ميخا', chapters: 7, verses: 105, part: 'ot' },
+    { id: 'nahum', title: 'ناحوم', chapters: 3, verses: 47, part: 'ot' },
+    { id: 'habakkuk', title: 'حبقوق', chapters: 3, verses: 56, part: 'ot' },
+    { id: 'zephaniah', title: 'صفنيا', chapters: 3, verses: 53, part: 'ot' },
+    { id: 'haggai', title: 'حجي', chapters: 2, verses: 38, part: 'ot' },
+    { id: 'zechariah', title: 'زكريا', chapters: 14, verses: 211, part: 'ot' },
+    { id: 'malachi', title: 'ملاخي', chapters: 4, verses: 55, part: 'ot' },
+    { id: '1maccabees', title: 'المكابيين الأول', chapters: 16, verses: 929, part: 'ot' },
+    { id: '2maccabees', title: 'المكابيين الثاني', chapters: 15, verses: 558, part: 'ot' },
+    { id: 'matthew', title: 'متى', chapters: 28, verses: 1070, part: 'nt' },
+    { id: 'mark', title: 'مرقس', chapters: 16, verses: 678, part: 'nt' },
+    { id: 'luke', title: 'لوقا', chapters: 24, verses: 1151, part: 'nt' },
+    { id: 'john', title: 'يوحنا', chapters: 21, verses: 879, part: 'nt' },
+    { id: 'acts', title: 'أعمال الرسل', chapters: 28, verses: 1007, part: 'nt' },
+    { id: 'romans', title: 'رومية', chapters: 16, verses: 433, part: 'nt' },
+    { id: '1corinthians', title: 'كورنثوس الأولى', chapters: 16, verses: 437, part: 'nt' },
+    { id: '2corinthians', title: 'كورنثوس الثانية', chapters: 13, verses: 257, part: 'nt' },
+    { id: 'galatians', title: 'غلاطية', chapters: 6, verses: 149, part: 'nt' },
+    { id: 'ephesians', title: 'أفسس', chapters: 6, verses: 155, part: 'nt' },
+    { id: 'philippians', title: 'فيلبي', chapters: 4, verses: 104, part: 'nt' },
+    { id: 'colossians', title: 'كولوسي', chapters: 4, verses: 95, part: 'nt' },
+    { id: '1thessalonians', title: 'تسالونيكي الأولى', chapters: 5, verses: 89, part: 'nt' },
+    { id: '2thessalonians', title: 'تسالونيكي الثانية', chapters: 3, verses: 47, part: 'nt' },
+    { id: '1timothy', title: 'تيموثاوس الأولى', chapters: 6, verses: 114, part: 'nt' },
+    { id: '2timothy', title: 'تيموثاوس الثانية', chapters: 4, verses: 83, part: 'nt' },
+    { id: 'titus', title: 'تيطس', chapters: 3, verses: 46, part: 'nt' },
+    { id: 'philemon', title: 'فليمون', chapters: 1, verses: 25, part: 'nt' },
+    { id: 'hebrews', title: 'العبرانيين', chapters: 13, verses: 303, part: 'nt' },
+    { id: 'james', title: 'يعقوب', chapters: 5, verses: 108, part: 'nt' },
+    { id: '1peter', title: 'بطرس الأولى', chapters: 5, verses: 105, part: 'nt' },
+    { id: '2peter', title: 'بطرس الثانية', chapters: 3, verses: 61, part: 'nt' },
+    { id: '1john', title: 'يوحنا الأولى', chapters: 5, verses: 105, part: 'nt' },
+    { id: '2john', title: 'يوحنا الثانية', chapters: 1, verses: 13, part: 'nt' },
+    { id: '3john', title: 'يوحنا الثالثة', chapters: 1, verses: 15, part: 'nt' },
+    { id: 'jude', title: 'يهوذا', chapters: 1, verses: 25, part: 'nt' },
+    { id: 'revelation', title: 'الرؤيا', chapters: 22, verses: 404, part: 'nt' },
+  ];
+  var BIBLE_PARTS = [
+    { id: 'ot', title: 'العهد القديم', sub: '48 سفرًا', href: '#/bible/ot', icon: 'bible' },
+    { id: 'nt', title: 'العهد الجديد', sub: '27 سفرًا', href: '#/bible/nt', icon: 'book' }
+  ];
+  var BIBLE_POS_KEY = 'salwat-bible-v1';
+  var BIBLE_FILES = { ot: 'bible-ot.json', nt: 'bible-nt.json' };
+  var bibleCache = {};        /* book id -> بيانات السفر */
+  var bibleState = {};        /* book id -> loading | ready | error */
+  var biblePartState = {};    /* ot / nt / deut -> loading | ready | error */
+  var biblePending = {};
+
+  function bibleBook(id) {
+    for (var i = 0; i < BIBLE_BOOKS.length; i++) if (BIBLE_BOOKS[i].id === id) return BIBLE_BOOKS[i];
+    return null;
+  }
+  function bibleIndex(id) {
+    for (var i = 0; i < BIBLE_BOOKS.length; i++) if (BIBLE_BOOKS[i].id === id) return i;
+    return -1;
+  }
+
+  function bibleLoad(id, done) {
+    var book = bibleBook(id);
+    /* نسخة المعاينة: البيانات مدمجة في نفس الملف، مفيش تحميل */
+    if (!bibleCache[id] && window.BIBLE_EMBED && window.BIBLE_EMBED.books && window.BIBLE_EMBED.books[id]) {
+      bibleCache[id] = window.BIBLE_EMBED.books[id];
+    }
+    if (bibleCache[id]) { bibleState[id] = 'ready'; if (done) done(); return; }
+    if (!book || !window.fetch) { bibleState[id] = 'error'; if (done) setTimeout(done, 0); return; }
+    var part = book.part;
+    if (biblePartState[part] === 'error') { bibleState[id] = 'error'; if (done) setTimeout(done, 0); return; }
+    if (biblePartState[part] === 'loading') { (biblePending[part] = biblePending[part] || []).push(done); return; }
+    biblePartState[part] = 'loading';
+    bibleState[id] = 'loading';
+    biblePending[part] = [done];
+    function finish() {
+      var q = biblePending[part] || [];
+      biblePending[part] = [];
+      setTimeout(function () { q.forEach(function (f) { if (f) f(); }); }, 0);
+    }
+    fetch(BIBLE_FILES[part]).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function (d) {
+      (d.books || []).forEach(function (b) { bibleCache[b.id] = b; });
+      biblePartState[part] = 'ready';
+      bibleState[id] = bibleCache[id] ? 'ready' : 'error';
+    }).catch(function () {
+      biblePartState[part] = 'error';
+      bibleState[id] = 'error';
+    }).then(finish, finish);
+  }
+
+  function biblePosition() {
+    try {
+      var p = JSON.parse(localStorage.getItem(BIBLE_POS_KEY) || 'null');
+      if (p && p.book && p.ch && bibleBook(p.book)) return p;
+    } catch (e) { /* تجاهل */ }
+    return null;
+  }
+  function bibleSetPosition(book, ch) {
+    try { localStorage.setItem(BIBLE_POS_KEY, JSON.stringify({ book: book, ch: ch })); } catch (e) { /* تجاهل */ }
+  }
+
+  function bibleHead(backHref, title, sub, rightHTML) {
+    return '<header class="reader-head"><div class="reader-bar">' +
+        '<a class="icon-btn" href="' + backHref + '" aria-label="رجوع">' + icon('chevronRight') + '</a>' +
+        '<div class="reader-bar__titles"><h1>' + esc(title) + '</h1>' +
+          (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div>' +
+        (rightHTML || '<span class="icon-btn" style="visibility:hidden">' + icon('chevronRight') + '</span>') +
+      '</div></header>';
+  }
+
+  function bibleWaitHTML(book) {
+    if (bibleState[book.id] === 'error') {
+      return '<p class="bible-note">السفر ده مش محفوظ على التليفون ولسه محتاج نت أول مرة تفتحه.</p>' +
+        '<button class="bible-retry" data-bible-retry="' + book.id + '">جرّب تاني</button>';
+    }
+    return '<p class="bible-note">بيتم تحميل ' + esc(book.title) + '…</p>';
+  }
+
+  /* ---------- مقدمة السفر: سطر مقفول يفتح ويقفل ---------- */
+  function bibleIntroHTML(book, data) {
+    var paras = (data && data.intro) || [];
+    if (!paras.length) return '';
+    return '<div class="intro">' +
+        '<button class="intro__btn" type="button" data-intro-toggle aria-expanded="false">' +
+          '<span class="intro__label">المقدمة</span>' +
+          '<span class="intro__chev">' + icon('chevronDown') + '</span>' +
+        '</button>' +
+        '<div class="intro__body" hidden>' +
+          paras.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') +
+        '</div>' +
+      '</div>';
+  }
+
+  /* ---------- الشاشات ---------- */
+  function bibleIndexHTML() {
+    var pos = biblePosition();
+    var cont = '';
+    if (pos) {
+      var pb = bibleBook(pos.book);
+      cont = '<a class="card card--primary" href="#/bible/' + pb.id + '/' + pos.ch + '">' +
+          '<span class="card__icon">' + icon('book') + '</span>' +
+          '<span class="card__text"><span class="card__title">كمّل قرايتك</span>' +
+            '<span class="card__sub">' + esc(pb.title) + ' — الإصحاح ' + arabicDigits(pos.ch) + '</span></span>' +
+          '<span class="card__chev">' + icon('chevronLeft') + '</span></a>';
+    }
+    var rows = BIBLE_PARTS.map(function (p) {
+      var count = BIBLE_BOOKS.filter(function (b) { return b.part === p.id; }).length;
+      var sub = p.soon ? p.sub : arabicDigits(count) + ' سفرًا';
+      var inner = '<span class="card__icon">' + icon(p.icon) + '</span>' +
+        '<span class="card__text"><span class="card__title">' + esc(p.title) + '</span>' +
+          (sub ? '<span class="card__sub">' + esc(sub) + '</span>' : '') + '</span>';
+      if (p.soon) {
+        return '<div class="card card--soon">' + inner + '<span class="badge-soon">قريبًا</span></div>';
+      }
+      return '<a class="card" href="' + p.href + '">' + inner +
+        '<span class="card__chev">' + icon('chevronLeft') + '</span></a>';
+    }).join('');
+    return bibleHead('#/', 'الكتاب المقدس', '') +
+      '<main class="screen__body">' + cont +
+        '<p class="bible-intro">الأسفار بالتشكيل زي ما هي. كل عهد بيتحمّل أول مرة تفتح منه سفر، ' +
+          'وبعدها يفضل محفوظ على التليفون ويقرا من غير نت.</p>' +
+        '<div class="group-label">الأقسام</div>' + rows +
+      '</main>';
+  }
+
+  function bibleChapterNums(data, book) {
+    if (data && data.nums && data.nums.length) return data.nums;
+    var out = [];
+    for (var i = 1; i <= book.chapters; i++) out.push(i);
+    return out;
+  }
+
+  function bibleChaptersLabel(n) {
+    return n === 1 ? 'إصحاح واحد' : arabicDigits(n) + ' إصحاح';
+  }
+
+  function bibleBookRow(b, i) {
+    return '<a class="card bible-row" href="#/bible/' + b.id + '">' +
+        '<span class="bible-num">' + arabicDigits(i + 1) + '</span>' +
+        '<span class="card__text"><span class="card__title">' + esc(b.title) + '</span>' +
+          '<span class="card__sub">' + bibleChaptersLabel(b.chapters) + ' · ' + arabicDigits(b.verses) + ' آية</span></span>' +
+        '<span class="card__chev">' + icon('chevronLeft') + '</span></a>';
+  }
+
+  function biblePartHTML(partId) {
+    var part = null;
+    for (var i = 0; i < BIBLE_PARTS.length; i++) if (BIBLE_PARTS[i].id === partId) part = BIBLE_PARTS[i];
+    if (!part || part.soon) return bibleIndexHTML();
+    var list = BIBLE_BOOKS.filter(function (b) { return b.part === partId; });
+    var rows = list.map(bibleBookRow).join('');
+    return bibleHead('#/bible', part.title, arabicDigits(list.length) + ' سفرًا') +
+      '<main class="screen__body">' +
+        '<div class="group-label">الأسفار</div>' + rows +
+      '</main>';
+  }
+
+  function bibleBookHTML(book) {
+    var idx = bibleIndex(book.id);
+    var next = BIBLE_BOOKS[idx + 1];
+    if (!bibleCache[book.id] && bibleState[book.id] !== 'error') {
+      bibleLoad(book.id, function () { setTimeout(render, 0); });
+    }
+    var body;
+    if (bibleCache[book.id]) {
+      var chNums = bibleChapterNums(bibleCache[book.id], book);
+      var cells = '';
+      for (var ci = 0; ci < chNums.length; ci++) {
+        var cn = chNums[ci];
+        cells += '<a class="ch-cell' + (ci === chNums.length - 1 ? ' is-last' : '') +
+          '" href="#/bible/' + book.id + '/' + cn + '">' + arabicDigits(cn) + '</a>';
+      }
+      body = bibleIntroHTML(book, bibleCache[book.id]) +
+        '<div class="group-label">الإصحاحات</div>' +
+        '<div class="ch-grid">' + cells + '</div>' +
+        (next ? '<div class="group-label">السفر اللي بعده</div>' + bibleBookRow(next, idx + 1) : '');
+    } else {
+      body = bibleWaitHTML(book);
+    }
+    return bibleHead('#/bible/' + book.part, book.title, bibleChaptersLabel(book.chapters)) +
+      '<main class="screen__body">' + body + '</main>';
+  }
+
+  function bibleChapterHTML(book, ch) {
+    if (!bibleCache[book.id] && bibleState[book.id] !== 'error') {
+      bibleLoad(book.id, function () { setTimeout(render, 0); });
+    }
+    var data = bibleCache[book.id];
+    if (!data) {
+      return bibleHead('#/bible/' + book.id, book.title, 'الإصحاح ' + arabicDigits(ch)) +
+        '<main class="screen__body">' + bibleWaitHTML(book) + '</main>';
+    }
+    var chNums = bibleChapterNums(data, book);
+    var pos = chNums.indexOf(ch);
+    if (pos < 0) return bibleBookHTML(book);
+    var verses = data.chapters[pos] || [];
+    /* بعض الملفات بتسيب رقم آية (زي متى ١٧: ٢٦) — الرقم اللي بيتعرض لازم يفضل زي الأصل */
+    var miss = (data.missing && data.missing[String(ch)]) || [];
+    function verseNo(i) {
+      var n = i + 1;
+      for (var k = 0; k < miss.length; k++) if (miss[k] <= n) n += 1;
+      return n;
+    }
+    bibleSetPosition(book.id, ch);
+    var paras = verses.map(function (t, i) {
+      return '<p class="verse"><span class="vnum">' + arabicDigits(verseNo(i)) + '</span>' + esc(t) + '</p>';
+    }).join('');
+    var idx = bibleIndex(book.id);
+    var nav = '';
+    if (pos > 0) nav += '<a href="#/bible/' + book.id + '/' + chNums[pos - 1] + '">' + icon('chevronRight') + 'الإصحاح ' + arabicDigits(chNums[pos - 1]) + '</a>';
+    if (pos < chNums.length - 1) nav += '<a class="is-next" href="#/bible/' + book.id + '/' + chNums[pos + 1] + '">الإصحاح ' + arabicDigits(chNums[pos + 1]) + icon('chevronLeft') + '</a>';
+    var after = '';
+    if (pos === chNums.length - 1) {
+      var next = BIBLE_BOOKS[idx + 1];
+      after = next
+        ? '<div class="group-label">خلصت ' + esc(book.title) + '</div>' + bibleBookRow(next, idx + 1)
+        : '<p class="bible-note">خلصت الأسفار اللي في القسم ده.</p>';
+    }
+    var chTitle = book.chapters === 1 ? book.title : book.title + ' ' + arabicDigits(ch);
+    return bibleHead('#/bible/' + book.id, chTitle,
+        arabicDigits(verses.length) + ' آية',
+        '<a class="icon-btn" href="#/bible/' + book.id + '" aria-label="الإصحاحات">' + icon('sections') + '</a>') +
+      '<main class="screen__body">' +
+        '<article class="bible-text">' + paras + '</article>' +
+        (nav ? '<nav class="bible-nav">' + nav + '</nav>' : '') +
+        after +
+      '</main>';
+  }
+
+  function bibleHTML(route) {
+    if (!route.book) return bibleIndexHTML();
+    if (route.book === 'ot' || route.book === 'nt') return biblePartHTML(route.book);
+    var book = bibleBook(route.book);
+    if (!book) return bibleIndexHTML();
+    if (!route.ch) return bibleBookHTML(book);
+    return bibleChapterHTML(book, route.ch);
+  }
+
+  /* للفحص من برّه: قائمة الأسفار والحالة */
+  window.BIBLE = {
+    books: BIBLE_BOOKS,
+    parts: BIBLE_PARTS,
+    state: function (id) { return bibleState[id]; },
+    data: function (id) { return bibleCache[id] || null; }
+  };
+
+  document.addEventListener('click', function (ev) {
+    var intro = ev.target.closest ? ev.target.closest('[data-intro-toggle]') : null;
+    if (intro) {
+      var box = intro.parentNode.querySelector('.intro__body');
+      var open = intro.getAttribute('aria-expanded') === 'true';
+      intro.setAttribute('aria-expanded', open ? 'false' : 'true');
+      if (box) box.hidden = open;
+      return;
+    }
+    var btn = ev.target.closest ? ev.target.closest('[data-bible-retry]') : null;
+    if (!btn) return;
+    var id = btn.getAttribute('data-bible-retry');
+    var bk = bibleBook(id);
+    if (bk) delete biblePartState[bk.part];
+    delete bibleState[id];
+    render();
+  });
+
   function render() {
     var route = parseHash();
     var app = document.getElementById('app');
@@ -9216,6 +9693,9 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       };
       app.innerHTML = readerHTML(service);
       app.dataset.screen = 'reader';
+    } else if (route.name === 'bible') {
+      app.innerHTML = bibleHTML(route);
+      app.dataset.screen = 'bible';
     } else if (route.name === 'agbeya') {
       app.innerHTML = agbeyaHTML();
       app.dataset.screen = 'agbeya';
