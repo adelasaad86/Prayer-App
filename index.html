@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="app-version" content="v40">
+<meta name="app-version" content="v41">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -7964,15 +7964,61 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   }
 
   /* ---------- الراوتر ---------- */
+  /* ---------- الرجوع وإدارة تاريخ المتصفح ----------
+     القسم: الكتاب المقدس، التماجيد، الأجبية، القراءات.
+     جوّه القسم الواحد مابنكدّبش تاريخ (replaceState)، والدخول لقسم من
+     برّه بيسجّل خطوة واحدة (pushState)، وزرار رجوع الموبايل بيعمل نفس
+     اللي بيعمله سهم الرجوع في التطبيق. */
+  var SECTION_ROOTS = { bible: '#/bible', tamagid: '#/tamagid', agbeya: '#/agbeya', readings: '#/readings' };
+  var HIST = { last: null };
+
+  function hashParts(h) {
+    return String(h || '').replace(/^#/, '').split('?')[0].split('/').filter(Boolean);
+  }
+
+  function secOf(h) { return hashParts(h)[0] || ''; }
+
   /* جذر القسم: أي شاشة جوّه قسم، الرجوع بيرجّع بضغطة واحدة
      لصفحة القسم الرئيسية (الكتاب المقدس، التماجيد، ...). */
-  var SECTION_ROOTS = { bible: '#/bible', tamagid: '#/tamagid', agbeya: '#/agbeya', readings: '#/readings' };
   function sectionRoot(h) {
-    var parts = String(h || '').replace(/^#/, '').split('?')[0].split('/').filter(Boolean);
+    var parts = hashParts(h);
     var root = SECTION_ROOTS[parts[0]];
     if (root && parts.length >= 2) return root;
     return '#/';
   }
+
+  /* التنقّل الوحيد في التطبيق: هو اللي بيقرّر يسجّل خطوة ولا لأ */
+  function navigate(href, opts) {
+    href = href || '#/';
+    var cur = location.hash || '#/';
+    if (href === cur) return;
+    var sameSection = secOf(href) !== '' && secOf(href) === secOf(cur);
+    var replace = (opts && opts.replace) || sameSection;
+    try {
+      if (replace) history.replaceState(null, '', href);
+      else history.pushState(null, '', href);
+    } catch (e) {
+      location.hash = href;
+      return;
+    }
+    HIST.last = href;
+    render();
+  }
+
+  /* لو التطبيق فتح على شاشة جوّه قسم: بنحط تحتها صفحة القسم،
+     عشان أول ضغطة رجوع تطلع للقسم مش تخرج من التطبيق. */
+  (function histBoot() {
+    var h = location.hash || '#/';
+    HIST.last = h;
+    var root = sectionRoot(h);
+    if (root !== h && root !== '#/') {
+      try {
+        history.replaceState(null, '', root);
+        history.pushState(null, '', h);
+        HIST.last = h;
+      } catch (e) { /* لو المتصفح رفض، بنكمل عادي */ }
+    }
+  })();
 
   function parseHash() {
     var raw = String(location.hash || '').replace(/^#/, '');
@@ -11028,7 +11074,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       if (root === cur) root = '#/';
       NAV.stack.length = 0;
       NAV.back = true;
-      location.hash = root;
+      navigate(root, { replace: true });
       return;
     }
     /* ---- السنكسار: فتح/قفل تذكار، تنقّل بين الأيام ---- */
@@ -11218,7 +11264,28 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     }
   });
 
-  window.addEventListener('hashchange', render);
+  /* أي تغيير في الهاش من برّه (لينك مباشر مثلاً) بيتابع عادي */
+  window.addEventListener('hashchange', function () {
+    HIST.last = location.hash || '#/';
+    render();
+  });
+
+  /* زرار رجوع الموبايل / السحب من الجنب:
+     لو إحنا جوّه قسم، بنقف عند صفحة القسم بدل ما نرجع لشاشة قديمة جوّاه. */
+  window.addEventListener('popstate', function () {
+    var to = location.hash || '#/';
+    var was = HIST.last || '#/';
+    var wasRoot = sectionRoot(was);
+    if (wasRoot !== '#/' && wasRoot !== was && to !== wasRoot) {
+      try { history.pushState(null, '', wasRoot); }
+      catch (e) { location.hash = wasRoot; return; }
+      HIST.last = wasRoot;
+      render();
+      return;
+    }
+    HIST.last = to;
+    render();
+  });
 
   if (window.matchMedia) {
     var mq = window.matchMedia('(prefers-color-scheme: dark)');
@@ -11750,6 +11817,18 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     if (v) sFocus('v-' + v);
     if (item) sFocus('item-' + item);
   }
+
+  /* كل لينك جوّه التطبيق بيمشي من هنا، عشان التاريخ ما يتكدّبش */
+  document.addEventListener('click', function (ev) {
+    if (ev.defaultPrevented) return;
+    var a = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
+    if (!a) return;
+    var href = a.getAttribute('href') || '';
+    if (href.charAt(0) !== '#' || href.length < 2) return;
+    if (a.getAttribute('target') === '_blank') return;
+    ev.preventDefault();
+    navigate(href);
+  }, false);
 
   showSplashOnce();
   render();
