@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="v21">
+<meta name="app-version" content="v24">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -1711,12 +1711,21 @@ body.has-day-bar .home-hero { padding-top: 14px; }
 }
 .smore[open] > summary { border-style: solid; }
 .smore__body { padding-top: 10px; }
-.stips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 2px; }
-.sres__tip {
-  padding: 8px 14px; border-radius: 999px;
-  border: 1px solid var(--line-strong); background: var(--surface);
-  color: var(--ink-soft); font-size: 13px; text-decoration: none;
+.shist { margin: 16px 2px 0; }
+.shist__head { display: flex; align-items: center; gap: 8px; margin: 0 2px 8px; }
+.shist__title { font-size: 12.5px; color: var(--muted); }
+.shist__clear {
+  margin-inline-start: auto; border: 0; background: transparent;
+  color: var(--accent); font-family: inherit; font-size: 12.5px;
+  padding: 4px 8px; cursor: pointer; border-radius: 8px;
 }
+.shist__list { display: flex; flex-wrap: wrap; gap: 8px; }
+.shist__item {
+  padding: 8px 14px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface-2);
+  color: var(--ink-soft); font-family: inherit; font-size: 13px; cursor: pointer;
+}
+.shist__item:active { background: var(--surface); }
 .sload { display: flex; align-items: center; gap: 10px; margin: 20px 4px; color: var(--muted); font-size: 13.5px; }
 .sload__spin {
   width: 18px; height: 18px; border-radius: 50%;
@@ -10347,9 +10356,49 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     'ؤ': 'و', 'ئ': 'ي', 'ة': 'ه', 'ى': 'ي', 'ی': 'ي', 'ک': 'ك',
     'ﻻ': 'لا', 'ﻷ': 'لا', 'ﻹ': 'لا', 'ﻵ': 'لا'
   };
-  var SEARCH_TIPS = ['محبة', 'الروح القدس', 'ملكوت السماوات', 'أوشية', 'سلام'];
 
-  var SEARCH = { state: 'idle', idx: null, q: '', waiters: [], err: '', timer: null };
+  var SEARCH = { state: 'idle', idx: null, q: '', waiters: [], err: '', timer: null, rec: null };
+
+  /* ---------- سجل البحث: آخر ٨ كلمات، على الجهاز بس ---------- */
+  var SEARCH_HIST_KEY = 'salwat-search-hist';
+  var SEARCH_HIST_MAX = 8;
+
+  function sHist() {
+    try {
+      var raw = localStorage.getItem(SEARCH_HIST_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Object.prototype.toString.call(arr) === '[object Array]' ? arr.slice(0, SEARCH_HIST_MAX) : [];
+    } catch (e) { return []; }
+  }
+
+  function sHistSave(list) {
+    try { localStorage.setItem(SEARCH_HIST_KEY, JSON.stringify(list.slice(0, SEARCH_HIST_MAX))); } catch (e) { /* تجاهل */ }
+  }
+
+  /* الأحدث الأول، ومن غير تكرار: الكلمة اللي اتكررت بتتنقل للأول */
+  function sHistAdd(q) {
+    q = String(q || '').replace(/\s+/g, ' ').trim();
+    if (!q || q.length < 2) return;
+    var list = sHist().filter(function (x) { return x !== q; });
+    list.unshift(q);
+    sHistSave(list);
+  }
+
+  function sHistClear() {
+    try { localStorage.removeItem(SEARCH_HIST_KEY); } catch (e) { /* تجاهل */ }
+  }
+
+  function sHistHTML() {
+    var list = sHist();
+    if (!list.length) return '';
+    var items = list.map(function (q) {
+      return '<button type="button" class="shist__item" data-hist="' + esc(q) + '">' + esc(q) + '</button>';
+    }).join('');
+    return '<div class="shist">' +
+      '<div class="shist__head"><span class="shist__title">آخر بحث</span>' +
+        '<button type="button" class="shist__clear" data-hist-clear="1">مسح</button></div>' +
+      '<div class="shist__list">' + items + '</div></div>';
+  }
 
   /* ---------- التطبيع: نفس اللي في سكربت بناء الفهرس ---------- */
   function sNorm(s) {
@@ -10650,11 +10699,8 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   }
 
   function sTipsHTML() {
-    var chips = SEARCH_TIPS.map(function (t) {
-      return '<a class="sres__tip" href="#/search?q=' + encodeURIComponent(t) + '">' + esc(t) + '</a>';
-    }).join('');
     return '<p class="smsg">اكتب كلمة أو أكتر، والبحث بيدور في الكتاب المقدس وصلوات رفع بخور عشية وباكر. مفيش داعي تكتب التشكيل أو الهمزات.</p>' +
-      '<div class="stips">' + chips + '</div>';
+      sHistHTML();
   }
 
   function sBodyHTML() {
@@ -10711,12 +10757,42 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       tabbar('search');
   }
 
+  /* بيسجّل الكلمة بعد ما المستخدم يسكت شوية — عشان مايتسجلش «م»، «مح»، «محب» */
+  function sRecSchedule(q) {
+    if (SEARCH.rec) { clearTimeout(SEARCH.rec); SEARCH.rec = null; }
+    SEARCH.rec = setTimeout(function () {
+      SEARCH.rec = null;
+      sRecNow(q);
+    }, 1400);
+  }
+
+  function sRecNow(q) {
+    q = String(q || '').trim();
+    if (q.length < 3 || !SEARCH.idx) return;
+    var r = sRun(q);
+    if (!r.ids.length && !r.extra.length) return;
+    if (sHist()[0] === q) return;
+    sHistAdd(q);
+    sPaintHist();
+  }
+
+  function sPaintHist() {
+    var box = document.querySelector('[data-search-body]');
+    if (!box) return;
+    if (String(SEARCH.q || '').trim()) return;   /* السجل بيبان بس والخانة فاضية */
+    var old = box.querySelector('.shist');
+    var html = sHistHTML();
+    if (old) {
+      if (html) { old.outerHTML = html; } else { old.parentNode.removeChild(old); }
+    }
+  }
+
   function sType(q, now) {
     SEARCH.q = q;
     if (SEARCH.timer) { clearTimeout(SEARCH.timer); SEARCH.timer = null; }
     if (!SEARCH.idx) { sLoad(); return; }
-    if (now) { sPaintBody(); return; }
-    SEARCH.timer = setTimeout(function () { SEARCH.timer = null; sPaintBody(); }, 160);
+    if (now) { sPaintBody(); sRecSchedule(q); return; }
+    SEARCH.timer = setTimeout(function () { SEARCH.timer = null; sPaintBody(); sRecSchedule(q); }, 160);
   }
 
   function searchMount() {
@@ -10724,8 +10800,33 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     if (!input) return;
     input.addEventListener('input', function () { sType(input.value, false); });
     input.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') { e.preventDefault(); input.blur(); sType(input.value, true); }
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        input.blur();
+        sType(input.value, true);
+        sRecNow(input.value);
+      }
     });
+    var body = document.querySelector('[data-search-body]');
+    if (body && !body.dataset.bound) {
+      body.dataset.bound = '1';
+      body.addEventListener('click', function (e) {
+        var t = e.target;
+        var clear = t.closest ? t.closest('[data-hist-clear]') : null;
+        if (clear) { e.preventDefault(); sHistClear(); sPaintBody(); return; }
+        var item = t.closest ? t.closest('[data-hist]') : null;
+        if (item) {
+          e.preventDefault();
+          var q = item.getAttribute('data-hist');
+          input.value = q;
+          sType(q, true);
+          sRecNow(q);
+          return;
+        }
+        var res = t.closest ? t.closest('a.sres') : null;
+        if (res) { sRecNow(SEARCH.q); }
+      });
+    }
     sLoad();
     var q = String(SEARCH.q || '').trim();
     if (q && input.value !== SEARCH.q) input.value = SEARCH.q;
@@ -10749,6 +10850,8 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       var q = route.params && route.params.get('q');
       if (q != null && q !== SEARCH.q) { SEARCH.q = q; }
       searchMount();
+      /* جاي من لينك أو من اقتراح: نفّذ البحث على طول */
+      if (q != null && q !== '') sType(q, true);
       return;
     }
     var v = route.params && route.params.get('v');
