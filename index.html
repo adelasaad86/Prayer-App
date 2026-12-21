@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="app-version" content="v34">
+<meta name="app-version" content="v36">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -1556,7 +1556,9 @@ body.has-day-bar .home-hero { padding-top: 14px; }
   -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .tmg-text { text-align: start; padding-top: 2px; }
-.tmg-text .verse { font-size: calc(17px * var(--scale)); line-height: 2.1; margin-bottom: 2px; }
+.tmg-text .verse { font-size: calc(15px * var(--scale)); line-height: 2; margin-bottom: 11px; }
+.tmg-para { text-align: start; }
+.tmg-para:last-child { margin-bottom: 2px; }
 .tmg-break { height: 10px; }
 .tmg-refrain {
   margin: 10px 0 12px; padding: 8px 12px; border-radius: 12px;
@@ -10229,6 +10231,12 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     return null;
   }
 
+  /* سلاسل النقط الطويلة في الأصل (علامات اللحن) بتتقصر للعرض بس —
+     علامة واحدة قصيرة، عشان م تعملش فراغات واسعة في السطر. البيانات نفسها متلمسة. */
+  function tmgTidy(t) {
+    return String(t == null ? '' : t).replace(/[.…]{3,}/g, '…');
+  }
+
   function tmgWaitHTML() {
     return '<p class="bible-note">بنجهّز المدائح… لحظة.</p>';
   }
@@ -10305,14 +10313,21 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     if (!hit) return tmgChapterHTML(chId);
     var ch = hit.ch, it = hit.item, idx = hit.idx;
     var body = '', n = 0;
-    it.parts.forEach(function (pt) {
+    /* السطور القصيرة بتتدمج في فقرات متصلة، والفاصل بيفضل بين المقاطع بس،
+       عشان الصفحة تتقري زي صفحة كتاب مش قصيدة سطر سطر. */
+    it.parts.forEach(function (pt, pi) {
       if (pt.t) body += '<div class="tmg-part-title">' + esc(pt.t) + '</div>';
-      if (pt.r) body += '<p class="tmg-refrain">' + esc(pt.r) + '</p>';
+      if (pt.r) body += '<p class="tmg-refrain">' + esc(tmgTidy(pt.r)) + '</p>';
+      var paras = [], cur = [];
       (pt.l || []).forEach(function (line) {
-        if (!line) { body += '<div class="tmg-break"></div>'; return; }
+        if (!line) { if (cur.length) { paras.push(cur.join(' ')); cur = []; } return; }
+        cur.push(line);
+      });
+      if (cur.length) paras.push(cur.join(' '));
+      paras.forEach(function (text, i) {
         n += 1;
-        var key = 't:' + it.id + ':' + n;
-        body += '<p class="verse' + (hlColorOf(key) ? ' is-hl' : '') + '" data-hl-key="' + key + '">' + esc(line) + '</p>';
+        var key = 't:' + it.id + ':' + pi + ':' + i;
+        body += '<p class="verse tmg-para' + (hlColorOf(key) ? ' is-hl' : '') + '" data-hl-key="' + key + '">' + esc(tmgTidy(text)) + '</p>';
       });
     });
     var meta = (it.meta && it.meta.length)
