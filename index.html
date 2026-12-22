@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="app-version" content="v41">
+<meta name="app-version" content="v42">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -7978,22 +7978,54 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
 
   function secOf(h) { return hashParts(h)[0] || ''; }
 
-  /* جذر القسم: أي شاشة جوّه قسم، الرجوع بيرجّع بضغطة واحدة
-     لصفحة القسم الرئيسية (الكتاب المقدس، التماجيد، ...). */
-  function sectionRoot(h) {
-    var parts = hashParts(h);
-    var root = SECTION_ROOTS[parts[0]];
-    if (root && parts.length >= 2) return root;
+  /* ---------- شجرة الشاشات: الرجوع درجة واحدة لفوق ----------
+     إصحاح ← صفحة السفر ← قائمة أسفار العهد ← صفحة الكتاب المقدس ← الرئيسية
+     مديح ← قائمة مدائح الباب ← التماجيد ← الرئيسية
+     القراءات والأجبية والصلوات ← الرئيسية */
+
+  /* درجة الشاشة في الشجرة (الرئيسية = ٠) */
+  function levelOf(h) {
+    var p = hashParts(h), sec = p[0] || '';
+    if (!sec) return 0;
+    if (sec === 'bible') {
+      if (p.length === 1) return 1;
+      if (p[1] === 'ot' || p[1] === 'nt') return 2;
+      return p.length >= 3 ? 4 : 3;
+    }
+    if (sec === 'tamagid') {
+      if (p.length === 1) return 1;
+      return p.length >= 3 ? 3 : 2;
+    }
+    return 1;
+  }
+
+  /* الشاشة اللي فوقها على طول */
+  function parentOf(h) {
+    var p = hashParts(h), sec = p[0] || '';
+    if (!sec) return '#/';
+    if (sec === 'bible') {
+      if (p.length === 1) return '#/';
+      if (p[1] === 'ot' || p[1] === 'nt') return '#/bible';
+      if (p.length >= 3) return '#/bible/' + p[1];
+      var b = bibleBook(p[1]);
+      return b ? '#/bible/' + b.part : '#/bible';
+    }
+    if (sec === 'tamagid') {
+      if (p.length === 1) return '#/';
+      if (p.length >= 3) return '#/tamagid/' + p[1];
+      return '#/tamagid';
+    }
     return '#/';
   }
 
-  /* التنقّل الوحيد في التطبيق: هو اللي بيقرّر يسجّل خطوة ولا لأ */
+  /* التنقّل الوحيد في التطبيق: بينزل درجة ← خطوة في التاريخ،
+     ولو أفقي أو طالع لفوق ← بيمسح مكانه (مفيش تكديس). */
   function navigate(href, opts) {
     href = href || '#/';
     var cur = location.hash || '#/';
     if (href === cur) return;
-    var sameSection = secOf(href) !== '' && secOf(href) === secOf(cur);
-    var replace = (opts && opts.replace) || sameSection;
+    var deeper = levelOf(href) > levelOf(cur);
+    var replace = (opts && opts.replace) ? true : !deeper;
     try {
       if (replace) history.replaceState(null, '', href);
       else history.pushState(null, '', href);
@@ -8005,15 +8037,14 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     render();
   }
 
-  /* لو التطبيق فتح على شاشة جوّه قسم: بنحط تحتها صفحة القسم،
-     عشان أول ضغطة رجوع تطلع للقسم مش تخرج من التطبيق. */
+  /* لو التطبيق فتح على شاشة جوّه الشجرة: بنحط الرئيسية تحتها،
+     عشان أول ضغطة رجوع تطلع درجة لفوق مش تخرج من التطبيق. */
   (function histBoot() {
     var h = location.hash || '#/';
     HIST.last = h;
-    var root = sectionRoot(h);
-    if (root !== h && root !== '#/') {
+    if (h !== '#/' && levelOf(h) >= 1) {
       try {
-        history.replaceState(null, '', root);
+        history.replaceState(null, '', '#/');
         history.pushState(null, '', h);
         HIST.last = h;
       } catch (e) { /* لو المتصفح رفض، بنكمل عادي */ }
@@ -11068,13 +11099,13 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   document.addEventListener('click', function (ev) {
     var navBack = ev.target.closest ? ev.target.closest('[data-nav-back]') : null;
     if (navBack) {
-      /* ضغطة واحدة بتخرج لصفحة القسم الرئيسية على طول */
+      /* ضغطة واحدة بترجع درجة لفوق في الشجرة */
       var cur = location.hash || '#/';
-      var root = sectionRoot(cur) || navBack.getAttribute('data-fallback') || '#/';
-      if (root === cur) root = '#/';
+      var up = parentOf(cur);
+      if (up === cur) up = navBack.getAttribute('data-fallback') || '#/';
       NAV.stack.length = 0;
       NAV.back = true;
-      navigate(root, { replace: true });
+      navigate(up, { replace: true });
       return;
     }
     /* ---- السنكسار: فتح/قفل تذكار، تنقّل بين الأيام ---- */
@@ -11270,20 +11301,31 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     render();
   });
 
-  /* زرار رجوع الموبايل / السحب من الجنب:
-     لو إحنا جوّه قسم، بنقف عند صفحة القسم بدل ما نرجع لشاشة قديمة جوّاه. */
+  /* زرار رجوع الموبايل / السحب من الجنب: بيعمل زي سهم الرجوع بالظبط —
+     درجة واحدة لفوق، ومابيرجعش لشاشة قديمة جوّه القسم. */
   window.addEventListener('popstate', function () {
     var to = location.hash || '#/';
     var was = HIST.last || '#/';
-    var wasRoot = sectionRoot(was);
-    if (wasRoot !== '#/' && wasRoot !== was && to !== wasRoot) {
-      try { history.pushState(null, '', wasRoot); }
-      catch (e) { location.hash = wasRoot; return; }
-      HIST.last = wasRoot;
+    var up = parentOf(was);
+    if (up === was) {                        /* إحنا في الرئيسية: بنفضل فيها */
+      if (to !== '#/' && to !== '') { try { history.replaceState(null, '', '#/'); } catch (e) {} }
+      HIST.last = '#/';
       render();
       return;
     }
-    HIST.last = to;
+    if (to === up) {                         /* وصلنا للشاشة اللي فوق خلاص */
+      HIST.last = to;
+      render();
+      return;
+    }
+    try {
+      if (to === '#/' || to === '') history.pushState(null, '', up);  /* منضيّعش الرئيسية */
+      else history.replaceState(null, '', up);                        /* بنحوّل نفس الخطوة لفوق */
+    } catch (e) {
+      location.hash = up;
+      return;
+    }
+    HIST.last = up;
     render();
   });
 
