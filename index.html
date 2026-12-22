@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="app-version" content="v61">
+<meta name="app-version" content="v63">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -2088,6 +2088,41 @@ body.has-day-bar .home-hero { padding-top: 14px; }
 .sec-row--soon .sec-row__icon { color: var(--muted); }
 .sec-row--soon .sec-row__title { color: var(--ink-soft); }
 </style>
+
+<style>
+/* ---- v62: كل ذكصولوجية من التمانية عنوان لوحده، مقفول افتراضيًا ---- */
+.zok-fold { margin: 0 0 10px; }
+.zok-fold__sum {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 14px; border: 1px dashed var(--line-strong); border-radius: 14px;
+  background: var(--surface); cursor: pointer; list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.zok-fold__sum::-webkit-details-marker { display: none; }
+.zok-fold__sum .item-heading {
+  margin: 0; flex: 1; min-width: 0;
+  font-size: calc(13.5px * var(--scale)); font-weight: 600; color: var(--accent);
+}
+.zok-fold__sum .item-heading::after { display: none; }
+.zok-fold__chev { display: flex; flex: 0 0 auto; color: var(--accent); }
+.zok-fold__chev svg { width: 16px; height: 16px; transition: transform .2s ease; }
+.zok-fold[open] .zok-fold__sum { border-style: solid; }
+.zok-fold[open] .zok-fold__chev svg { transform: rotate(180deg); }
+.zok-fold__body { margin-top: 10px; }
+</style>
+
+<style>
+/* ---- v63: بنود الفهرس الفرعية بنفس شكل باقي البنود بالظبط ---- */
+.idx-row--sub {
+  font-size: 14.5px;
+  font-weight: 400;
+  color: var(--ink);
+  padding: 10px 12px;
+  padding-inline-start: 12px;
+}
+.idx-row--sub.is-current { background: transparent; font-weight: 400; }
+.idx-row--sub.is-current::after { display: none; }
+</style>
 </head>
 <body>
 <div id="boot">
@@ -2129,7 +2164,7 @@ body.has-day-bar .home-hero { padding-top: 14px; }
 .ref-btn__l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ref-note { font-size: 11px; color: var(--muted); }
 </style>
-<script>window.LITURGY_URL="./liturgy.json.gz";window.MATINS_URL="./matins.json.gz?v=61";window.VESPERS_URL="./vespers.json.gz?v=61";window.ZOK_URL="./zok.json.gz?v=61";</script>
+<script>window.LITURGY_URL="./liturgy.json.gz";window.MATINS_URL="./matins.json.gz?v=63";window.VESPERS_URL="./vespers.json.gz?v=63";window.ZOK_URL="./zok.json.gz?v=63";</script>
 <script>window.KATAMEROS_URL="./katameros.json.gz";</script>
 
   <div id="app" class="app" data-screen="home"></div>
@@ -3879,7 +3914,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     }
     if (!sec) return '';
     return '<div class="zok-block" id="item-' + esc(it.id) + '">' +
-      '<h3 class="item-heading"><span>' + esc(sec.title) + '</span></h3>' +
+      '<h3 class="item-heading" id="sub-' + esc(it.id) + '"><span>' + esc(sec.title) + '</span></h3>' +
       (sec.items || []).map(itemHTML).join('') +
       '</div>';
   }
@@ -3894,32 +3929,27 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     return false;
   }
 
-  /* باقي الذكصولوجيات (ذكصولوجيات القديسين): عنصر واحد بيتفتح ويتقفل،
-     ومقفول افتراضيًا. النص من نفس ملف zok.json.gz. */
-  function zokGroupHTML(it) {
-    var secs = srcSections('zok'), byId = {};
-    secs.forEach(function (s) { byId[s.id] = s; });
-    var inner = (it.zokGroup || []).map(function (id) {
-      var sec = byId[id];
-      if (!sec) return '';
-      return '<div class="zok-sub">' +
-        '<h4 class="zok-sub__title">' + esc(sec.title) + '</h4>' +
-        (sec.items || []).map(itemHTML).join('') +
-        '</div>';
-    }).join('');
-    return '<details class="zok-more" id="item-' + esc(it.id) + '">' +
-      '<summary class="zok-more__sum">' +
-        '<span class="zok-more__t">' + esc(it.zokTitle || 'باقي الذكصولوجيات') + '</span>' +
-        '<span class="zok-more__chev">' + icon('chevronDown') + '</span>' +
+  /* ذكصولوجية من «باقي الذكصولوجيات»: عنوان ظاهر، والنص مقفول تحته،
+     كل واحدة بتتفتح وتتقفل لوحدها. النص من نفس ملف zok.json.gz. */
+  function zokFoldHTML(it) {
+    var secs = srcSections('zok'), sec = null;
+    for (var i = 0; i < secs.length; i++) {
+      if (secs[i].id === it.zokRef) { sec = secs[i]; break; }
+    }
+    if (!sec) return '';
+    return '<details class="zok-fold" id="item-' + esc(it.id) + '">' +
+      '<summary class="zok-fold__sum">' +
+        '<span class="item-heading zok-fold__t" id="sub-' + esc(it.id) + '"><span>' +
+          esc(sec.title) + '</span></span>' +
+        '<span class="zok-fold__chev">' + icon('chevronDown') + '</span>' +
       '</summary>' +
-      '<div class="zok-more__body">' + inner + '</div>' +
+      '<div class="zok-fold__body">' + (sec.items || []).map(itemHTML).join('') + '</div>' +
       '</details>';
   }
 
   function itemHTML(it) {
     if (it && it.slotReading) return readingSlotHTML(it.slotReading);
-    if (it && it.zokRef) return zokInlineHTML(it);
-    if (it && it.zokGroup) return zokGroupHTML(it);
+    if (it && it.zokRef) return it.fold ? zokFoldHTML(it) : zokInlineHTML(it);
     var role = it.role || '';
     var arabic = (it.arabic || '').replace('\u27e6VERB\u27e7', agbeyaGospelVerb());
     /* المقدمة: خط ولون مختلفين عن نص الصلاة */
@@ -4655,7 +4685,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       if (sec.dataset.group === 'kholagy') return;
       html += idxRow(sec.id, sec.dataset.short || sec.dataset.title || '', false, sec.id, 0, sec.dataset.title || '');
       Array.prototype.forEach.call(sec.querySelectorAll('.item-heading'), function (h) {
-        html += idxRow(h.id, h.textContent.trim(), true, sec.id, 0);
+        if (h.id) html += idxRow(h.id, h.textContent.trim(), true, sec.id, 0);
       });
     });
     var khol = secs.filter(function (s) { return s.dataset.group === 'kholagy'; });
@@ -4691,7 +4721,8 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     var lbl = document.querySelector('[data-idx-progress-label]');
     if (lbl) lbl.textContent = inKhol ? 'نسخة الخولاجي المطبوعة' : ('القسم ' + pos + ' من ' + total);
     Array.prototype.forEach.call(document.querySelectorAll('.idx-row[data-sec]'), function (r) {
-      r.classList.toggle('is-current', r.dataset.sec === cur.id);
+      /* بنود الأقسام بس هي اللي بتتعلم؛ البنود الفرعية بتفضل زي باقي البنود */
+      r.classList.toggle('is-current', !r.classList.contains('idx-row--sub') && r.dataset.sec === cur.id);
     });
   }
 
@@ -4699,6 +4730,9 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     var reader = document.querySelector('.reader');
     var target = id ? document.getElementById(id) : null;
     if (!reader || !target) return;
+    /* لو الهدف جوه عنوان مطوي، بنفتحه الأول عشان النص يبان */
+    var det = target.closest ? target.closest('details') : null;
+    if (det && !det.open) det.open = true;
     var delta = target.getBoundingClientRect().top - reader.getBoundingClientRect().top;
     var top = Math.max(0, reader.scrollTop + delta - 10);
     /* القفزات الطويلة بتتم فورًا، والقصيرة بتتحرك بنعومة */
