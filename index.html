@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="app-version" content="v56">
+<meta name="app-version" content="v57">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -2041,8 +2041,8 @@ body.has-day-bar .home-hero { padding-top: 14px; }
   animation: sspin .8s linear infinite;
 }
 @keyframes sspin { to { transform: rotate(360deg); } }
-.is-flash { animation: sflash 2.4s ease; border-radius: 8px; }
-@keyframes sflash { 0%, 55% { background: var(--accent-tint); } 100% { background: transparent; } }
+.is-flash { animation: sflash 3.4s ease; border-radius: 8px; }
+@keyframes sflash { 0%, 72% { background: var(--accent-tint); box-shadow: inset 0 0 0 2px var(--accent); } 100% { background: transparent; box-shadow: none; } }
 </style>
 </head>
 <body>
@@ -2085,7 +2085,7 @@ body.has-day-bar .home-hero { padding-top: 14px; }
 .ref-btn__l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ref-note { font-size: 11px; color: var(--muted); }
 </style>
-<script>window.LITURGY_URL="./liturgy.json.gz";window.MATINS_URL="./matins.json.gz?v=56";window.VESPERS_URL="./vespers.json.gz?v=56";</script>
+<script>window.LITURGY_URL="./liturgy.json.gz";window.MATINS_URL="./matins.json.gz?v=57";window.VESPERS_URL="./vespers.json.gz?v=57";</script>
 <script>window.KATAMEROS_URL="./katameros.json.gz";</script>
 
   <div id="app" class="app" data-screen="home"></div>
@@ -3847,25 +3847,35 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       var rows2 = '', grids2 = '';
       it.lines.forEach(function (L) {
         var lid = L.id || it.id;
+        /* المرساة بتتحط مرة واحدة في كل شكل عرض: id في الصفوف، وdata-anchor في الأعمدة.
+           قبل كده كانت بتتكرر مع كل طبقة، وكان في نسختين بنفس الـid واحدة منهم مخفية،
+           فالقفز كان بيروح للنسخة المخفية وميحصلش حاجة. */
         var anchor = (lid !== it.id) ? '<span class="anchor" id="item-' + esc(lid) + '"></span>' : '';
+        var anchorCol = (lid !== it.id) ? '<span class="anchor" data-anchor="item-' + esc(lid) + '"></span>' : '';
         var cells = '';
         if (L.coptic) {
-          var lc = anchor + flagify(L.coptic, lid, 'coptic');
-          rows2 += '<p class="line line--coptic" dir="ltr">' + lc + '</p>';
+          var lc = flagify(L.coptic, lid, 'coptic');
+          rows2 += anchor + '<p class="line line--coptic" dir="ltr">' + lc + '</p>';
+          anchor = '';
           cells += '<div class="col col--coptic" data-layer="coptic">' +
-            '<p class="line line--coptic" dir="ltr">' + lc + '</p></div>';
+            '<p class="line line--coptic" dir="ltr">' + anchorCol + lc + '</p></div>';
+          anchorCol = '';
         }
         if (L.arabized) {
-          var lz = anchor + flagify(L.arabized, lid, 'arabized');
-          rows2 += '<p class="line line--arabized">' + lz + '</p>';
+          var lz = flagify(L.arabized, lid, 'arabized');
+          rows2 += anchor + '<p class="line line--arabized">' + lz + '</p>';
+          anchor = '';
           cells += '<div class="col col--arabized" data-layer="arabized">' +
-            '<p class="line line--arabized">' + lz + '</p></div>';
+            '<p class="line line--arabized">' + anchorCol + lz + '</p></div>';
+          anchorCol = '';
         }
         if (L.arabic) {
-          var la = anchor + flagify(L.arabic, lid, 'arabic');
-          rows2 += '<p class="line line--arabic">' + la + '</p>';
+          var la = flagify(L.arabic, lid, 'arabic');
+          rows2 += anchor + '<p class="line line--arabic">' + la + '</p>';
+          anchor = '';
           cells += '<div class="col col--arabic" data-layer="arabic">' +
-            '<p class="line line--arabic">' + la + '</p></div>';
+            '<p class="line line--arabic">' + anchorCol + la + '</p></div>';
+          anchorCol = '';
         }
         grids2 += '<div class="cols cols--blk" data-has="' + has2.join(' ') + '">' + cells + '</div>';
       });
@@ -6688,19 +6698,39 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   }
 
   /* زرار الانتقال: بينط للسطر المقصود جوه نفس القداس */
+  /* بند أو سطر جوه بلوك: ليه نسختين في الصفحة (صفوف وأعمدة)، واحدة منهم مخفية.
+     بنختار النسخة الظاهرة. */
+  function jumpEl(id) {
+    var cands = [], byId = document.getElementById(id);
+    if (byId) cands.push(byId);
+    var more = document.querySelectorAll('[data-anchor="' + id + '"]');
+    for (var i = 0; i < more.length; i++) cands.push(more[i]);
+    for (var j = 0; j < cands.length; j++) {
+      if (cands[j].offsetParent !== null) return cands[j];
+    }
+    return byId || cands[0] || null;
+  }
+
   function litJump(targetId) {
-    var el = targetId ? document.getElementById(targetId) : null;
+    var el = targetId ? jumpEl(targetId) : null;
     if (!el) return;
     var reader = document.querySelector('.reader');
     if (reader && reader.scrollTo) {
       var delta = el.getBoundingClientRect().top - reader.getBoundingClientRect().top;
-      var top = Math.max(0, reader.scrollTop + delta - 10);
+      var top = Math.max(0, reader.scrollTop + delta - Math.round(reader.clientHeight * 0.3));
       reader.scrollTo({ top: top, behavior: 'smooth' });
     } else if (el.scrollIntoView) {
       el.scrollIntoView({ block: 'center' });
     }
-    el.classList.add('is-flash');
-    setTimeout(function () { el.classList.remove('is-flash'); }, 3200);
+    /* الوميض على السطر نفسه: المرساة ارتفاعها صفر، والكارت ممكن يكون أطول من الشاشة */
+    var box = el.closest ? el.closest('p.line') : null;
+    if (!box) {
+      var nx = el.nextElementSibling;
+      if (nx && nx.classList && nx.classList.contains('line')) box = nx;
+    }
+    if (!box) box = el.closest ? (el.closest('.item') || el) : el;
+    box.classList.add('is-flash');
+    setTimeout(function () { box.classList.remove('is-flash'); }, 3200);
   }
 
   /* فهرس بحث للقداس: صغير (٣١٩ سطر) فبنعمله في الذاكرة،
@@ -7717,13 +7747,13 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
 
   /* بعد الرسم: نركّز على الآية أو البند اللي جاي من نتيجة بحث */
   function sFocus(id) {
-    var el = document.getElementById(id) || document.getElementById('sub-' + id.replace(/^item-/, ''));
+    var el = jumpEl(id) || document.getElementById('sub-' + id.replace(/^item-/, ''));
     if (!el) return;
     setTimeout(function () {
-      var target = document.getElementById(id) || el;
-      if (target.scrollIntoView) target.scrollIntoView({ block: 'center' });
-      target.classList.add('is-flash');
-      setTimeout(function () { target.classList.remove('is-flash'); }, 3200);
+      if (el.scrollIntoView) el.scrollIntoView({ block: 'center' });
+      var box = el.closest ? (el.closest('p.line') || el.closest('.item') || el) : el;
+      box.classList.add('is-flash');
+      setTimeout(function () { box.classList.remove('is-flash'); }, 3200);
     }, 80);
   }
 
