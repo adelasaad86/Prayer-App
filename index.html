@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="app-version" content="v45">
+<meta name="app-version" content="v46">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -1882,6 +1882,49 @@ body.has-day-bar .home-hero { padding-top: 14px; }
 }
 
 .bible-sheet__list .idx-row { text-decoration: none; }
+
+/* ---------- شيت العرض في صفحات القراءة (v46) ---------- */
+.sheet--disp .sheet__panel { max-height: 86vh; }
+.dsp__row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 0; border-top: 1px solid var(--line);
+}
+.sheet__head + .dsp__row { border-top: 0; }
+.dsp__label { font-family: var(--font-ui); font-size: 13.5px; color: var(--ink); }
+.dsp__step-wrap { display: flex; align-items: center; gap: 8px; }
+.dsp__step {
+  width: 42px; height: 38px; border-radius: 11px;
+  border: 1px solid var(--line-strong); background: var(--surface);
+  color: var(--accent); font-family: var(--font-ui); font-size: 19px; font-weight: 600;
+  line-height: 1; display: grid; place-items: center; padding: 0;
+}
+.dsp__step:active { background: var(--accent-tint); }
+.dsp__val { min-width: 52px; text-align: center; font-family: var(--font-ui); font-size: 12px; color: var(--muted); }
+.dsp__seg { flex: 0 0 auto; }
+.dsp__seg .seg__btn { flex: 0 0 auto; padding: 8px 11px; font-size: 12px; }
+.dsp__links { margin-top: 8px; border-top: 1px solid var(--line); }
+.dsp__link {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  width: 100%; padding: 13px 2px; background: none; border: 0;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-ui); font-size: 14px; font-weight: 500;
+  color: var(--accent); text-decoration: none; text-align: start;
+}
+.dsp__link:last-child { border-bottom: 0; }
+.dsp__link svg { width: 17px; height: 17px; opacity: .55; flex: 0 0 auto; }
+/* شريط الحصر في شاشة البحث */
+.sscope {
+  display: flex; align-items: center; gap: 8px;
+  margin: 2px 14px 8px; padding: 5px 5px 5px 12px;
+  border-radius: 999px; background: var(--accent-tint);
+  font-family: var(--font-ui); font-size: 12.5px; color: var(--accent);
+}
+.sscope__t { flex: 1; min-width: 0; }
+.sscope__x {
+  border: 1px solid var(--accent-line); background: var(--surface);
+  width: 25px; height: 25px; border-radius: 999px; display: grid; place-items: center;
+  color: var(--accent); font-size: 12px; line-height: 1; padding: 0;
+}
 </style>
 
 <style>
@@ -7778,6 +7821,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     arabic: 'الخدمة دي ما فيهاش نص عربي'
   };
   var SIZES = ['sm', 'md', 'lg', 'xl', 'xxl'];
+  var LEADS = ['tight', 'mid', 'wide'];
   var ROLE_LABEL = { priest: 'الكاهن', deacon: 'الشماس', people: 'الشعب', 'priest+people': 'الكاهن والشعب' };
 
   var THEME_COLOR = {
@@ -7834,13 +7878,14 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
 
   /* ---------- الحالة ---------- */
   function loadPrefs() {
-    var d = { layers: { coptic: true, arabized: true, arabic: true }, size: 'md', theme: 'light', palette: 'cool', layout: 'columns', flags: {}, seasonal: true, hl: {} };
+    var d = { layers: { coptic: true, arabized: true, arabic: true }, size: 'md', lead: 'tight', theme: 'light', palette: 'cool', layout: 'columns', flags: {}, seasonal: true, hl: {} };
     try {
       var raw = localStorage.getItem(STORE_KEY);
       if (!raw) return d;
       var saved = JSON.parse(raw);
       if (saved && saved.layers) d.layers = { coptic: !!saved.layers.coptic, arabized: !!saved.layers.arabized, arabic: !!saved.layers.arabic };
       if (saved && SIZES.indexOf(saved.size) > -1) d.size = saved.size;
+      if (saved && LEADS.indexOf(saved.lead) > -1) d.lead = saved.lead;
       if (saved && ['light', 'dark', 'system'].indexOf(saved.theme) > -1) d.theme = saved.theme;
       if (saved && ['warm', 'cool'].indexOf(saved.palette) > -1) d.palette = saved.palette;
       if (saved && LAYOUTS.indexOf(saved.layout) > -1) d.layout = saved.layout;
@@ -7861,6 +7906,8 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   }
 
   function effectiveSize() { return override.size || prefs.size; }
+
+  function effectiveLead() { return override.lead || prefs.lead || 'tight'; }
 
   /* ---------- ألوان الستارة ---------- */
   var SEASON_COLOR = {
@@ -7930,6 +7977,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     root.dataset.theme = resolvedTheme();
     root.dataset.palette = effectivePalette();
     root.dataset.layout = effectiveLayout();
+    root.dataset.lead = effectiveLead();
     var on = LAYERS.filter(function (k) { return layers[k]; });
     root.dataset.layers = on.join(' ');
     /* عدد الأعمدة الظاهرة: بيحدد حجم الخط الأساسي (عمود واحد = أوسع وأكبر) */
@@ -7962,6 +8010,9 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-action="theme-val"]'), function (b) {
       b.setAttribute('aria-pressed', b.dataset.themeVal === effectiveTheme() ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-action="lead-val"]'), function (b) {
+      b.setAttribute('aria-pressed', b.dataset.leadVal === effectiveLead() ? 'true' : 'false');
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-action="palette-val"]'), function (b) {
       b.setAttribute('aria-pressed', b.dataset.paletteVal === effectivePalette() ? 'true' : 'false');
@@ -8341,7 +8392,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
           '<h2>المنجلية</h2>' +
           '<p class="about__tag">الصلوات الليتورجية للكنيسة القبطية الأرثوذكسية</p>' +
           '<span class="about__ver">الإصدار ' + appVersionLabel() + '</span>' +
-          '<p class="about__built">٢٢ ديسمبر ٢٠٢٦، ١٢:٤٠ م</p>' +
+          '<p class="about__built">٢٢ ديسمبر ٢٠٢٦، ١٢:٤٤ م</p>' +
         '</div>' +
         '<p class="about__p">تطبيق لصلوات الكنيسة القبطية الأرثوذكسية: الأجبية (صلوات الساعات)، ' +
           'الخولاجي (صلوات القداس)، التسبحة، القراءات اليومية، والتماجيد. ' +
@@ -8707,6 +8758,108 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
           '</div>' +
         '</div>' +
       '</div>';
+  }
+
+  /* ---------- شيت العرض في صفحات القراءة ----------
+     زر «Aa» في شريط القراءة بيفتح الشيت ده: حجم الخط، المسافة بين السطور،
+     النمط، ولينك لكل الإعدادات + بحث محصور في السفر. أي تغيير بيتطبق فورًا
+     من غير ما الشيت يتقفل. */
+  var DS_SIZES = { sm: 'صغير', md: 'متوسط', lg: 'كبير', xl: 'أكبر', xxl: 'ضخم' };
+
+  function dsBookId() {
+    var r = parseHash();
+    if (r.name === 'bible' && r.book && bibleBook(r.book)) return r.book;
+    return null;
+  }
+
+  function dsSizeLabel() { return DS_SIZES[effectiveSize()] || ''; }
+
+  function dsAABtn() {
+    return '<button class="icon-btn icon-btn--text" data-action="open-dsheet" aria-label="إعدادات العرض">Aa</button>';
+  }
+
+  function displaySheetHTML() {
+    var bk = dsBookId();
+    var title = bk ? bibleBook(bk).title : '';
+    return '' +
+      '<div class="sheet sheet--disp" data-dsheet>' +
+        '<div class="sheet__backdrop" data-action="close-dsheet"></div>' +
+        '<div class="sheet__panel">' +
+          '<div class="sheet__grip"></div>' +
+          '<div class="sheet__head"><h2>العرض</h2>' +
+            '<button class="sheet__done" data-action="close-dsheet">تم</button></div>' +
+          '<div class="dsp__row">' +
+            '<span class="dsp__label">حجم الخط</span>' +
+            '<span class="dsp__step-wrap">' +
+              '<button class="dsp__step" data-action="size-step" data-dir="1" aria-label="أكبر">+</button>' +
+              '<span class="dsp__val" data-dsp-size>' + dsSizeLabel() + '</span>' +
+              '<button class="dsp__step" data-action="size-step" data-dir="-1" aria-label="أصغر">−</button>' +
+            '</span>' +
+          '</div>' +
+          '<div class="dsp__row">' +
+            '<span class="dsp__label">المسافة بين السطور</span>' +
+            '<span class="seg dsp__seg">' +
+              '<button class="seg__btn" data-action="lead-val" data-lead-val="tight">أضيق</button>' +
+              '<button class="seg__btn" data-action="lead-val" data-lead-val="mid">متوسطة</button>' +
+              '<button class="seg__btn" data-action="lead-val" data-lead-val="wide">أوسع</button>' +
+            '</span>' +
+          '</div>' +
+          '<div class="dsp__row">' +
+            '<span class="dsp__label">النمط</span>' +
+            '<span class="seg dsp__seg">' +
+              '<button class="seg__btn" data-action="theme-val" data-theme-val="light">فاتح</button>' +
+              '<button class="seg__btn" data-action="theme-val" data-theme-val="dark">غامق</button>' +
+            '</span>' +
+          '</div>' +
+          '<div class="dsp__links">' +
+            '<a class="dsp__link" href="#/settings"><span>كل الإعدادات</span>' + icon('chevronLeft') + '</a>' +
+            '<button class="dsp__link" data-action="dsearch"><span>' +
+              (bk ? 'بحث في ' + esc(title) : 'بحث في التطبيق') + '</span>' + icon('search') + '</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function dsOpen() {
+    var sh = document.querySelector('[data-dsheet]');
+    if (!sh) return;
+    sh.classList.add('is-open');
+    dsBindDrag(sh);
+  }
+
+  function dsClose() {
+    var sh = document.querySelector('[data-dsheet]');
+    if (!sh) return;
+    sh.classList.remove('is-open');
+    var p = sh.querySelector('.sheet__panel');
+    if (p) { p.style.transition = ''; p.style.transform = ''; }
+  }
+
+  /* السحب لتحت بيقفل الشيت */
+  function dsBindDrag(sh) {
+    var panel = sh.querySelector('.sheet__panel');
+    if (!panel || panel.dataset.drag) return;
+    panel.dataset.drag = '1';
+    var y0 = 0, dy = 0, on = false;
+    panel.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1) return;
+      on = true; y0 = e.touches[0].clientY; dy = 0;
+      panel.style.transition = 'none';
+    }, { passive: true });
+    panel.addEventListener('touchmove', function (e) {
+      if (!on) return;
+      dy = e.touches[0].clientY - y0;
+      if (dy < 0) dy = dy * 0.3;
+      panel.style.transform = 'translateY(' + dy + 'px)';
+    }, { passive: true });
+    panel.addEventListener('touchend', function () {
+      if (!on) return;
+      on = false;
+      panel.style.transition = '';
+      panel.style.transform = '';
+      if (dy > 64) dsClose();
+      dy = 0;
+    });
   }
 
   function settingsHTML() {
@@ -9894,10 +10047,11 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
           (dayIsOverridden() ? ('قراءات ' + copticShort(e)) : 'قراءات اليوم') + '</h1>' +
           (e ? '<p class="coptic-date coptic-date--bar">' + esc(arabicDigits(e.coptic || '')) + '</p>' : '') +
         '</div>' +
+        dsAABtn() +
         '<button class="icon-btn" data-action="open-sections" aria-label="الأقسام" aria-haspopup="dialog">' + icon('sections') + '</button>' +
       '</div></header>' +
       '<main class="reader reader--readings">' + body + '</main>' +
-      sectionsMenuHTML();
+      sectionsMenuHTML() + displaySheetHTML();
   }
 
 
@@ -10710,13 +10864,13 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
         '<button class="icon-btn" data-nav-back data-fallback="#/tamagid/' + ch.id + '" aria-label="رجوع">' + icon('chevronRight') + '</button>' +
         '<div class="reader-bar__titles"><h1>' + esc(it.title) + '</h1>' +
           '<p>' + esc(ch.title) + '</p></div>' +
-        '<button class="icon-btn icon-btn--text" data-action="open-sheet" aria-label="حجم الخط والمظهر">Aa</button>' +
+        dsAABtn() +
       '</div></div>' +
       '<main class="screen__body">' +
         meta +
         '<article class="bible-text tmg-text">' + body + '</article>' +
         (nav ? '<nav class="tmg-nav">' + nav + '</nav>' : '') +
-      '</main>' + sheetHTML();
+      '</main>' + displaySheetHTML();
   }
 
   function tamagidHTML(route) {
@@ -10845,10 +10999,11 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       body = bibleWaitHTML(book);
     }
     var sub = bibleChaptersLabel(book.chapters) + (endNote ? ' · ' + endNote : '');
-    return bibleHead('#/bible/' + book.part, book.title, sub, BIBLE_SHEET_BTN,
+    return bibleHead('#/bible/' + book.part, book.title, sub,
+        '<span class="reader-bar__acts">' + BIBLE_SHEET_BTN + dsAABtn() + '</span>',
         prev ? '#/bible/' + prev.id : null,
         next ? '#/bible/' + next.id : null, 'book') +
-      '<main class="screen__body">' + biblePartsTab(book.part) + body + '</main>' + bibleSheetHTML(book.id);
+      '<main class="screen__body">' + biblePartsTab(book.part) + body + '</main>' + bibleSheetHTML(book.id) + displaySheetHTML();
   }
 
   /* ---------- تظليل آيات الكتاب المقدس ----------
@@ -10944,15 +11099,14 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     return bibleHead('#/bible/' + book.id, chTitle,
         arabicDigits(verses.length) + ' آية',
         '<span class="reader-bar__acts">' +
-          '<a class="icon-btn" href="#/bible/' + book.id + '" aria-label="الإصحاحات">' + icon('sections') + '</a>' +
-          BIBLE_SHEET_BTN + '</span>',
+          BIBLE_SHEET_BTN + dsAABtn() + '</span>',
         pos > 0 ? '#/bible/' + book.id + '/' + chNums[pos - 1] : null,
         pos < chNums.length - 1 ? '#/bible/' + book.id + '/' + chNums[pos + 1] : null) +
       '<main class="screen__body">' +
         '<article class="bible-text">' + paras + '</article>' +
         (nav ? '<nav class="bible-nav">' + nav + '</nav>' : '') +
         after +
-      '</main>' + bibleSheetHTML(book.id);
+      '</main>' + bibleSheetHTML(book.id) + displaySheetHTML();
   }
 
   /* لو اسم السفر طويل والمساحة ضيقة: صغّر خط العنوان شوية بدل ما يتقطع */
@@ -11081,6 +11235,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       app.innerHTML = settingsHTML();
       app.dataset.screen = 'settings';
     } else if (route.name === 'search') {
+      SEARCH.book = (route.params && route.params.get('book')) || null;
       app.innerHTML = searchHTML();
       app.dataset.screen = 'search';
     } else {
@@ -11244,6 +11399,39 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       jumpToSection(el.dataset.target);
       return;
     }
+    if (action === 'open-dsheet') { dsOpen(); return; }
+    if (action === 'close-dsheet') { dsClose(); return; }
+    if (action === 'dsearch') {
+      var dsb = dsBookId();
+      dsClose();
+      navigate(dsb ? '#/search?book=' + encodeURIComponent(dsb) : '#/search');
+      return;
+    }
+    if (action === 'size-step') {
+      var dir = parseInt(el.dataset.dir, 10) || 0;
+      var cur = SIZES.indexOf(effectiveSize());
+      var nx = Math.max(0, Math.min(SIZES.length - 1, cur + dir));
+      if (nx === cur) return;
+      if (override.size) override.size = SIZES[nx];
+      else { prefs.size = SIZES[nx]; savePrefs(); }
+      applyDisplay();
+      var dsl = document.querySelector('[data-dsp-size]');
+      if (dsl) dsl.textContent = dsSizeLabel();
+      return;
+    }
+    if (action === 'lead-val') {
+      var lv = el.dataset.leadVal;
+      if (LEADS.indexOf(lv) < 0) return;
+      if (override.lead) override.lead = lv;
+      else { prefs.lead = lv; savePrefs(); }
+      applyDisplay();
+      return;
+    }
+    if (action === 'search-unscope') {
+      SEARCH.book = null;
+      navigate('#/search' + (SEARCH.q ? '?q=' + encodeURIComponent(SEARCH.q) : ''));
+      return;
+    }
     if (action === 'open-sheet') {
       var sheet = document.querySelector('[data-sheet]');
       if (sheet) sheet.classList.add('is-open');
@@ -11391,7 +11579,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     'ﻻ': 'لا', 'ﻷ': 'لا', 'ﻹ': 'لا', 'ﻵ': 'لا'
   };
 
-  var SEARCH = { state: 'idle', idx: null, q: '', waiters: [], err: '', timer: null, rec: null };
+  var SEARCH = { state: 'idle', idx: null, q: '', book: null, waiters: [], err: '', timer: null, rec: null };
 
   /* ---------- سجل البحث: آخر ٨ كلمات، على الجهاز بس ---------- */
   var SEARCH_HIST_KEY = 'salwat-search-hist';
@@ -11664,7 +11852,24 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     /* الخطوة التانية: الكلمة جوه الكلمة — قايمة لوحدها، مش بتتخلط بالكاملة */
     var extra = [];
     if (ids.length < SEARCH_LIMIT) extra = sLoose(terms, ids);
+    /* حصر في سفر واحد: بنسيب آيات السفر ده بس */
+    if (SEARCH.book) {
+      ids = ids.filter(sInBook);
+      extra = extra.filter(sInBook);
+    }
     return { terms: terms, ids: ids, extra: extra };
+  }
+
+  function sInBook(id) {
+    var d = SEARCH.idx.docs[id];
+    return !!d && d[0] === 'v' && d[1] === SEARCH.book;
+  }
+
+  function sBookTitle() {
+    if (!SEARCH.book) return '';
+    var t = (SEARCH.idx && SEARCH.idx.books) ? SEARCH.idx.books[SEARCH.book] : '';
+    if (!t) { var b = bibleBook(SEARCH.book); t = b ? b.title : SEARCH.book; }
+    return t;
   }
 
   /* قسم مطوي تحت النتايج الأساسية */
@@ -11746,16 +11951,22 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
         '. جرّب تفتح النت مرة واحدة وتدخل البحث تاني.</p>';
     }
     var q = String(SEARCH.q || '').trim();
-    if (!q) return sTipsHTML();
+    if (!q) {
+      return SEARCH.book
+        ? '<p class="smsg">اكتب كلمة، والبحث هيدور في ' + esc(sBookTitle()) + ' بس.</p>'
+        : sTipsHTML();
+    }
     var r = sRun(q);
     if (!r.terms.length) return sTipsHTML();
     if (!r.ids.length && !r.extra.length) {
-      return '<p class="smsg">مفيش نتائج لـ«' + esc(q) + '».</p>' + sTipsHTML();
+      return '<p class="smsg">مفيش نتائج لـ«' + esc(q) + '»' +
+        (SEARCH.book ? ' في ' + esc(sBookTitle()) : '') + '.</p>' + sTipsHTML();
     }
     var out = '';
     if (r.ids.length) {
       var n = Math.min(r.ids.length, SEARCH_LIMIT);
-      out += '<p class="scount">' + arabicDigits(r.ids.length) + ' نتيجة</p>';
+      out += '<p class="scount">' + arabicDigits(r.ids.length) + ' نتيجة' +
+        (SEARCH.book ? ' في ' + esc(sBookTitle()) : '') + '</p>';
       for (var i = 0; i < n; i++) out += sResultHTML(r.ids[i], r.terms, false);
       if (r.ids.length > n) {
         out += '<p class="smsg">لسه ' + arabicDigits(r.ids.length - n) + ' نتيجة. جرّب كلمة زيادة عشان تضيّق البحث.</p>';
@@ -11786,7 +11997,10 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
         '<input class="sbar__input" id="search-q" type="search" inputmode="search" enterkeyhint="search" ' +
           'autocomplete="off" autocorrect="off" spellcheck="false" aria-label="كلمة البحث" ' +
           'placeholder="ابحث في الكتاب والصلوات" value="' + esc(q) + '">' +
-      '</div></header>' +
+      '</div>' +
+      (SEARCH.book ? '<div class="sscope"><span class="sscope__t">في ' + esc(sBookTitle()) +
+        '</span><button class="sscope__x" data-action="search-unscope" aria-label="شيل الحصر">✕</button></div>' : '') +
+      '</header>' +
       '<main class="screen__body" data-search-body>' + sBodyHTML() + '</main>' +
       tabbar('search');
   }
