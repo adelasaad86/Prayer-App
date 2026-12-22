@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="app-version" content="v49">
+<meta name="app-version" content="v53">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -624,6 +624,23 @@ button { font: inherit; color: inherit; }
   margin-bottom: 11px;
   box-shadow: var(--shadow);
 }
+
+/* بلوك فيه أكتر من سطر: كل سطر شبكة لوحده، والطبقات متقابلة سطر بسطر.
+   السطر اللي ناقصه طبقة بيسيب مكانها فاضي. */
+.cols--blk { gap: 9px; }
+.cols--blk + .cols--blk { margin-top: 11px; }
+
+/* اسم اللي بيقول البلوك: عنوان صغير فوق النص */
+.who {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: calc(11.5px * var(--scale));
+  font-weight: 600;
+  color: var(--accent);
+  margin: 0 2px 7px;
+}
+/* مرساة مخفية لسطور اتضمّت جوه بلوك، عشان أزرار الانتقال تفضل شغالة */
+.anchor { display: block; height: 0; overflow: hidden; }
 
 .role {
   display: inline-block;
@@ -3278,6 +3295,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     Array.prototype.forEach.call(document.querySelectorAll('[data-layer-switch]'), function (b) {
       b.setAttribute('aria-checked', prefs.layers[b.dataset.layerSwitch] ? 'true' : 'false');
     });
+    layoutBlockGrids();
     applySeason();
     syncFlags();
   }
@@ -3764,6 +3782,29 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     return out ? '<div class="item-refs">' + out + '</div>' : '';
   }
 
+  /* عرض الأعمدة: القبطي والمعرب أوسع من العربي (٣٥ / ٣٥ / ٣٠) */
+  var COL_W = { coptic: 35, arabized: 35, arabic: 30 };
+
+  function colTracks(keys) {
+    return keys.map(function (k) { return (COL_W[k] || 27) + 'fr'; }).join(' ');
+  }
+
+  /* شبكات البلوكات: بنوزّع الأعمدة على الطبقات الظاهرة، وكل سطر بياخد
+     نفس الأعمدة عشان الطبقات تفضل قصاد بعضها، والناقص بيسيب مكانه فاضي */
+  function layoutBlockGrids() {
+    var vis = String(document.documentElement.dataset.layers || '').split(' ');
+    Array.prototype.forEach.call(document.querySelectorAll('.cols--blk'), function (g) {
+      var all = String(g.getAttribute('data-has') || '').split(' ');
+      var shown = all.filter(function (k) { return k && vis.indexOf(k) >= 0; });
+      g.style.gridTemplateColumns = shown.length ? colTracks(shown) : '1fr';
+      Array.prototype.forEach.call(g.children, function (cell) {
+        var k = cell.getAttribute('data-layer');
+        var at = shown.indexOf(k);
+        cell.style.gridColumn = at >= 0 ? String(at + 1) : '';
+      });
+    });
+  }
+
   function itemHTML(it) {
     if (it && it.slotReading) return readingSlotHTML(it.slotReading);
     var role = it.role || '';
@@ -3786,6 +3827,48 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     if (role === 'heading') {
       return '<h3 class="item-heading" id="sub-' + esc(it.id) + '"><span>' +
         flagify(arabic || it.coptic, it.id, arabic ? 'arabic' : 'coptic') + '</span></h3>';
+    }
+    /* بلوك: كلام واحد لمتكلم واحد، ممكن يكون فيه أكتر من سطر من الشيت.
+       كل سطر بيتعرض بطبقاته، والطبقة الفاضية مش بتترسم. */
+    if (it.lines && it.lines.length) {
+      /* الطبقات اللي في البلوك كله: بتحدد أعمدة كل سطر عشان تفضل متقابلة */
+      var has2 = [];
+      it.lines.forEach(function (L) {
+        ['coptic', 'arabized', 'arabic'].forEach(function (k) {
+          if (L[k] && has2.indexOf(k) < 0) has2.push(k);
+        });
+      });
+      var rows2 = '', grids2 = '';
+      it.lines.forEach(function (L) {
+        var lid = L.id || it.id;
+        var anchor = (lid !== it.id) ? '<span class="anchor" id="item-' + esc(lid) + '"></span>' : '';
+        var cells = '';
+        if (L.coptic) {
+          var lc = anchor + flagify(L.coptic, lid, 'coptic');
+          rows2 += '<p class="line line--coptic" dir="ltr">' + lc + '</p>';
+          cells += '<div class="col col--coptic" data-layer="coptic">' +
+            '<p class="line line--coptic" dir="ltr">' + lc + '</p></div>';
+        }
+        if (L.arabized) {
+          var lz = anchor + flagify(L.arabized, lid, 'arabized');
+          rows2 += '<p class="line line--arabized">' + lz + '</p>';
+          cells += '<div class="col col--arabized" data-layer="arabized">' +
+            '<p class="line line--arabized">' + lz + '</p></div>';
+        }
+        if (L.arabic) {
+          var la = anchor + flagify(L.arabic, lid, 'arabic');
+          rows2 += '<p class="line line--arabic">' + la + '</p>';
+          cells += '<div class="col col--arabic" data-layer="arabic">' +
+            '<p class="line line--arabic">' + la + '</p></div>';
+        }
+        grids2 += '<div class="cols cols--blk" data-has="' + has2.join(' ') + '">' + cells + '</div>';
+      });
+      return '<article class="item" data-has="' + has2.join(' ') + '" id="item-' + esc(it.id) + '">' +
+        (it.who ? '<span class="who">' + esc(it.who) + '</span>' : '') +
+        '<div class="rows">' + rows2 + '</div>' +
+        grids2 +
+        itemRefsHTML(it) +
+        '</article>';
     }
     /* صلاة: شيب دور + الطبقات (صفوف أو أعمدة)، والطبقة الفاضية مش بتترسم */
     var has = [], rows = '', cols = '';
@@ -3815,9 +3898,10 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       cols += '<div class="col col--arabic"><p class="line line--arabic">' + a + '</p></div>';
     }
     return '<article class="item" data-has="' + has.join(' ') + '" id="item-' + esc(it.id) + '">' +
+      (it.who ? '<span class="who">' + esc(it.who) + '</span>' : '') +
       (role && ROLE_LABEL[role] ? '<span class="role">' + esc(ROLE_LABEL[role]) + '</span>' : '') +
       '<div class="rows">' + rows + '</div>' +
-      '<div class="cols">' + cols + '</div>' +
+      '<div class="cols" style="grid-template-columns:' + colTracks(has) + '">' + cols + '</div>' +
       itemRefsHTML(it) +
       '</article>';
   }
@@ -6624,8 +6708,15 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
         (sec.items || []).forEach(function (it) {
           if (it.role === 'rubric' || it.role === 'note') return;
           var variants = [], words = {}, norm = '';
+          var textOf = function (lay) {
+            if (it.lines) {
+              return it.lines.map(function (L) { return L[lay] || ''; })
+                .filter(function (t) { return !!t; }).join(' ');
+            }
+            return it[lay] || '';
+          };
           ['arabic', 'arabized', 'coptic'].forEach(function (lay) {
-            var t = it[lay];
+            var t = textOf(lay);
             if (!t) return;
             var list = [], ws = sNorm(t).match(SEARCH_TOKEN) || [];
             for (var i = 0; i < ws.length; i++) {
@@ -6643,7 +6734,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
             id: it.id,
             svc: SRC_DEF[k].svc,
             ref: title + ' · ' + (sec.title || ''),
-            text: it.arabic || it.arabized || it.coptic,
+            text: textOf('arabic') || textOf('arabized') || textOf('coptic'),
             variants: variants,
             words: words,
             norm: norm
