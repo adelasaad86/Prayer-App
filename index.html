@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="app-version" content="v46">
+<meta name="app-version" content="v47">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -2039,6 +2039,29 @@ body.has-day-bar .home-hero { padding-top: 14px; }
 @media (prefers-color-scheme:dark){#boot{background:#0B1417;color:#E7EFF1}#boot .boot__mark{color:#6FB0B4}#boot .boot__bar{background:rgba(111,176,180,.18)}#boot .boot__bar i{background:#6FB0B4}}
 </style>
 
+<style>
+/* ---------- الخولاجي: كروت القداسات + أزرار الانتقال ---------- */
+.lit-intro { margin: 2px 3px 14px; font-size: 12.5px; line-height: 1.85; color: var(--muted); }
+.item-refs {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  margin-top: 11px; padding-top: 10px;
+  border-top: 1px dashed var(--line);
+}
+.ref-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  max-width: 100%; min-height: 30px;
+  font-family: var(--font-ui); font-size: 11.5px; font-weight: 600;
+  color: var(--accent); background: var(--accent-tint);
+  border: 1px solid var(--accent-line); border-radius: 999px;
+  padding: 5px 9px 5px 11px; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ref-btn:active { transform: scale(.97); }
+.ref-btn svg { width: 13px; height: 13px; flex: 0 0 auto; }
+.ref-btn__l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ref-note { font-size: 11px; color: var(--muted); }
+</style>
+<script>window.LITURGY_URL="./liturgy.json.gz";</script>
 <script>window.KATAMEROS_URL="./katameros.json.gz";</script>
 
   <div id="app" class="app" data-screen="home"></div>
@@ -7812,6 +7835,20 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     .slice()
     .sort(function (a, b) { return (a.order || 99) - (b.order || 99); });
 
+  /* الخولاجي: القداس الباسيلي خدمة زي أي خدمة تانية، بس نصوصها بتتحمّل
+     من liturgy.json.gz (نفس نمط القطمارس والتماجيد)، والأقسام بتتحط
+     فيها أول ما الملف يوصل. hub بيخلي زرار الرجوع يطلع على كروت الخولاجي. */
+  SERVICES.push({
+    id: 'liturgy-basil',
+    order: 40,
+    title: 'القداس الباسيلي',
+    subtitle: 'القداس الإلهي للقديس باسيليوس الكبير',
+    status: 'ready',
+    hub: 'khoulagy',
+    lit: true,
+    sections: []
+  });
+
   var STORE_KEY = 'salwat-proto-v1';
   var LAYERS = ['coptic', 'arabized', 'arabic'];
   var LAYOUTS = ['rows', 'columns'];
@@ -8060,6 +8097,11 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       if (p.length === 1) return 1;
       return p.length >= 3 ? 3 : 2;
     }
+    /* الخولاجي: القداس ← كروت الخولاجي ← الرئيسية */
+    if (sec === 'reader') {
+      var litSvc = findService(p[1]);
+      if (litSvc && litSvc.hub === 'khoulagy') return 2;
+    }
     return 1;
   }
 
@@ -8078,6 +8120,10 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       if (p.length === 1) return '#/';
       if (p.length >= 3) return '#/tamagid/' + p[1];
       return '#/tamagid';
+    }
+    if (sec === 'reader') {
+      var litSvc = findService(p[1]);
+      if (litSvc && litSvc.hub === 'khoulagy') return '#/khoulagy';
     }
     return '#/';
   }
@@ -8133,6 +8179,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     if (parts[0] === 'bible') return { name: 'bible', book: parts[1] || null, ch: parts[2] ? parseInt(parts[2], 10) || 0 : 0, params: params };
     if (parts[0] === 'tamagid') return { name: 'tamagid', ch: parts[1] || null, item: parts[2] || null, params: params };
     if (parts[0] === 'search') return { name: 'search', params: params };
+    if (parts[0] === 'khoulagy') return { name: 'khoulagy', params: params };
     if (parts[0] === 'readings') return { name: 'readings', params: params };
     if (parts[0] === 'agbeya') return { name: 'agbeya', params: params };
     if (parts[0] === 'about') return { name: 'about', params: params };
@@ -8270,7 +8317,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
      الخولاجي ← البخور ← الأجبية ← القراءات ← الكتاب المقدس ← التسبحة ← التماجيد.
      اللي جاهز بيفتح، واللي لسه بيقول «قريبًا» ومش بيفتح. */
   var HOME_SECTIONS = [
-    { title: 'الخولاجي', sub: 'صلوات القداس', icon: 'kholagy', wide: true },
+    { title: 'الخولاجي', sub: 'صلوات القداس', icon: 'kholagy', href: '#/khoulagy', wide: true },
     { title: 'الأجبية', sub: 'صلوات السواعي', icon: 'agpeya', href: '#/agbeya', wide: true },
     { title: 'القراءات', sub: 'قطمارس اليوم', icon: 'readings', href: '#/readings' },
     { title: 'الكتاب المقدس', sub: '٣٧ سفر', icon: 'bible', href: '#/bible' },
@@ -8392,7 +8439,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
           '<h2>المنجلية</h2>' +
           '<p class="about__tag">الصلوات الليتورجية للكنيسة القبطية الأرثوذكسية</p>' +
           '<span class="about__ver">الإصدار ' + appVersionLabel() + '</span>' +
-          '<p class="about__built">٢٢ ديسمبر ٢٠٢٦، ١٢:٤٤ م</p>' +
+          '<p class="about__built">٢٢ ديسمبر ٢٠٢٦، ٢:٥٥ م</p>' +
         '</div>' +
         '<p class="about__p">تطبيق لصلوات الكنيسة القبطية الأرثوذكسية: الأجبية (صلوات الساعات)، ' +
           'الخولاجي (صلوات القداس)، التسبحة، القراءات اليومية، والتماجيد. ' +
@@ -8485,6 +8532,20 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     return out;
   }
 
+  /* إحالات السطر: زرار بينط لسطر تاني في نفس القداس.
+     لو الإحالة مش مفهومة بترجع نص عادي (refNote). */
+  function itemRefsHTML(it) {
+    var refs = it.refs || [], out = '';
+    refs.forEach(function (r) {
+      if (!r.target) return;
+      out += '<button type="button" class="ref-btn" data-action="lit-jump" data-target="item-' +
+        esc(r.target) + '">' + icon('chevronDown') +
+        '<span class="ref-btn__l">' + esc(r.label) + '</span></button>';
+    });
+    if (it.refNote) out += '<span class="ref-note">' + esc(it.refNote) + '</span>';
+    return out ? '<div class="item-refs">' + out + '</div>' : '';
+  }
+
   function itemHTML(it) {
     if (it && it.slotReading) return readingSlotHTML(it.slotReading);
     var role = it.role || '';
@@ -8537,6 +8598,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       (role && ROLE_LABEL[role] ? '<span class="role">' + esc(ROLE_LABEL[role]) + '</span>' : '') +
       '<div class="rows">' + rows + '</div>' +
       '<div class="cols">' + cols + '</div>' +
+      itemRefsHTML(it) +
       '</article>';
   }
 
@@ -8687,7 +8749,9 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
             '</button>' +
             '<p class="coptic-date coptic-date--bar" data-coptic-date hidden></p>' +
           '</div>' +
-          '<button class="icon-btn icon-btn--text" data-action="open-sheet" aria-label="حجم الخط والمظهر">Aa</button>' +
+          (service.lit
+            ? dsAABtn()
+            : '<button class="icon-btn icon-btn--text" data-action="open-sheet" aria-label="حجم الخط والمظهر">Aa</button>') +
           (service.hub === 'agbeya'
             ? '<button class="icon-btn" data-action="open-hours" aria-label="الساعات" aria-haspopup="dialog">' + icon('clock') + '</button>'
             : '') +
@@ -8708,19 +8772,20 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
         hourNavHTML(service) +
       '</main>' +
       sheetHTML() +
-      indexSheetHTML() +
+      indexSheetHTML(service.lit ? 'أقسام القداس' : null) +
       hoursSheetHTML(service.id) +
-      sectionsMenuHTML();
+      sectionsMenuHTML() +
+      (service.lit ? displaySheetHTML() : '');
   }
 
   /* فهرس الأقسام: شيت بيطلع من تحت — جوه القارئ، مش شاشة لوحدها */
-  function indexSheetHTML() {
+  function indexSheetHTML(title) {
     return '' +
       '<div class="sheet sheet--index" data-index-sheet>' +
         '<div class="sheet__backdrop" data-action="close-index"></div>' +
         '<div class="sheet__panel">' +
           '<div class="sheet__grip"></div>' +
-          '<div class="sheet__head"><h2>أقسام الساعة</h2>' +
+          '<div class="sheet__head"><h2>' + esc(title || 'أقسام الساعة') + '</h2>' +
             '<button class="sheet__done" data-action="close-index">تم</button></div>' +
           '<div class="idx-progress">' +
             '<div class="idx-progress__bar"><span data-idx-bar></span></div>' +
@@ -11194,6 +11259,190 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     render();
   });
 
+  /* ---------- الخولاجي ----------
+     نص القداس في liturgy.json.gz (نفس نمط القطمارس والتماجيد): بيتحمّل أول
+     مرة يتفتح القداس أو البحث، وبعدها بيتحفظ على التليفون. الشاشة بتعرض
+     كروت القداسات الثلاثة، والقداس الباسيلي بس اللي متاح دلوقتي. */
+  var LIT_URL = window.LITURGY_URL || './liturgy.json.gz';
+  var LIT = { state: 'idle', data: null, waiters: [] };
+  var LIT_IX = null;
+  var LIT_SEARCH_MAX = 40;
+
+  var LITURGIES = [
+    { title: 'القداس الباسيلي', sub: 'للقديس باسيليوس الكبير',
+      icon: 'kholagy', href: '#/reader/liturgy-basil' },
+    { title: 'القداس الغريغوري', sub: 'للقديس غريغوريوس',
+      icon: 'kholagy' },
+    { title: 'القداس الكيرلسي', sub: 'للقديس كيرلس الكبير',
+      icon: 'kholagy' }
+  ];
+
+  function litSections() {
+    return (LIT.data && LIT.data.sections) || [];
+  }
+
+  function litDone(ok, text) {
+    if (ok) {
+      try { LIT.data = JSON.parse(text); LIT.state = 'ready'; LIT_IX = null; }
+      catch (e) { LIT.state = 'error'; }
+    } else if (LIT.state !== 'ready') {
+      LIT.state = 'error';
+    }
+    var ws = LIT.waiters; LIT.waiters = [];
+    ws.forEach(function (cb) { try { cb(LIT.state === 'ready'); } catch (e) {} });
+  }
+
+  function litLoad(cb) {
+    if (LIT.state === 'ready') { if (cb) cb(true); return; }
+    if (cb) LIT.waiters.push(cb);
+    if (LIT.state === 'loading' || LIT.state === 'error' || LIT.state === 'unsupported') return;
+    LIT.state = 'loading';
+    var fallback = function (bytes) {
+      if (!window.PrayerGunzip) { LIT.state = 'unsupported'; litDone(false); return; }
+      try { litDone(true, window.PrayerGunzip(bytes)); }
+      catch (e) { LIT.state = 'error'; litDone(false); }
+    };
+    var inflate = function (bytes) {
+      if (window.DecompressionStream && window.Blob && window.Response) {
+        try {
+          var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+          new Response(stream).text().then(function (t) { litDone(true, t); })
+            .catch(function () { fallback(bytes); });
+          return;
+        } catch (e) { /* بنكمل للبديل */ }
+      }
+      fallback(bytes);
+    };
+    if (!window.fetch) { LIT.state = 'unsupported'; litDone(false); return; }
+    fetch(LIT_URL).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.arrayBuffer();
+    }).then(function (buf) { inflate(new Uint8Array(buf)); })
+      .catch(function () { LIT.state = 'error'; litDone(false); });
+  }
+
+  /* شاشة كروت الخولاجي — نفس شكل كروت الرئيسية */
+  function khoulagyHTML() {
+    var cards = LITURGIES.map(function (x) {
+      return homeSectionCard({
+        title: x.title, sub: x.sub, icon: x.icon, href: x.href, wide: true
+      });
+    }).join('');
+    return bibleHead('#/', 'الخولاجي', 'صلوات القداس') +
+      '<main class="screen__body">' +
+        '<p class="lit-intro">صلوات القداس الإلهي بثلاث طبقات: قبطي، قبطي معرّب، وعربي.</p>' +
+        '<div class="sec-grid">' + cards + '</div>' +
+      '</main>';
+  }
+
+  /* شاشة القداس قبل ما الملف يوصل */
+  function litHeadHTML(service, state) {
+    var fail = (state === 'error' || state === 'unsupported');
+    var note = fail
+      ? 'نص القداس لسه محتاج نت أول مرة تفتحه. جرّب تاني بعد ما النت يرجع.'
+      : 'بنجهّز نص القداس… لحظة.';
+    return '<div class="reader-head"><div class="reader-bar">' +
+        '<button class="icon-btn" data-action="back" aria-label="رجوع">' + icon('chevronRight') + '</button>' +
+        '<div class="reader-bar__titles"><h1>' + esc(service.title) + '</h1>' +
+          (service.subtitle ? '<p>' + esc(service.subtitle) + '</p>' : '') + '</div>' +
+        '<span class="icon-btn" style="visibility:hidden">' + icon('chevronRight') + '</span>' +
+      '</div></div>' +
+      '<main class="reader"><p class="bible-note">' + esc(note) + '</p></main>';
+  }
+
+  /* زرار الانتقال: بينط للسطر المقصود جوه نفس القداس */
+  function litJump(targetId) {
+    var el = targetId ? document.getElementById(targetId) : null;
+    if (!el) return;
+    var reader = document.querySelector('.reader');
+    if (reader && reader.scrollTo) {
+      var delta = el.getBoundingClientRect().top - reader.getBoundingClientRect().top;
+      var top = Math.max(0, reader.scrollTop + delta - 10);
+      reader.scrollTo({ top: top, behavior: 'smooth' });
+    } else if (el.scrollIntoView) {
+      el.scrollIntoView({ block: 'center' });
+    }
+    el.classList.add('is-flash');
+    setTimeout(function () { el.classList.remove('is-flash'); }, 3200);
+  }
+
+  /* فهرس بحث للقداس: صغير (٣١٩ سطر) فبنعمله في الذاكرة،
+     ومن غير ما نعيد بناء search-index.json.gz */
+  function litIndexBuild() {
+    if (LIT_IX) return LIT_IX;
+    var out = [];
+    if (LIT.state !== 'ready') { LIT_IX = out; return out; }
+    var title = (LIT.data && LIT.data.title) || 'الخولاجي';
+    litSections().forEach(function (sec) {
+      (sec.items || []).forEach(function (it) {
+        if (it.role === 'rubric') return;
+        var variants = [], words = {}, norm = '';
+        ['arabic', 'arabized', 'coptic'].forEach(function (k) {
+          var t = it[k];
+          if (!t) return;
+          var list = [], ws = sNorm(t).match(SEARCH_TOKEN) || [];
+          for (var i = 0; i < ws.length; i++) {
+            var w = sBare(ws[i]);
+            if (!w) continue;
+            words[w] = 1;
+            if (list.indexOf(w) < 0) list.push(w);
+          }
+          var n = ' ' + list.join(' ') + ' ';
+          norm += n;
+          variants.push({ k: k, t: t, norm: n });
+        });
+        if (!variants.length) return;
+        out.push({
+          id: it.id,
+          ref: title + ' · ' + (sec.title || ''),
+          text: it.arabic || it.arabized || it.coptic,
+          variants: variants,
+          words: words,
+          norm: norm
+        });
+      });
+    });
+    LIT_IX = out;
+    return out;
+  }
+
+  function sLitRun(terms) {
+    var ix = litIndexBuild();
+    if (!ix.length || !terms.length) return { items: [], loose: false };
+    var exact = [], loose = [];
+    for (var i = 0; i < ix.length; i++) {
+      var it = ix[i], all = true, any = true;
+      for (var t = 0; t < terms.length; t++) {
+        if (!it.words[terms[t]]) all = false;
+        if (it.norm.indexOf(terms[t]) < 0) any = false;
+      }
+      if (all) exact.push(it);
+      else if (any) loose.push(it);
+    }
+    if (exact.length) return { items: exact, loose: false };
+    return { items: loose, loose: true };
+  }
+
+  /* بنعرض الطبقة اللي فيها الكلمة اللي اتكتبت: اللي بيدوّر على «كيريه ليسون»
+     لازم يشوف المعرّب، واللي بيدوّر بالعربي يشوف العربي. */
+  function sLitShowText(hit, terms, loose) {
+    var i, j, v;
+    for (i = 0; i < hit.variants.length; i++) {
+      v = hit.variants[i];
+      for (j = 0; j < terms.length; j++) {
+        if (v.norm.indexOf(loose ? terms[j] : (' ' + terms[j] + ' ')) >= 0) return v.t;
+      }
+    }
+    return hit.text || '';
+  }
+
+  function sLitResultHTML(hit, terms, loose) {
+    return '<a class="sres" href="#/reader/liturgy-basil?item=' + encodeURIComponent(hit.id) + '">' +
+      '<span class="sres__ref">' + esc(hit.ref) + '</span>' +
+      '<span class="sres__text">' + sMark(sLitShowText(hit, terms, loose), terms, loose) + '</span>' +
+      '</a>';
+  }
+
   function render() {
     var route = parseHash();
     /* لو خرجت من القراءات، كارت السنكسار يرجع لسنكسار النهاردة */
@@ -11214,11 +11463,23 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       session.layers = session.layers || {
         coptic: prefs.layers.coptic, arabized: prefs.layers.arabized, arabic: prefs.layers.arabic
       };
-      app.innerHTML = readerHTML(service);
+      if (service.lit && LIT.state !== 'ready') {
+        /* القداس نصّه بيتحمّل — بنعرض شاشة انتظار ونرسم تاني لما يوصل */
+        app.innerHTML = litHeadHTML(service, LIT.state);
+        if (LIT.state !== 'error' && LIT.state !== 'unsupported') {
+          litLoad(function () { setTimeout(render, 0); });
+        }
+      } else {
+        if (service.lit) service.sections = litSections();
+        app.innerHTML = readerHTML(service);
+      }
       app.dataset.screen = 'reader';
     } else if (route.name === 'bible') {
       app.innerHTML = bibleHTML(route);
       app.dataset.screen = 'bible';
+    } else if (route.name === 'khoulagy') {
+      app.innerHTML = khoulagyHTML();
+      app.dataset.screen = 'khoulagy';
     } else if (route.name === 'agbeya') {
       app.innerHTML = agbeyaHTML();
       app.dataset.screen = 'agbeya';
@@ -11345,6 +11606,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
 
     var action = el.dataset.action;
 
+    if (action === 'lit-jump') { litJump(el.dataset.target); return; }
     if (action === 'back') {
       var backRoute = parseHash();
       if (backRoute.name === 'reader') {
@@ -11847,7 +12109,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
 
   function sRun(q) {
     var terms = sTerms(q);
-    if (!terms.length || !SEARCH.idx) return { terms: terms, ids: [], extra: [] };
+    if (!terms.length || !SEARCH.idx) return { terms: terms, ids: [], extra: [], lit: { items: [], loose: false } };
     var ids = sExact(terms);
     /* الخطوة التانية: الكلمة جوه الكلمة — قايمة لوحدها، مش بتتخلط بالكاملة */
     var extra = [];
@@ -11857,7 +12119,9 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       ids = ids.filter(sInBook);
       extra = extra.filter(sInBook);
     }
-    return { terms: terms, ids: ids, extra: extra };
+    /* القداس الباسيلي بيدخل مع نفس البحث (فهرسه في الذاكرة، مش في search-index) */
+    return { terms: terms, ids: ids, extra: extra,
+      lit: SEARCH.book ? { items: [], loose: false } : sLitRun(terms) };
   }
 
   function sInBook(id) {
@@ -11938,7 +12202,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   }
 
   function sTipsHTML() {
-    return '<p class="smsg">اكتب كلمة أو أكتر، والبحث بيدور في الكتاب المقدس وصلوات رفع بخور عشية وباكر. مفيش داعي تكتب التشكيل أو الهمزات.</p>' +
+    return '<p class="smsg">اكتب كلمة أو أكتر، والبحث بيدور في الكتاب المقدس وصلوات رفع بخور عشية وباكر ونص القداس الباسيلي. مفيش داعي تكتب التشكيل أو الهمزات.</p>' +
       sHistHTML();
   }
 
@@ -11957,19 +12221,28 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
         : sTipsHTML();
     }
     var r = sRun(q);
+    var lit = r.lit || { items: [], loose: false };
+    var litN = lit.items.length;
     if (!r.terms.length) return sTipsHTML();
-    if (!r.ids.length && !r.extra.length) {
+    if (!r.ids.length && !r.extra.length && !litN) {
       return '<p class="smsg">مفيش نتائج لـ«' + esc(q) + '»' +
         (SEARCH.book ? ' في ' + esc(sBookTitle()) : '') + '.</p>' + sTipsHTML();
     }
     var out = '';
-    if (r.ids.length) {
+    if (r.ids.length || litN) {
       var n = Math.min(r.ids.length, SEARCH_LIMIT);
-      out += '<p class="scount">' + arabicDigits(r.ids.length) + ' نتيجة' +
+      out += '<p class="scount">' + arabicDigits(r.ids.length + litN) + ' نتيجة' +
         (SEARCH.book ? ' في ' + esc(sBookTitle()) : '') + '</p>';
       for (var i = 0; i < n; i++) out += sResultHTML(r.ids[i], r.terms, false);
+      for (var lj = 0; lj < Math.min(litN, LIT_SEARCH_MAX); lj++) {
+        out += sLitResultHTML(lit.items[lj], r.terms, lit.loose);
+      }
       if (r.ids.length > n) {
         out += '<p class="smsg">لسه ' + arabicDigits(r.ids.length - n) + ' نتيجة. جرّب كلمة زيادة عشان تضيّق البحث.</p>';
+      }
+      if (litN > LIT_SEARCH_MAX) {
+        out += '<p class="smsg">لسه ' + arabicDigits(litN - LIT_SEARCH_MAX) +
+          ' نتيجة في القداس. جرّب كلمة زيادة عشان تضيّق البحث.</p>';
       }
     } else {
       out += '<p class="smsg">مفيش نتائج مطابقة تمامًا لـ«' + esc(q) + '».</p>';
@@ -12098,6 +12371,8 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       var q = route.params && route.params.get('q');
       if (q != null && q !== SEARCH.q) { SEARCH.q = q; }
       searchMount();
+      /* نص القداس جزء من البحث — بنحمّله لو لسه ما اتحمّلش */
+      if (LIT.state === 'idle') litLoad(function (ok) { if (ok) { LIT_IX = null; sPaintBody(); } });
       /* جاي من لينك أو من اقتراح: نفّذ البحث على طول */
       if (q != null && q !== '') sType(q, true);
       return;
