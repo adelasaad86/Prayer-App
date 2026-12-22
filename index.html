@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="app-version" content="v57">
+<meta name="app-version" content="v61">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -631,6 +631,28 @@ button { font: inherit; color: inherit; }
 .cols--blk + .cols--blk { margin-top: 11px; }
 
 /* اسم اللي بيقول البلوك: عنوان صغير فوق النص */
+/* باقي الذكصولوجيات: صف بيتفتح ويتقفل (مقفول افتراضيًا) */
+.zok-more { margin: 0 0 11px; }
+.zok-more__sum {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 13px 14px; border: 1px dashed var(--line-strong); border-radius: 14px;
+  background: var(--surface); cursor: pointer; list-style: none;
+  font-family: var(--font-ui); font-size: calc(13.5px * var(--scale));
+  font-weight: 600; color: var(--accent);
+  -webkit-tap-highlight-color: transparent;
+}
+.zok-more__sum::-webkit-details-marker { display: none; }
+.zok-more__chev { display: flex; flex: 0 0 auto; }
+.zok-more__chev svg { width: 16px; height: 16px; transition: transform .2s ease; }
+.zok-more[open] .zok-more__sum { border-style: solid; }
+.zok-more[open] .zok-more__chev svg { transform: rotate(180deg); }
+.zok-more__body { margin-top: 10px; }
+.zok-sub__title {
+  font-family: var(--font-ui); font-size: calc(13px * var(--scale)); font-weight: 700;
+  color: var(--ink); margin: 16px 2px 8px;
+}
+.zok-sub:first-child .zok-sub__title { margin-top: 4px; }
+
 /* البلوك: التعليمة (لو فيه) والعنوان بره الكارت، والكارت تحته */
 .blk { margin-bottom: 11px; }
 .blk > .item { margin-bottom: 0; }
@@ -2044,6 +2066,28 @@ body.has-day-bar .home-hero { padding-top: 14px; }
 .is-flash { animation: sflash 3.4s ease; border-radius: 8px; }
 @keyframes sflash { 0%, 72% { background: var(--accent-tint); box-shadow: inset 0 0 0 2px var(--accent); } 100% { background: transparent; box-shadow: none; } }
 </style>
+
+<style>
+/* ---- v61: تصميم A — قائمة موحّدة، كل قسم صف واحد بنفس الارتفاع ---- */
+.sec-grid { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.sec-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px; min-height: 70px;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 14px; box-shadow: var(--shadow);
+  color: var(--ink); text-decoration: none;
+}
+.sec-row__icon { width: 28px; height: 28px; flex: 0 0 auto; color: var(--accent); display: flex; }
+.sec-row__icon svg { width: 100%; height: 100%; }
+.sec-row__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sec-row__title { font-size: 15px; font-weight: 600; }
+.sec-row__sub { font-size: 11.5px; color: var(--muted); }
+.sec-row__chev { flex: 0 0 auto; display: flex; opacity: .5; }
+.sec-row__chev svg { width: 16px; height: 16px; }
+.sec-row--soon { background: transparent; border-style: dashed; box-shadow: none; }
+.sec-row--soon .sec-row__icon { color: var(--muted); }
+.sec-row--soon .sec-row__title { color: var(--ink-soft); }
+</style>
 </head>
 <body>
 <div id="boot">
@@ -2085,7 +2129,7 @@ body.has-day-bar .home-hero { padding-top: 14px; }
 .ref-btn__l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ref-note { font-size: 11px; color: var(--muted); }
 </style>
-<script>window.LITURGY_URL="./liturgy.json.gz";window.MATINS_URL="./matins.json.gz?v=57";window.VESPERS_URL="./vespers.json.gz?v=57";</script>
+<script>window.LITURGY_URL="./liturgy.json.gz";window.MATINS_URL="./matins.json.gz?v=61";window.VESPERS_URL="./vespers.json.gz?v=61";window.ZOK_URL="./zok.json.gz?v=61";</script>
 <script>window.KATAMEROS_URL="./katameros.json.gz";</script>
 
   <div id="app" class="app" data-screen="home"></div>
@@ -2119,6 +2163,17 @@ window.PRAYER_APP.services.push({
  "status": "ready",
  "src": "vespers",
  "indexTitle": "أقسام رفع بخور عشية",
+ "sections": []
+});
+window.PRAYER_APP.services.push({
+ "id": "zok",
+ "order": 5,
+ "title": "الذكصولوجيات",
+ "subtitle": "مدائح القديسين",
+ "status": "ready",
+ "hub": "zok",
+ "src": "zok",
+ "indexTitle": "الذكصولوجيات",
  "sections": []
 });
 window.PRAYER_APP.services.push({
@@ -3424,6 +3479,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     if (parts[0] === 'khoulagy') return { name: 'khoulagy', params: params };
     if (parts[0] === 'readings') return { name: 'readings', params: params };
     if (parts[0] === 'agbeya') return { name: 'agbeya', params: params };
+    if (parts[0] === 'zok') return { name: 'zok', params: params };
     if (parts[0] === 'about') return { name: 'about', params: params };
     if (parts[0] === 'settings') return { name: 'settings', params: params };
     return { name: 'home', params: params };
@@ -3563,6 +3619,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     { title: 'الأجبية', sub: 'صلوات السواعي', icon: 'agpeya', href: '#/agbeya', wide: true },
     { title: 'القراءات', sub: 'قطمارس اليوم', icon: 'readings', href: '#/readings' },
     { title: 'الكتاب المقدس', sub: '٣٧ سفر', icon: 'bible', href: '#/bible' },
+    { title: 'الذكصولوجيات', sub: 'مدائح القديسين', icon: 'tasbeha', href: '#/zok', wide: true },
     { title: 'التسبحة', sub: 'تسبحة عشية', icon: 'tasbeha', wide: true },
     { title: 'التماجيد', sub: 'الدرة الأرثوذكسية', icon: 'tamagid', href: '#/tamagid', wide: true }
   ];
@@ -3604,14 +3661,16 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   }
 
   function homeSectionCard(s) {
-    var inner = '<span class="sec-card__icon">' + icon(s.icon) + '</span>' +
-      '<span class="sec-card__title">' + esc(s.title) + '</span>' +
-      (s.sub ? '<span class="sec-card__sub">' + esc(s.sub) + '</span>' : '') +
-      (s.href ? '' : '<span class="badge-soon">قريبًا</span>');
+    var inner = '<span class="sec-row__icon">' + icon(s.icon) + '</span>' +
+      '<span class="sec-row__text">' +
+        '<span class="sec-row__title">' + esc(s.title) + '</span>' +
+        (s.sub ? '<span class="sec-row__sub">' + esc(s.sub) + '</span>' : '') +
+      '</span>';
     if (s.href) {
-      return '<a class="sec-card' + (s.wide ? ' sec-card--wide' : '') + '" href="' + s.href + '">' + inner + '</a>';
+      return '<a class="sec-row" href="' + s.href + '">' + inner +
+        '<span class="sec-row__chev">' + icon('chevronLeft') + '</span></a>';
     }
-    return '<div class="sec-card sec-card--soon' + (s.wide ? ' sec-card--wide' : '') + '">' + inner + '</div>';
+    return '<div class="sec-row sec-row--soon">' + inner + '<span class="badge-soon">قريبًا</span></div>';
   }
 
   function homeHourTitle() {
@@ -3811,8 +3870,56 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     });
   }
 
+  /* ذكصولوجية متدرجة جوه عشية/باكر: بتترسم من نفس ملف zok.json.gz،
+     فمفيش نسخة تانية من النص في بيانات الخدمتين. */
+  function zokInlineHTML(it) {
+    var secs = srcSections('zok'), sec = null;
+    for (var i = 0; i < secs.length; i++) {
+      if (secs[i].id === it.zokRef) { sec = secs[i]; break; }
+    }
+    if (!sec) return '';
+    return '<div class="zok-block" id="item-' + esc(it.id) + '">' +
+      '<h3 class="item-heading"><span>' + esc(sec.title) + '</span></h3>' +
+      (sec.items || []).map(itemHTML).join('') +
+      '</div>';
+  }
+
+  /* هل الخدمة دي فيها ذكصولوجيات متدرجة؟ (ساعتها لازم zok يكون محمّل) */
+  function serviceNeedsZok(service) {
+    var secs = (service && service.sections) || [];
+    for (var i = 0; i < secs.length; i++) {
+      var items = secs[i].items || [];
+      for (var j = 0; j < items.length; j++) if (items[j].zokRef) return true;
+    }
+    return false;
+  }
+
+  /* باقي الذكصولوجيات (ذكصولوجيات القديسين): عنصر واحد بيتفتح ويتقفل،
+     ومقفول افتراضيًا. النص من نفس ملف zok.json.gz. */
+  function zokGroupHTML(it) {
+    var secs = srcSections('zok'), byId = {};
+    secs.forEach(function (s) { byId[s.id] = s; });
+    var inner = (it.zokGroup || []).map(function (id) {
+      var sec = byId[id];
+      if (!sec) return '';
+      return '<div class="zok-sub">' +
+        '<h4 class="zok-sub__title">' + esc(sec.title) + '</h4>' +
+        (sec.items || []).map(itemHTML).join('') +
+        '</div>';
+    }).join('');
+    return '<details class="zok-more" id="item-' + esc(it.id) + '">' +
+      '<summary class="zok-more__sum">' +
+        '<span class="zok-more__t">' + esc(it.zokTitle || 'باقي الذكصولوجيات') + '</span>' +
+        '<span class="zok-more__chev">' + icon('chevronDown') + '</span>' +
+      '</summary>' +
+      '<div class="zok-more__body">' + inner + '</div>' +
+      '</details>';
+  }
+
   function itemHTML(it) {
     if (it && it.slotReading) return readingSlotHTML(it.slotReading);
+    if (it && it.zokRef) return zokInlineHTML(it);
+    if (it && it.zokGroup) return zokGroupHTML(it);
     var role = it.role || '';
     var arabic = (it.arabic || '').replace('\u27e6VERB\u27e7', agbeyaGospelVerb());
     /* المقدمة: خط ولون مختلفين عن نص الصلاة */
@@ -6589,7 +6696,8 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   var SRC_DEF = {
     liturgy: { url: window.LITURGY_URL || './liturgy.json.gz', svc: 'liturgy-basil', label: 'القداس' },
     matins: { url: window.MATINS_URL || './matins.json.gz', svc: 'raf3-bakhour-bakar', label: 'رفع بخور باكر' },
-    vespers: { url: window.VESPERS_URL || './vespers.json.gz', svc: 'raf3-bakhour-3asheya', label: 'رفع بخور عشية' }
+    vespers: { url: window.VESPERS_URL || './vespers.json.gz', svc: 'raf3-bakhour-3asheya', label: 'رفع بخور عشية' },
+    zok: { url: window.ZOK_URL || './zok.json.gz', svc: 'zok', label: 'الذكصولوجيات' }
   };
   var SRC = {};
   Object.keys(SRC_DEF).forEach(function (k) {
@@ -6680,6 +6788,41 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
         '<p class="lit-intro">صلوات القداس الإلهي بثلاث طبقات: قبطي، قبطي معرّب، وعربي.</p>' +
         '<div class="sec-grid">' + cards + '</div>' +
       '</main>';
+  }
+
+  /* الذكصولوجيات: قائمة الـ١١ بالاسم، وكل واحد بيفتح على نصه */
+  function zokHTML() {
+    var head = bibleHead('#/', 'الذكصولوجيات', 'مدائح القديسين');
+    if (!srcReady('zok')) {
+      var st = SRC.zok ? SRC.zok.state : 'error';
+      var note = (st === 'error' || st === 'unsupported')
+        ? 'نص الذكصولوجيات لسه محتاج نت أول مرة تفتحها. جرّب تاني بعد ما النت يرجع.'
+        : 'بنجهّز الذكصولوجيات… لحظة.';
+      if (st !== 'error' && st !== 'unsupported') {
+        srcLoad('zok', function () { setTimeout(render, 0); });
+      }
+      return head + '<main class="screen__body">' +
+        '<p class="bible-note">' + esc(note) + '</p></main>';
+    }
+    var secs = srcSections('zok');
+    var cards = secs.map(function (s, i) {
+      return '<a class="card card--primary" href="#/reader/zok?s=' + i + '">' +
+        '<span class="card__icon">' + icon('book') + '</span>' +
+        '<span class="card__text">' +
+          '<span class="card__title">' + esc(s.title) + '</span>' +
+        '</span>' +
+        '<span class="card__chev">' + icon('chevronLeft') + '</span></a>';
+    }).join('');
+    return head + '<main class="screen__body">' + cards + '</main>';
+  }
+
+  /* القفز لقسم جوه القارئ (بييجي من كروت الذكصولوجيات) */
+  function scrollToSec(id) {
+    var el = document.getElementById(id);
+    var reader = document.querySelector('.reader');
+    if (!el || !reader) return;
+    var d = el.getBoundingClientRect().top - reader.getBoundingClientRect().top;
+    reader.scrollTop = Math.max(0, reader.scrollTop + d - 6);
   }
 
   /* شاشة القداس قبل ما الملف يوصل */
@@ -6851,8 +6994,24 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
           srcLoad(service.src, function () { setTimeout(render, 0); });
         }
       } else {
+        /* أقسام الخدمة الأول — قبل ما نسأل إذا كانت فيها ذكصولوجيات */
         if (service.src) service.sections = srcSections(service.src);
-        app.innerHTML = readerHTML(service);
+        if (serviceNeedsZok(service) && !srcReady('zok')) {
+          /* الخدمة فيها ذكصولوجيات — بنجهّز ملفها الأول */
+          app.innerHTML = srcHeadHTML(service, 'loading');
+          srcLoad('zok', function () { setTimeout(render, 0); });
+        } else {
+          app.innerHTML = readerHTML(service);
+          /* كروت الذكصولوجيات بتيجي بـ ?s=<رقم القسم> — بننزل على القسم ده */
+          var wantSec = route.params && route.params.get('s');
+          if (wantSec != null && wantSec !== '') {
+            var si = parseInt(wantSec, 10) || 0;
+            var secObj = (service.sections || [])[si];
+            if (secObj) {
+              setTimeout(function () { scrollToSec('sec-' + secObj.id); }, 90);
+            }
+          }
+        }
       }
       app.dataset.screen = 'reader';
     } else if (route.name === 'bible') {
@@ -6864,6 +7023,9 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     } else if (route.name === 'agbeya') {
       app.innerHTML = agbeyaHTML();
       app.dataset.screen = 'agbeya';
+    } else if (route.name === 'zok') {
+      app.innerHTML = zokHTML();
+      app.dataset.screen = 'zok';
     } else if (route.name === 'tamagid') {
       app.innerHTML = tamagidHTML(route);
       app.dataset.screen = 'tamagid';
