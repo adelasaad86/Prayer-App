@@ -1,7 +1,7 @@
 /* عامل الخدمة — أوفلاين للتطبيق كله.
    الملف كله (HTML + خطوط base64) جوه index.html، فكاش الصفحة وحدها كفاية.
    الاستراتيجية: الشبكة الأول للصفحة (عشان أي تحديث يوصل)، والكاش بديل أوفلاين. */
-const CACHE = 'salawat-v19';
+const CACHE = 'salawat-v20';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', function (e) {
@@ -34,6 +34,19 @@ self.addEventListener('fetch', function (e) {
       }).catch(function () {
         return caches.match('./index.html').then(function (hit) { return hit || caches.match('./'); });
       })
+    );
+    return;
+  }
+  /* ملفات البيانات (json / json.gz) من الشبكة الأول عشان أي تحديث يوصل،
+     والكاش بديل أوفلاين. الخطوط والأيقونات بتفضل من الكاش. */
+  const isData = /\.json(\.gz)?($|\?)/.test(req.url);
+  if (isData) {
+    e.respondWith(
+      fetch(req).then(function (res) {
+        const copy = res.clone();
+        caches.open(CACHE).then(function (c) { c.put(req, copy); }).catch(function () {});
+        return res;
+      }).catch(function () { return caches.match(req); })
     );
     return;
   }
