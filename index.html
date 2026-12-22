@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="app-version" content="v53">
+<meta name="app-version" content="v55">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -631,13 +631,19 @@ button { font: inherit; color: inherit; }
 .cols--blk + .cols--blk { margin-top: 11px; }
 
 /* اسم اللي بيقول البلوك: عنوان صغير فوق النص */
+/* البلوك: التعليمة (لو فيه) والعنوان بره الكارت، والكارت تحته */
+.blk { margin-bottom: 11px; }
+.blk > .item { margin-bottom: 0; }
+.blk > .rubric { margin: 0 2px 5px; }
 .who {
   display: block;
   font-family: var(--font-ui);
   font-size: calc(11.5px * var(--scale));
   font-weight: 600;
+  line-height: 1.7;
   color: var(--accent);
-  margin: 0 2px 7px;
+  text-align: right;
+  margin: 0 4px 6px;
 }
 /* مرساة مخفية لسطور اتضمّت جوه بلوك، عشان أزرار الانتقال تفضل شغالة */
 .anchor { display: block; height: 0; overflow: hidden; }
@@ -3863,12 +3869,14 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
         }
         grids2 += '<div class="cols cols--blk" data-has="' + has2.join(' ') + '">' + cells + '</div>';
       });
-      return '<article class="item" data-has="' + has2.join(' ') + '" id="item-' + esc(it.id) + '">' +
+      return '<div class="blk">' +
+        (it.whoNote ? '<p class="rubric">' + esc(it.whoNote) + '</p>' : '') +
         (it.who ? '<span class="who">' + esc(it.who) + '</span>' : '') +
+        '<article class="item" data-has="' + has2.join(' ') + '" id="item-' + esc(it.id) + '">' +
         '<div class="rows">' + rows2 + '</div>' +
         grids2 +
         itemRefsHTML(it) +
-        '</article>';
+        '</article></div>';
     }
     /* صلاة: شيب دور + الطبقات (صفوف أو أعمدة)، والطبقة الفاضية مش بتترسم */
     var has = [], rows = '', cols = '';
@@ -3897,13 +3905,15 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       rows += '<p class="line line--arabic">' + a + '</p>';
       cols += '<div class="col col--arabic"><p class="line line--arabic">' + a + '</p></div>';
     }
-    return '<article class="item" data-has="' + has.join(' ') + '" id="item-' + esc(it.id) + '">' +
+    return '<div class="blk">' +
+      (it.whoNote ? '<p class="rubric">' + esc(it.whoNote) + '</p>' : '') +
       (it.who ? '<span class="who">' + esc(it.who) + '</span>' : '') +
+      '<article class="item" data-has="' + has.join(' ') + '" id="item-' + esc(it.id) + '">' +
       (role && ROLE_LABEL[role] ? '<span class="role">' + esc(ROLE_LABEL[role]) + '</span>' : '') +
       '<div class="rows">' + rows + '</div>' +
       '<div class="cols" style="grid-template-columns:' + colTracks(has) + '">' + cols + '</div>' +
       itemRefsHTML(it) +
-      '</article>';
+      '</article></div>';
   }
 
   /* شريط المسودة: شارة هادية + سطر المصدر + عدّاد العلامات */
