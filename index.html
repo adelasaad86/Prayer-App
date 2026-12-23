@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="app-version" content="v90">
+<meta name="app-version" content="v92">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -2619,7 +2619,7 @@ html[data-theme="dark"] .home-hero .season-week::before { opacity: .45; }
 .ref-btn__l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ref-note { font-size: 11px; color: var(--muted-text); }
 </style>
-<script>window.LITURGY_URL="./liturgy.json.gz";window.MATINS_URL="./matins.json.gz?v=90";window.VESPERS_URL="./vespers.json.gz?v=90";window.ZOK_URL="./zok.json.gz?v=90";window.TASBEHA_YEAR_URL="./tasbeha.json.gz?v=90";window.TASBEHA_VESPERS_URL="./tasbeha-vespers.json.gz?v=90";window.TASBEHA_KIAHK_URL="./tasbeha-kiahk.json.gz?v=90";window.PASCHA_URL="./pascha.json.gz?v=90";</script>
+<script>window.LITURGY_URL="./liturgy.json.gz";window.MATINS_URL="./matins.json.gz?v=92";window.VESPERS_URL="./vespers.json.gz?v=92";window.ZOK_URL="./zok.json.gz?v=92";window.TASBEHA_YEAR_URL="./tasbeha.json.gz?v=92";window.TASBEHA_VESPERS_URL="./tasbeha-vespers.json.gz?v=92";window.TASBEHA_KIAHK_URL="./tasbeha-kiahk.json.gz?v=92";window.PASCHA_URL="./pascha.json.gz?v=92";</script>
 <script>window.KATAMEROS_URL="./katameros.json.gz";</script>
 
   <div id="app" class="app" data-screen="home"></div>
@@ -6212,7 +6212,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       order.forEach(function (p) { if (!firstSlot && day.liturgy[p[0]]) firstSlot = p[0]; });
       /* أول كارت مفتوح افتراضيًا في كل الحالات، إلا لو المستخدم فتح كارت تاني. */
       var keep = order.some(function (p) { return readingOpen === p[0]; });
-      if (!keep) readingOpen = firstSlot;
+      if (!keep) readingOpen = null;   /* v91: كله مطوي افتراضيًا */
       out += svcTabsHTML(day);
       var qq = curPsalmGospel(day);
       out += order.map(function (p) {
@@ -6234,7 +6234,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       order2.forEach(function (n) {
         secs[n].forEach(function (m) { if (m.slot === readingOpen) keep2 = true; });
       });
-      if (!keep2) readingOpen = firstSlot2;
+      if (!keep2) readingOpen = null;   /* v91: كله مطوي افتراضيًا */
       out += order2.map(function (name) {
         return '<h2 class="section-title"><span>' + esc(name) + '</span></h2>' +
           (day.orderNote ? '<p class="readings-note">' + esc(day.orderNote) + '</p>' : '') +
@@ -7350,7 +7350,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     }
     var sub = bibleChaptersLabel(book.chapters) + (endNote ? ' · ' + endNote : '');
     return bibleHead('#/bible/' + book.part, book.title, sub,
-        '<span class="reader-bar__acts">' + BIBLE_SHEET_BTN + dsAABtn() + '</span>',
+        '<span class="reader-bar__acts">' + dsAABtn() + BIBLE_SHEET_BTN + '</span>',
         prev ? '#/bible/' + prev.id : null,
         next ? '#/bible/' + next.id : null, 'book') +
       '<main class="screen__body">' + biblePartsTab(book.part) + body + '</main>' + bibleSheetHTML(book.id) + displaySheetHTML();
@@ -7415,7 +7415,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   var TAF = { book: null, data: null, state: 'idle', cb: null };
   var TAF_SRC = 'تفسير الموسوعة الكنسية — كنيسة مارمرقس';
 
-  function tafUrl(book) { return './' + book + '.json.gz?v=90'; }
+  function tafUrl(book) { return './' + book + '.json.gz?v=92'; }
 
   function tafFallback(bytes, done, fail) {
     if (!window.PrayerGunzip) { fail(); return; }
@@ -7569,7 +7569,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     return bibleHead('#/bible/' + book.id, chTitle,
         arabicDigits(verses.length) + ' آية',
         '<span class="reader-bar__acts">' +
-          BIBLE_SHEET_BTN + dsAABtn() + xrefPillHTML() + '</span>',
+          dsAABtn() + xrefPillHTML() + BIBLE_SHEET_BTN + '</span>',
         pos > 0 ? '#/bible/' + book.id + '/' + chNums[pos - 1] : null,
         pos < chNums.length - 1 ? '#/bible/' + book.id + '/' + chNums[pos + 1] : null, null,
         xrefBackHTML(book.id, ch, jumpV || 0)) +
@@ -7585,7 +7585,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
      ملفين في روت الريبو: xref-ot.json.gz و xref-nt.json.gz — نفس نمط ملفات
      الكتاب المقدس، بيتحمّلوا أول مرة تفتح إصحاح من العهد ده.
      الشكل: سفر → إصحاح → آية → [[سفر، إصحاح، آية], …] مرتبة بالصلة. */
-  var XREF_FILES = { ot: './xref-ot.json.gz?v=90', nt: './xref-nt.json.gz?v=90' };
+  var XREF_FILES = { ot: './xref-ot.json.gz?v=92', nt: './xref-nt.json.gz?v=92' };
   var xrefCache = {};    /* ot / nt -> البيانات */
   var xrefState = {};    /* ot / nt -> loading | ready | error */
   var xrefPending = {};
@@ -8342,7 +8342,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       var svcPick = svcBtn.getAttribute('data-svc');
       if (svcPick && svcPick !== readingService) {
         readingService = svcPick;
-        readingOpen = 'gospel';
+        readingOpen = null;   /* v91: مفيش كارت بيفتح لوحده عند تبديل الخدمة */
         var keepY = window.scrollY || document.documentElement.scrollTop || 0;
         render();
         window.scrollTo(0, keepY);
