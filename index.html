@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="app-version" content="v99">
+<meta name="app-version" content="v101">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -702,7 +702,7 @@ button { font: inherit; color: inherit; }
   background: linear-gradient(90deg, transparent, var(--line-strong));
 }
 .section-title::after { background: linear-gradient(270deg, transparent, var(--line-strong)); }
-.section-title span { flex: 0 0 auto; }
+.section-title span { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
 
 .item {
   background: var(--surface);
@@ -826,6 +826,11 @@ html[data-layout="columns"] .reader--readings .rows { display: block; }
   line-height: 1.95;
   color: var(--ink);
 }
+
+/* v101: مفيش سكرول أفقي في شاشة التسبحة — النص بيلتف جوه عموده */
+.reader { max-width: 100%; }
+.sec, .cols, .cols--blk { max-width: 100%; min-width: 0; }
+.cols .line { overflow-wrap: anywhere; word-break: break-word; }
 
 /* أعمدة: الطبقات جنب بعض */
 .cols .line--coptic {
@@ -2665,7 +2670,7 @@ html[data-theme="dark"] .home-hero .season-week::before { opacity: .45; }
 .ref-btn__l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ref-note { font-size: 11px; color: var(--muted-text); }
 </style>
-<script>window.LITURGY_URL="./liturgy.json.gz";window.MATINS_URL="./matins.json.gz?v=99";window.VESPERS_URL="./vespers.json.gz?v=99";window.ZOK_URL="./zok.json.gz?v=99";window.TASBEHA_YEAR_URL="./tasbeha.json.gz?v=99";window.TASBEHA_VESPERS_URL="./tasbeha-vespers.json.gz?v=99";window.TASBEHA_KIAHK_URL="./tasbeha-kiahk.json.gz?v=99";window.PASCHA_URL="./pascha.json.gz?v=99";</script>
+<script>window.LITURGY_URL="./liturgy.json.gz";window.MATINS_URL="./matins.json.gz?v=101";window.VESPERS_URL="./vespers.json.gz?v=101";window.ZOK_URL="./zok.json.gz?v=101";window.TASBEHA_YEAR_URL="./tasbeha.json.gz?v=101";window.TASBEHA_VESPERS_URL="./tasbeha-vespers.json.gz?v=101";window.TASBEHA_KIAHK_URL="./tasbeha-kiahk.json.gz?v=101";window.PASCHA_URL="./pascha.json.gz?v=101";</script>
 <script>window.KATAMEROS_URL="./katameros.json.gz";</script>
 
   <div id="app" class="app" data-screen="home"></div>
@@ -7765,7 +7770,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   var TAF = { book: null, data: null, state: 'idle', cb: null };
   var TAF_SRC = 'تفسير الموسوعة الكنسية — كنيسة مارمرقس';
 
-  function tafUrl(book) { return './' + book + '.json.gz?v=99'; }
+  function tafUrl(book) { return './' + book + '.json.gz?v=101'; }
 
   function tafFallback(bytes, done, fail) {
     if (!window.PrayerGunzip) { fail(); return; }
@@ -7935,7 +7940,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
      ملفين في روت الريبو: xref-ot.json.gz و xref-nt.json.gz — نفس نمط ملفات
      الكتاب المقدس، بيتحمّلوا أول مرة تفتح إصحاح من العهد ده.
      الشكل: سفر → إصحاح → آية → [[سفر، إصحاح، آية], …] مرتبة بالصلة. */
-  var XREF_FILES = { ot: './xref-ot.json.gz?v=99', nt: './xref-nt.json.gz?v=99' };
+  var XREF_FILES = { ot: './xref-ot.json.gz?v=101', nt: './xref-nt.json.gz?v=101' };
   var xrefCache = {};    /* ot / nt -> البيانات */
   var xrefState = {};    /* ot / nt -> loading | ready | error */
   var xrefPending = {};
