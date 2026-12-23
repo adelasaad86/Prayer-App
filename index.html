@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="app-version" content="v87">
+<meta name="app-version" content="v90">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -2462,6 +2462,122 @@ html.tour-on, html.tour-on body { overflow: hidden; }
 .season-week[hidden] { display: none; }
 
 </style>
+<style id="refbidi-css">
+/* ---------- v88: مرجع القراءة يتقري صح في RTL ----------
+   الأرقام لوحدها في عزل LTR: «٨:١٨-٣٠» بدل ما تظهر «٣٠-١٨:٨».
+   اسم السفر بيفضل عربي عادي بره العزل. */
+.ref-p { unicode-bidi: isolate; }
+</style>
+<style id="rdv-css">
+/* ---------- v88: أرقام الآيات جوّه نص القراءة ----------
+   نفس شكل رقم الآية في شاشة الكتاب المقدس، بس مصغّر شوية عشان
+   القراءة سطر متصل مش فقرات. */
+.rd-vnum {
+  display: inline-block;
+  min-width: 1.35em;
+  margin-inline-end: 5px;
+  margin-inline-start: 2px;
+  color: var(--accent-text);
+  font-size: .72em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  vertical-align: .16em;
+}
+</style>
+<style id="hdr-final">
+/* ===== هيدر الرئيسية النهائي (نسخة ج + فاصل) - معتمد من عادل =====
+   السطر 1: الاسم + الصليب
+   السطر 2: التاريخ القبطي + شارة الموسم (تعبئة ناعمة + ظل، من غير إطار)
+   السطر 3: الميلادي فاتح صغير | فاصل رأسي رفيع | الأسبوع بولد من غير حاوية
+   السطر 4: التذكار بولد
+   الوضع الغامق: مفيش ظل (مش بيبان على الغامق)، وشارة الموسم بتاخد تعبئة أقوى درجة. */
+.home-hero .home-brand__name { font-size: 27px; }
+.home-hero .coptic-date {
+  display: block; margin: 15px 0 6px;
+  font-size: 16px; font-weight: 600; color: var(--ink); letter-spacing: 0;
+}
+.home-hero .coptic-date__sep { display: none; }
+.home-hero .coptic-date__occ, .home-hero .coptic-date__state {
+  display: inline-block; margin-inline-start: 8px; padding: 2px 9px 3px;
+  border: 0; border-radius: 999px;
+  background: var(--accent-tint); color: var(--accent-text);
+  font-size: 11px; font-weight: 600; vertical-align: 2px;
+  box-shadow: 0 1px 1px rgba(50, 20, 24, .10), 0 3px 8px -2px rgba(50, 20, 24, .12);
+}
+.home-hero .home-greg {
+  display: inline; margin: 0;
+  font-size: 11px; font-weight: 400; color: var(--muted-text);
+  opacity: .8; line-height: 1.7;
+}
+.home-hero .season-week {
+  display: inline; margin: 0; padding: 0;
+  border: 0; background: none; box-shadow: none;
+  font-size: 12px; font-weight: 700; color: var(--ink-soft);
+}
+.home-hero .season-week::before {
+  content: ''; display: inline-block;
+  width: 1px; height: 11px;
+  background: currentColor; opacity: .32;
+  vertical-align: -1px; margin: 0 9px;
+}
+.home-hero .home-greg[hidden], .home-hero .season-week[hidden] { display: none; }
+.home-hero .home-syn {
+  margin: 7px 0 0; font-size: 12px; font-weight: 700; color: var(--ink-soft);
+  opacity: .9;
+}
+/* الوضع الغامق: الظل بيتشال وشارة الموسم بتتقري من تعبئتها */
+html[data-theme="dark"] .home-hero .coptic-date__occ,
+html[data-theme="dark"] .home-hero .coptic-date__state {
+  background: var(--accent-line); box-shadow: none;
+}
+html[data-theme="dark"] .home-hero .season-week::before { opacity: .45; }
+</style>
+<style id="tasbeha">
+/* التسبحة: قسم بديل مقفول (اختصار المجمع في الأعياد السيدية) */
+.sec--fold { margin-top: 4px; }
+.sec-fold__sum {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 14px; border: 1px dashed var(--line-strong); border-radius: 14px;
+  background: var(--surface); cursor: pointer; list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.sec-fold__sum::-webkit-details-marker { display: none; }
+.sec-fold__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.sec-fold__title { font-size: 15px; font-weight: 600; color: var(--ink); }
+.sec-fold__sub { font-size: 11.5px; color: var(--muted-text); line-height: 1.5; }
+.sec-fold__chev { display: flex; flex: 0 0 auto; color: var(--accent-text); }
+.sec-fold__chev svg { width: 16px; height: 16px; transition: transform .2s ease; }
+.sec-fold[open] .sec-fold__sum { border-style: solid; }
+.sec-fold[open] .sec-fold__chev svg { transform: rotate(180deg); }
+.sec-fold__body { margin-top: 10px; }
+
+/* أسبوع الآلام: رقم الآية والمرجع جوه رأس الكارت */
+.ps-ref { font-family: var(--font-meta); font-size: calc(12px * var(--scale)); color: var(--ink-soft); margin-inline-start: auto; }
+.ps-verse { display: flex; gap: 6px; align-items: flex-start; text-align: start; }
+.ps-verse > span:last-child { flex: 1 1 auto; }
+.ps-vnum {
+  flex: 0 0 auto; font-family: var(--font-meta); font-size: calc(11px * var(--scale));
+  color: var(--ink-soft); min-width: 1.4em; text-align: center;
+  border-inline-end: 1px solid var(--line-strong); padding-inline-end: 4px;
+}
+/* أزرار الخدمة فوق كروت القراءات: عشية / باكر / قداس */
+.svc-tabs { display: flex; gap: 6px; margin: 2px 2px 10px; }
+.svc-tab {
+  font-family: var(--font-meta); font-size: calc(13px * var(--scale));
+  line-height: 1.6; padding: 3px 12px; border-radius: 999px;
+  border: 1px solid var(--line-strong); background: transparent;
+  color: var(--ink-soft); cursor: pointer;
+}
+.svc-tab[aria-pressed="true"] {
+  background: var(--accent, #7b3f2e); border-color: var(--accent, #7b3f2e);
+  color: #fff; font-weight: 600;
+}
+/* سطر الشرح/التعليمة تحت عنوان القسم: رمادي مايل من غير شيب ولا حدود */
+.sec > .rubric, .sec-fold__body > .rubric {
+  border-inline-start: 0 !important;
+  padding-inline-start: 0 !important;
+}
+</style>
 </head>
 <body>
 <div id="boot">
@@ -2503,7 +2619,7 @@ html.tour-on, html.tour-on body { overflow: hidden; }
 .ref-btn__l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ref-note { font-size: 11px; color: var(--muted-text); }
 </style>
-<script>window.LITURGY_URL="./liturgy.json.gz";window.MATINS_URL="./matins.json.gz?v=87";window.VESPERS_URL="./vespers.json.gz?v=87";window.ZOK_URL="./zok.json.gz?v=87";</script>
+<script>window.LITURGY_URL="./liturgy.json.gz";window.MATINS_URL="./matins.json.gz?v=90";window.VESPERS_URL="./vespers.json.gz?v=90";window.ZOK_URL="./zok.json.gz?v=90";window.TASBEHA_YEAR_URL="./tasbeha.json.gz?v=90";window.TASBEHA_VESPERS_URL="./tasbeha-vespers.json.gz?v=90";window.TASBEHA_KIAHK_URL="./tasbeha-kiahk.json.gz?v=90";window.PASCHA_URL="./pascha.json.gz?v=90";</script>
 <script>window.KATAMEROS_URL="./katameros.json.gz";</script>
 
   <div id="app" class="app" data-screen="home"></div>
@@ -2548,6 +2664,46 @@ window.PRAYER_APP.services.push({
  "hub": "zok",
  "src": "zok",
  "indexTitle": "الذكصولوجيات",
+ "sections": []
+});
+/* التسبحة السنوية: 25 قسم في ترتيب الشريحة، والنص في tasbeha.json.gz
+   (كل مقطع بثلاث طبقات: قبطي / قبطي معرب / عربي).
+   الكيهكية وباكر وعشية هيبقوا خدمات شقيقة بنفس الهيكل،
+   وبيتجمعوا كلهم في شاشة «التسبحة». */
+window.PRAYER_APP.services.push({
+ "id": "tasbeha-year",
+ "order": 6,
+ "title": "التسبحة السنوية",
+ "subtitle": "",
+ "status": "ready",
+ "hub": "tasbeha",
+ "src": "tasbehaYear",
+ "indexTitle": "أقسام التسبحة السنوية",
+ "sections": []
+});
+/* تسبحة عشية: نفس هيكل السنوية (id, slide, section, coptic, arabicized, arabic, note)،
+   النص في tasbeha-vespers.json.gz. */
+/* التسبحة الكيهكية (نصف الليل): 69 قسمًا، 1080 مقطعًا — نفس الهيكل. */
+window.PRAYER_APP.services.push({
+ "id": "tasbeha-kiahk",
+ "order": 8,
+ "title": "التسبحة الكيهكية",
+ "subtitle": "",
+ "status": "ready",
+ "hub": "tasbeha",
+ "src": "tasbehaKiahk",
+ "indexTitle": "أقسام التسبحة الكيهكية",
+ "sections": []
+});
+window.PRAYER_APP.services.push({
+ "id": "tasbeha-vespers",
+ "order": 7,
+ "title": "تسبحة عشية",
+ "subtitle": "",
+ "status": "ready",
+ "hub": "tasbeha",
+ "src": "tasbehaVespers",
+ "indexTitle": "أقسام تسبحة عشية",
  "sections": []
 });
 window.PRAYER_APP.services.push({
@@ -3907,6 +4063,8 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     if (parts[0] === 'readings') return { name: 'readings', params: params };
     if (parts[0] === 'agbeya') return { name: 'agbeya', params: params };
     if (parts[0] === 'zok') return { name: 'zok', params: params };
+    if (parts[0] === 'tasbeha') return { name: 'tasbeha', params: params };
+    if (parts[0] === 'pascha') return { name: 'pascha', day: parts[1] != null ? parts[1] : null, params: params };
     if (parts[0] === 'about') return { name: 'about', params: params };
     if (parts[0] === 'settings') return { name: 'settings', params: params };
     return { name: 'home', params: params };
@@ -4045,9 +4203,10 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     { title: 'الخولاجي', sub: 'صلوات القداس', icon: 'kholagy', href: '#/khoulagy', wide: true },
     { title: 'الأجبية', sub: 'صلوات السواعي', icon: 'agpeya', href: '#/agbeya', wide: true },
     { title: 'القراءات', sub: 'قطمارس اليوم', icon: 'readings', href: '#/readings' },
+    { title: 'أسبوع الآلام', sub: '٨ أيام · ٣٠٢ قراءة', icon: 'readings', href: '#/pascha', wide: true },
     { title: 'الكتاب المقدس', sub: '٣٧ سفر', icon: 'bible', href: '#/bible' },
     { title: 'الذكصولوجيات', sub: 'مدائح القديسين', icon: 'tasbeha', href: '#/zok', wide: true },
-    { title: 'التسبحة', sub: 'تسبحة عشية', icon: 'tasbeha', wide: true },
+    { title: 'التسبحة', sub: 'نسخ التسبحة', icon: 'tasbeha', href: '#/tasbeha', wide: true },
     { title: 'التماجيد', sub: 'الدرة الأرثوذكسية', icon: 'tamagid', href: '#/tamagid', wide: true }
   ];
 
@@ -4581,9 +4740,22 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
         seenKholagy = true;
         sep = '<div class="group-sep"><span>نسخة الخولاجي المطبوعة</span></div>';
       }
-      return sep +
-        '<section class="sec" id="sec-' + esc(sec.id) + '" data-group="' + esc(group) +
-        '" data-title="' + esc(sec.title) + '" data-short="' + esc(sec.short || sec.title) + '">' +
+      var secOpen = '<section class="sec' + (sec.fold ? ' sec--fold' : '') + '" id="sec-' + esc(sec.id) +
+        '" data-group="' + esc(group) +
+        '" data-title="' + esc(sec.title) + '" data-short="' + esc(sec.short || sec.title) + '">';
+      /* قسم بديل (اختصار المجمع في الأعياد السيدية): عنوان ظاهر والنص مقفول تحته */
+      if (sec.fold) {
+        return sep + secOpen +
+          '<details class="sec-fold"><summary class="sec-fold__sum">' +
+            '<span class="sec-fold__text">' +
+              '<span class="sec-fold__title">' + esc(sec.title) + '</span>' +
+              (sec.sub ? '<span class="sec-fold__sub">' + esc(sec.sub) + '</span>' : '') +
+            '</span>' +
+            '<span class="sec-fold__chev">' + icon('chevronDown') + '</span>' +
+          '</summary><div class="sec-fold__body">' + items + '</div></details>' +
+          '</section>';
+      }
+      return sep + secOpen +
         '<h2 class="section-title"><span>' + esc(sec.title) + '</span></h2>' + items +
         '</section>';
     }).join('');
@@ -5250,7 +5422,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
         (day.readings || []).forEach(function (r) {
           if (r.section !== 'قداس') return;
           var key = LBL[r.type];
-          if (key && !l[key]) l[key] = { ref: r.ref, t: r.t };
+          if (key && !l[key]) l[key] = { ref: r.ref, t: r.t, v: r.v };
         });
         if (Object.keys(l).length) day.liturgy = l;
       });
@@ -5369,7 +5541,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     var g = (day.readings || []).filter(function (r) {
       return r.type === 'إنجيل' && r.section === 'قداس';
     })[0];
-    return g ? 'إنجيل ' + arabicDigits(g.ref) : '';
+    return g ? 'إنجيل ' + refHTML(g.ref) : '';
   }
 
   function qatamarsHTML(text) {
@@ -5377,7 +5549,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     var parts = t.split('( …… )');
     if (parts.length < 2) return esc(t);
     return esc(parts[0]) + '<span class="qatamars-ref" data-qatamars>' +
-      esc(gospelRef() || '( …… )') + '</span>' + esc(parts.slice(1).join('( …… )'));
+      (gospelRef() || '( …… )') + '</span>' + esc(parts.slice(1).join('( …… )'));
   }
 
   function gospelWriter() {
@@ -5593,23 +5765,54 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       bodyEl.innerHTML =
         (intro ? '<p class="line line--arabic reading-intro">' + esc(intro) + '</p>' : '') +
         shahidHTML(r.ref) +
-        '<p class="line line--arabic">' + esc(txt) + '</p>' +
+        '<p class="line line--arabic">' + readingTextHTML(r) + '</p>' +
         (concl ? '<p class="line line--arabic reading-concl">' + esc(concl) + '</p>' : '');
       bodyEl.setAttribute('data-filled', '1');
     });
   }
 
   var readingDay = null;
+  /* الخدمة الحالية في شاشة القراءات: عشية / باكر / قداس.
+     المزمور والإنجيل بيتغيروا معاها، وبولس وكاثوليكون وإبركسيس ثابتين. */
+  var readingService = 'قداس';
+  var READING_SERVICES = ['العشية', 'باكر', 'قداس'];
+  function serviceHas(day, svc) {
+    var has = false;
+    (day.readings || []).forEach(function (r) { if (r.section === svc) has = true; });
+    return has;
+  }
+  function curPsalmGospel(day) {
+    var svc = readingService || 'قداس';
+    if (svc === 'قداس') return { psalm: day.liturgy && day.liturgy.psalm, gospel: day.liturgy && day.liturgy.gospel };
+    var ps = null, g = null;
+    (day.readings || []).forEach(function (r) {
+      if (r.section !== svc) return;
+      if (!ps && r.type === 'مزمور') ps = { ref: r.ref, t: r.t, v: r.v };
+      if (!g && r.type === 'إنجيل') g = { ref: r.ref, t: r.t, v: r.v };
+    });
+    return { psalm: ps, gospel: g };
+  }
+  function svcTabsHTML(day) {
+    var have = READING_SERVICES.filter(function (x) { return serviceHas(day, x); });
+    if (have.length < 2) return '';
+    if (have.indexOf(readingService) < 0) readingService = have[have.length - 1];
+    return '<div class="svc-tabs" role="group" aria-label="الخدمة">' + have.map(function (x) {
+      return '<button class="svc-tab" type="button" data-svc="' + esc(x) + '" aria-pressed="' +
+        (readingService === x ? 'true' : 'false') + '">' +
+        esc(x === 'العشية' ? 'عشية' : x) + '</button>';
+    }).join('') + '</div>';
+  }
 
   function gospelBlockHTML(day) {
-    var g = day.liturgy && day.liturgy.gospel;
+    var q = curPsalmGospel(day);
+    var g = q.gospel;
     if (!g) return '';
-    var ps = day.liturgy.psalm;
+    var ps = q.psalm;
     var out = '<p class="line line--arabic readings-call reading-call-in">' + gospelCallRef(g.ref) + '</p>';
     if (ps) {
       out += '<p class="line line--arabic reading-intro">' + esc(readingIntro('psalm', ps.ref)) + '</p>' +
         shahidHTML(ps.ref) +
-        '<p class="line line--arabic">' + esc((KAT.texts && KAT.texts[ps.t]) || '') + '</p>' +
+        '<p class="line line--arabic">' + readingTextHTML(ps) + '</p>' +
         '<p class="line line--arabic reading-concl">' + esc(READING_CONCL.psalm || '') + '</p>';
     }
     out += '<details class="reading-alt"><summary>' +
@@ -5617,28 +5820,80 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       '<p class="line line--arabic">' + BISHOP_INTRO + '</p></details>' +
       '<p class="line line--arabic reading-intro">' + esc(GOSPEL_INTRO) + '</p>' +
       shahidHTML(g.ref) +
-      '<p class="line line--arabic">' + esc((KAT.texts && KAT.texts[g.t]) || '') + '</p>';
+      '<p class="line line--arabic">' + readingTextHTML(g) + '</p>';
     return out;
   }
 
   var readingOpen = null;
 
   /* الشاهد: مرجع القراءة، بيتحط قبل النص بعد الخط المنقط */
-  function shahidHTML(ref) {
-    var r = arabicDigits(String(ref == null ? '' : ref).trim());
-    if (!r) return '';
-    return '<p class="line line--arabic reading-shahid">الشاهد: ' + esc(r) + '</p>';
+  /* v88: المرجع بيتقسم لاسم سفر + أرقام. الأرقام لوحدها جوّه عزل LTR
+     عشان «٨:١٨-٣٠» تظهر بترتيبها الصح (الإصحاح الأول وبعده الآيات). */
+  var REF_NUMS = /^(.*?)([0-9\u0660-\u0669][0-9\u0660-\u0669\s:,\u060C\-\u2013]*)$/;
+
+  function refHTML(ref) {
+    var raw = String(ref == null ? '' : ref).trim();
+    if (!raw) return '';
+    /* كل عنصر في المرجع لوحده: السفر / الإصحاح / النقطتين / أول آية /
+       الفاصل / آخر آية… كلهم معزولين والحاوية RTL، فالترتيب من اليمين
+       للشمال زي ما بيتقري: رومية ٨:١٨-٣٠. */
+    function part(cls, txt) {
+      return '<span class="ref-p ' + cls + '">' + esc(txt) + '</span>';
+    }
+    return raw.split(/[\u061B;]/).map(function (seg) {
+      seg = seg.trim();
+      if (!seg) return '';
+      var m = seg.match(REF_NUMS);
+      if (!m) return esc(arabicDigits(seg));
+      var book = m[1].trim(), nums = m[2].trim();
+      var t = nums.match(/^([0-9\u0660-\u0669]+)\s*[:\u061A]\s*(.+)$/);
+      var ch = t ? t[1] : '';
+      var rest = t ? t[2] : nums;
+      var out = '';
+      if (book) out += part('ref-book', arabicDigits(book)) + ' ';
+      if (ch) out += part('ref-ch', arabicDigits(ch)) + part('ref-colon', ':');
+      rest.split(/\s*([\-\u2013,\u060C])\s*/).forEach(function (x) {
+        if (x) out += part('ref-tok', arabicDigits(x));
+      });
+      return out;
+    }).filter(Boolean).join('\u061B ');
   }
 
-  function readingCard(label, r, key) {
+  /* v88: نص القراءة بأرقام الآيات. البيانات فيها r.v = [[رقم الآية, مكانها في النص], …]
+     محسوبة من ملفات الكتاب المقدس نفسها ومتطابقة حرف بحرف بعد تجاهل التشكيل.
+     لو مفيش r.v، النص بيتعرض زي الأول من غير أرقام. */
+  function readingTextHTML(r) {
+    var txt = (KAT.texts && KAT.texts[r.t]) || '';
+    var marks = r && r.v;
+    if (!marks || !marks.length) return esc(txt);
+    var out = '', last = 0;
+    for (var i = 0; i < marks.length; i++) {
+      var off = marks[i][1];
+      if (off < last || off > txt.length) return esc(txt);
+      out += esc(txt.slice(last, off)) +
+        '<span class="rd-vnum">' + arabicDigits(marks[i][0]) + '</span>';
+      last = off;
+    }
+    out += esc(txt.slice(last));
+    return out;
+  }
+
+  function shahidHTML(ref) {
+    var html = refHTML(ref);
+    if (!html) return '';
+    return '<p class="line line--arabic reading-shahid">الشاهد: ' + html + '</p>';
+  }
+
+  function readingCard(label, r, key, slot) {
     var txt = (KAT.texts && KAT.texts[r.t]) || '';
     var k = key || READING_KEY[label] || label;
+    var rid = slot || k;
     var intro = readingIntro(k, r.ref);
     var concl = READING_CONCL[k] || '';
-    var open = readingOpen === k;
+    var open = readingOpen === rid;
     var composite = (k === 'gospel' && readingDay && readingDay.liturgy && readingDay.liturgy.gospel);
-    return '<article class="item reading reading-card" data-has="arabic" data-reading="' + esc(k) + '" data-open="' + (open ? '1' : '0') + '">' +
-      '<button class="reading-head" type="button" data-reading-toggle="' + esc(k) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+    return '<article class="item reading reading-card" data-has="arabic" data-reading="' + esc(rid) + '" data-open="' + (open ? '1' : '0') + '">' +
+      '<button class="reading-head" type="button" data-reading-toggle="' + esc(rid) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
         '<span class="role">' + esc(label) + '</span>' +
         '<span class="reading-chev">' + icon('chevronDown') + '</span>' +
       '</button>' +
@@ -5646,7 +5901,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
         (composite ? gospelBlockHTML(readingDay) :
           ((intro ? '<p class="line line--arabic reading-intro">' + esc(intro) + '</p>' : '') +
            shahidHTML(r.ref) +
-           '<p class="line line--arabic reading-text">' + esc(txt) + '</p>' +
+           '<p class="line line--arabic reading-text">' + readingTextHTML(r) + '</p>' +
            (concl ? '<p class="line line--arabic reading-concl">' + esc(concl) + '</p>' : ''))) +
       '</div></article>';
   }
@@ -5847,31 +6102,149 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       '</div>';
   }
 
+  /* ================= أسبوع الآلام (قطمارس البصخة) ================= */
+  function paschaData() { return (SRC.pascha && SRC.pascha.data) || null; }
+
+  function paschaHTML(route) {
+    if (!srcReady('pascha')) {
+      var st = SRC.pascha ? SRC.pascha.state : 'error';
+      var note = (st === 'error' || st === 'unsupported')
+        ? 'قراءات أسبوع الآلام محتاجة نت أول مرة تفتحها. جرّب تاني بعد ما النت يرجع.'
+        : 'بنجهّز قراءات أسبوع الآلام… لحظة.';
+      if (st !== 'error' && st !== 'unsupported') srcLoad('pascha', function () { setTimeout(render, 0); });
+      return bibleHead('#/', 'أسبوع الآلام', 'قطمارس البصخة') +
+        '<main class="screen__body"><p class="readings-note">' + note + '</p></main>';
+    }
+    var d = paschaData();
+    if (!d || !d.days) {
+      return bibleHead('#/', 'أسبوع الآلام', 'قطمارس البصخة') +
+        '<main class="screen__body"><p class="readings-note">مش قادر أقرا بيانات أسبوع الآلام.</p></main>';
+    }
+    var idx = route.day == null ? -1 : parseInt(route.day, 10);
+    if (!(idx >= 0 && idx < d.days.length)) return paschaHubHTML(d);
+    return paschaDayHTML(d, idx);
+  }
+
+  function paschaDayLabel(day) {
+    return arabicDigits(String(day.coptic_label || '').replace('١٧٤٣', '').trim());
+  }
+
+  function paschaHubHTML(d) {
+    var cards = d.days.map(function (day, i) {
+      return homeSectionCard({
+        title: paschaDayLabel(day) + (day.day_title ? ' · ' + day.day_title : ''),
+        sub: (day.weekday_ar || '') + ' · ' + arabicDigits(String(day.reading_count || 0)) + ' قراءة',
+        icon: 'readings', href: '#/pascha/' + i, wide: true
+      });
+    }).join('');
+    return bibleHead('#/', 'أسبوع الآلام', 'قطمارس البصخة — ١٦–٢٣ برمودة') +
+      '<main class="screen__body"><div class="sec-grid">' + cards + '</div></main>';
+  }
+
+  function paschaVerseHTML(r) {
+    var out = '';
+    if (r.verses && r.verses.length) {
+      out = r.verses.map(function (v) {
+        return '<p class="line line--arabic ps-verse"><span class="ps-vnum">' +
+          esc(arabicDigits(String(v.n))) + '</span><span>' + esc(v.t) + '</span></p>';
+      }).join('');
+    } else {
+      out = '<p class="line line--arabic">' + esc(r.text || '') + '</p>';
+    }
+    if (r.conclusion) out += '<p class="line line--arabic reading-concl">' + esc(r.conclusion) + '</p>';
+    return out;
+  }
+
+  function paschaCard(r, key, open) {
+    var ref = arabicDigits(r.ref_ar || r.ref || '');
+    return '<article class="item reading reading-card" data-has="arabic" data-reading="' + esc(key) +
+      '" data-open="' + (open ? '1' : '0') + '">' +
+      '<button class="reading-head" type="button" data-reading-toggle="' + esc(key) +
+        '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+        '<span class="role">' + esc(r.type || '') + '</span>' +
+        '<span class="ps-ref">' + esc(ref) + '</span>' +
+        '<span class="reading-chev">' + icon('chevronDown') + '</span>' +
+      '</button>' +
+      '<div class="reading-body"' + (open ? '' : ' hidden') + '>' +
+        '<p class="line line--arabic reading-shahid">الشاهد: ' + esc(ref) + '</p>' +
+        paschaVerseHTML(r) +
+      '</div></article>';
+  }
+
+  function paschaDayHTML(d, idx) {
+    var day = d.days[idx];
+    var first = true;
+    var body = (day.sections || []).map(function (sec, si) {
+      return '<h2 class="section-title"><span>' + esc(sec.name) + '</span></h2>' +
+        (sec.readings || []).map(function (r, i) {
+          var open = first; first = false;
+          return paschaCard(r, 'ps' + idx + '-' + si + '-' + i, open);
+        }).join('');
+    }).join('');
+    var gaps = (d.gaps || []).filter(function (g) { return Number(g.day) === (idx + 16); });
+    if (gaps.length) {
+      body += gaps.map(function (g) {
+        return '<div class="readings-warn">' + icon('info') +
+          '<div><p>' + esc(g.section) + '</p>' +
+          '<p class="readings-note">' + esc(g.status || 'مش موجودة في المصدر') + '</p>' +
+          (g.refs_printed ? '<p class="readings-note">' + esc(g.refs_printed) + '</p>' : '') +
+          '</div></div>';
+      }).join('');
+    }
+    var sub = [day.weekday_ar, day.day_title].filter(Boolean).join(' · ');
+    return bibleHead('#/pascha', paschaDayLabel(day), sub) +
+      '<main class="screen__body">' + body + '</main>';
+  }
+
   function readingsBody(day) {
     var out = '';
     var head = day.title || '';
     var pLabel = periodWords(day);
     if (pLabel && pLabel !== head) head = head ? head + ' · ' + pLabel : pLabel;
     if (head) out += '<h2 class="section-title"><span>' + esc(arabicDigits(head)) + '</span></h2>';
+    /* v89: شكل v87 بالظبط — أربع كروت: بولس، كاثوليكون، إبركسيس، إنجيل،
+       والمزمور جوه كارت الإنجيل. قراءات العشية وباكر فضلت محفوظة في
+       day.readings بس مش بتتعرض على الشاشة. */
+    readingDay = day;
     if (day.liturgy) {
-
-      readingDay = day;
       var order = [['pauline', 'بولس'], ['catholic', 'كاثوليكون'], ['acts', 'إبركسيس'], ['gospel', 'إنجيل']];
+      var firstSlot = null;
+      order.forEach(function (p) { if (!firstSlot && day.liturgy[p[0]]) firstSlot = p[0]; });
+      /* أول كارت مفتوح افتراضيًا في كل الحالات، إلا لو المستخدم فتح كارت تاني. */
+      var keep = order.some(function (p) { return readingOpen === p[0]; });
+      if (!keep) readingOpen = firstSlot;
+      out += svcTabsHTML(day);
+      var qq = curPsalmGospel(day);
       out += order.map(function (p) {
-        var r = day.liturgy[p[0]];
-        return r ? readingCard(p[1], r, p[0]) : '';
+        var r = (p[0] === 'gospel') ? qq.gospel : day.liturgy[p[0]];
+        return r ? readingCard(p[1], r, p[0], p[0]) : '';
       }).join('');
-    } else {
-      out += '<p class="readings-note">مفيش قداس النهاردة (أيام البصخة) — دي قراءات الساعات.</p>';
-      var secs = {}, order2 = [];
+    } else if ((day.readings || []).length) {
+      /* يوم ترتيبه مختلف: أقسام المصدر زي ما هي + ملاحظة الترتيب،
+         بنفس شكل الكارت القديم. */
+      var secs = {}, order2 = [], idx = 0, firstSlot2 = null;
       (day.readings || []).forEach(function (r) {
+        var kk = READING_KEY[r.type] || r.type;
+        var meta = { r: r, k: kk, slot: kk + '#' + (idx++) };
+        if (!firstSlot2) firstSlot2 = meta.slot;
         if (!secs[r.section]) { secs[r.section] = []; order2.push(r.section); }
-        secs[r.section].push(r);
+        secs[r.section].push(meta);
       });
+      var keep2 = false;
+      order2.forEach(function (n) {
+        secs[n].forEach(function (m) { if (m.slot === readingOpen) keep2 = true; });
+      });
+      if (!keep2) readingOpen = firstSlot2;
       out += order2.map(function (name) {
         return '<h2 class="section-title"><span>' + esc(name) + '</span></h2>' +
-          secs[name].map(function (r) { return readingCard(r.type, r); }).join('');
+          (day.orderNote ? '<p class="readings-note">' + esc(day.orderNote) + '</p>' : '') +
+          secs[name].map(function (m) { return readingCard(m.r.type, m.r, m.k, m.slot); }).join('');
       }).join('');
+    } else {
+      /* يوم مفيهوش قراءات عند المصدر — رسالة واضحة بدل شاشة فاضية */
+      out += '<div class="readings-warn">' + icon('info') +
+        '<div><p>قراءات اليوم ده لسه مش متوفرة عندنا.</p>' +
+        '<p class="readings-note">شغالين على إضافتها، وهتظهر هنا أول ما توصل.</p></div></div>';
     }
     return out + synaxariumCard();
   }
@@ -7042,7 +7415,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   var TAF = { book: null, data: null, state: 'idle', cb: null };
   var TAF_SRC = 'تفسير الموسوعة الكنسية — كنيسة مارمرقس';
 
-  function tafUrl(book) { return './' + book + '.json.gz?v=87'; }
+  function tafUrl(book) { return './' + book + '.json.gz?v=90'; }
 
   function tafFallback(bytes, done, fail) {
     if (!window.PrayerGunzip) { fail(); return; }
@@ -7212,7 +7585,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
      ملفين في روت الريبو: xref-ot.json.gz و xref-nt.json.gz — نفس نمط ملفات
      الكتاب المقدس، بيتحمّلوا أول مرة تفتح إصحاح من العهد ده.
      الشكل: سفر → إصحاح → آية → [[سفر، إصحاح، آية], …] مرتبة بالصلة. */
-  var XREF_FILES = { ot: './xref-ot.json.gz?v=87', nt: './xref-nt.json.gz?v=87' };
+  var XREF_FILES = { ot: './xref-ot.json.gz?v=90', nt: './xref-nt.json.gz?v=90' };
   var xrefCache = {};    /* ot / nt -> البيانات */
   var xrefState = {};    /* ot / nt -> loading | ready | error */
   var xrefPending = {};
@@ -7512,7 +7885,11 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     liturgy: { url: window.LITURGY_URL || './liturgy.json.gz', svc: 'liturgy-basil', label: 'القداس' },
     matins: { url: window.MATINS_URL || './matins.json.gz', svc: 'raf3-bakhour-bakar', label: 'رفع بخور باكر' },
     vespers: { url: window.VESPERS_URL || './vespers.json.gz', svc: 'raf3-bakhour-3asheya', label: 'رفع بخور عشية' },
-    zok: { url: window.ZOK_URL || './zok.json.gz', svc: 'zok', label: 'الذكصولوجيات' }
+    zok: { url: window.ZOK_URL || './zok.json.gz', svc: 'zok', label: 'الذكصولوجيات' },
+    tasbehaYear: { url: window.TASBEHA_YEAR_URL || './tasbeha.json.gz', svc: 'tasbeha-year', label: 'التسبحة السنوية' },
+    tasbehaVespers: { url: window.TASBEHA_VESPERS_URL || './tasbeha-vespers.json.gz', svc: 'tasbeha-vespers', label: 'تسبحة عشية' },
+    tasbehaKiahk: { url: window.TASBEHA_KIAHK_URL || './tasbeha-kiahk.json.gz', svc: 'tasbeha-kiahk', label: 'التسبحة الكيهكية' },
+    pascha: { url: window.PASCHA_URL || './pascha.json.gz', svc: 'pascha', label: 'أسبوع الآلام' }
   };
   var SRC = {};
   Object.keys(SRC_DEF).forEach(function (k) {
@@ -7605,7 +7982,29 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       '</main>';
   }
 
-  /* الذكصولوجيات: قائمة الـ١١ بالاسم، وكل واحد بيفتح على نصه */
+  /* التسبحة: شاشة واحدة بتجمع نسخ التسبحة (سنوية / كيهكية / باكر وعشية).
+     كل نسخة خدمة لوحدها وملف بيانات لوحده. اللي لسه ما وصلش بيتعلّم «قريبًا».
+     عشان نضيف الكيهكية أو باكر وعشية: بنضيف خدمة + سطر في SRC_DEF،
+     وبنحوّل ready لـ true — من غير أي إعادة ترتيب. */
+  var TASBEHA_EDITIONS = [
+    { id: 'tasbeha-year', title: 'التسبحة السنوية', sub: '25 قسمًا · 401 مقطع', icon: 'tasbeha', ready: true },
+    { id: 'tasbeha-kiahk', title: 'التسبحة الكيهكية', sub: '69 قسمًا · 1064 مقطعًا', icon: 'tasbeha', ready: true },
+    { id: 'tasbeha-matins', title: 'تسبحة باكر', sub: 'تسبحة باكر', icon: 'tasbeha', ready: false },
+    { id: 'tasbeha-vespers', title: 'تسبحة عشية', sub: '5 أقسام · 48 مقطعًا', icon: 'tasbeha', ready: true }
+  ];
+
+  function tasbehaHubHTML() {
+    var cards = TASBEHA_EDITIONS.map(function (e) {
+      return homeSectionCard({
+        title: e.title, sub: e.sub, icon: e.icon,
+        href: e.ready ? ('#/reader/' + e.id) : null, wide: true
+      });
+    }).join('');
+    return bibleHead('#/', 'التسبحة', 'تسبحة عشية') +
+      '<main class="screen__body"><div class="sec-grid">' + cards + '</div></main>';
+  }
+
+  /* الذكصولوجيات: قائمة الـ11 بالاسم، وكل واحد بيفتح على نصه */
   function zokHTML() {
     var head = bibleHead('#/', 'الذكصولوجيات', 'مدائح القديسين');
     if (!srcReady('zok')) {
@@ -7841,6 +8240,12 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     } else if (route.name === 'zok') {
       app.innerHTML = zokHTML();
       app.dataset.screen = 'zok';
+    } else if (route.name === 'tasbeha') {
+      app.innerHTML = tasbehaHubHTML();
+      app.dataset.screen = 'tasbeha';
+    } else if (route.name === 'pascha') {
+      app.innerHTML = paschaHTML(route);
+      app.dataset.screen = 'pascha';
     } else if (route.name === 'tamagid') {
       app.innerHTML = tamagidHTML(route);
       app.dataset.screen = 'tamagid';
@@ -7932,6 +8337,18 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     }
     var synTodayBtn = ev.target.closest ? ev.target.closest('[data-syn-today]') : null;
     if (synTodayBtn) { SYN.pick = null; synRefresh(); return; }
+    var svcBtn = ev.target.closest ? ev.target.closest('[data-svc]') : null;
+    if (svcBtn) {
+      var svcPick = svcBtn.getAttribute('data-svc');
+      if (svcPick && svcPick !== readingService) {
+        readingService = svcPick;
+        readingOpen = 'gospel';
+        var keepY = window.scrollY || document.documentElement.scrollTop || 0;
+        render();
+        window.scrollTo(0, keepY);
+      }
+      return;
+    }
     var readHead = ev.target.closest ? ev.target.closest('[data-reading-toggle]') : null;
     if (readHead) {
       toggleReading(readHead.getAttribute('data-reading-toggle'));
