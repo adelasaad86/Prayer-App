@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="app-version" content="v109">
+<meta name="app-version" content="v110">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -186,8 +186,7 @@ html[data-palette="cool"][data-theme="dark"] {
    بيتسرّب من الطابع اللي تحته.
    ============================================================ */
 
-/* v108: بلوكات ألوان الموسم دي بقت مش مستخدمة — applySeason بتشيل الخصلة
-   دايمًا، فالخلفيات كلها بتيجي من الطابع (بارد/دافئ) ومش من الموسم. */
+/* بلوكات ألوان الموسم — بتشتغل بس لما «اللون حسب المناسبة» يتفتح في الإعدادات. */
 html[data-season="red"] {
   --accent-text: #6E1D26;  /* لون النص الملوّن — مفصول عن --accent (الحدود والخلفيات) */
   --muted-text: #6E5358;   /* لون النص الثانوي — معدّل ليوصل 4.5:1 */
@@ -273,9 +272,10 @@ html[data-season="white"][data-theme="dark"] {
    البديل اللي اختاره عادل: منطقة النص أبيض صافي عشان النص يبان،
    والموسم بيفضل شغال في العناوين والأكسنت. بيشتغل على شاشات النص بس،
    وفي الوضع الفاتح بس — الوضع الغامق وموسم أسبوع الآلام على حالهم. */
-/* v109: «خلفية قراءة بيضاء» — خيار مقفول افتراضيًا. لما يتفتح، شاشات النص بس
-   بتاخد bg/bg-2/surface أبيض؛ ألوان النص والخطوط وألوان الطابع بتفضل زي ما هي. */
-html[data-readbg="1"]:not([data-theme="dark"]) {
+/* v110: «خلفية قراءة بيضاء» — مفعّلة افتراضيًا. شاشات النص بس بتاخد
+   bg/bg-2/surface أبيض؛ ألوان النص والخطوط وألوان الطابع بتفضل زي ما هي.
+   مستثنى منها الوضع الغامق وموسم أسبوع الآلام، لأن نصّهم فاتح ومش هيبان على أبيض. */
+html[data-readbg="1"]:not([data-theme="dark"]):not([data-season="black"]) {
   --bg: #FFFFFF;
   --bg-2: #FFFFFF;
   --surface: #FFFFFF;
@@ -2747,7 +2747,7 @@ html[data-theme="dark"] .home-hero .season-week::before { opacity: .45; }
 .ref-btn__l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ref-note { font-size: 11px; color: var(--muted-text); }
 </style>
-<script>window.LITURGY_URL="./liturgy.json.gz";window.MATINS_URL="./matins.json.gz?v=109";window.VESPERS_URL="./vespers.json.gz?v=109";window.ZOK_URL="./zok.json.gz?v=109";window.TASBEHA_YEAR_URL="./tasbeha.json.gz?v=109";window.TASBEHA_VESPERS_URL="./tasbeha-vespers.json.gz?v=109";window.TASBEHA_KIAHK_URL="./tasbeha-kiahk.json.gz?v=109";window.PASCHA_URL="./pascha.json.gz?v=109";</script>
+<script>window.LITURGY_URL="./liturgy.json.gz";window.MATINS_URL="./matins.json.gz?v=110";window.VESPERS_URL="./vespers.json.gz?v=110";window.ZOK_URL="./zok.json.gz?v=110";window.TASBEHA_YEAR_URL="./tasbeha.json.gz?v=110";window.TASBEHA_VESPERS_URL="./tasbeha-vespers.json.gz?v=110";window.TASBEHA_KIAHK_URL="./tasbeha-kiahk.json.gz?v=110";window.PASCHA_URL="./pascha.json.gz?v=110";</script>
 <script>window.KATAMEROS_URL="./katameros.json.gz";</script>
 
   <div id="app" class="app" data-screen="home"></div>
@@ -3916,7 +3916,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
 
   /* ---------- الحالة ---------- */
   function loadPrefs() {
-    var d = { layers: { coptic: true, arabized: true, arabic: true }, size: 'md', lead: 'tight', theme: 'light', palette: 'cool', layout: 'columns', scale: 1.12, flags: {}, seasonal: false, readbg: false, hl: {}, xref: true, tourSeen: false, dayStart: '' };
+    var d = { layers: { coptic: true, arabized: true, arabic: true }, size: 'md', lead: 'tight', theme: 'light', palette: 'cool', layout: 'columns', scale: 1.12, flags: {}, seasonal: false, readbgWhite: true, hl: {}, xref: true, tourSeen: false, dayStart: '' };
     try {
       var raw = localStorage.getItem(STORE_KEY);
       if (!raw) return d;
@@ -3930,7 +3930,9 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       if (saved && ['warm', 'cool'].indexOf(saved.palette) > -1) d.palette = saved.palette;
       if (saved && LAYOUTS.indexOf(saved.layout) > -1) d.layout = saved.layout;
       if (saved && typeof saved.seasonal === 'boolean') d.seasonal = saved.seasonal;
-      if (saved && typeof saved.readbg === 'boolean') d.readbg = saved.readbg;
+      /* v110: مفتاح جديد باسم readbgWhite — أي قيمة قديمة محفوظة باسم readbg بتتجاهل،
+         فالافتراضي بقى أبيض حتى لو كان فيه إعداد قديم مقفول. */
+      if (saved && typeof saved.readbgWhite === 'boolean') d.readbgWhite = saved.readbgWhite;
       if (saved && saved.flags && typeof saved.flags === 'object') d.flags = saved.flags;
       if (saved && saved.hl && typeof saved.hl === 'object') d.hl = saved.hl;
       if (saved && typeof saved.hlLast === 'string') d.hlLast = saved.hlLast;
@@ -4012,12 +4014,18 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
 
   /* بيحسب الموسم ويكتبه على <html>. لو المستخدم قفل الميزة، بيتشال الخَصلة
      وبيرجع للطابع العادي (دافئ/بارد) زي الأول. */
-  /* v108: الثيم البارد أساس ثابت. الموسم مبقى بيغيّر خلفيات ولا ألوان واجهة،
-     فخصلة data-season بتتشال دايمًا — حتى لو فيه إعداد قديم محفوظ في المتصفح. */
+  /* v110: «اللون حسب المناسبة» رجع زي الأول — مقفول افتراضيًا، ولما يتشغّل
+     بيلوّن الواجهة بطابع المناسبة (أحمر/أسود/أبيض). الثيم البارد هو الأساس
+     لما يكون مقفول. */
   function applySeason() {
-    document.documentElement.removeAttribute('data-season');
+    var root = document.documentElement;
+    var on = prefs.seasonal === true;
+    var s = on ? seasonOf(currentEntry(), new Date()) : null;
+    if (s) root.dataset.season = s; else root.removeAttribute('data-season');
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta && s) meta.setAttribute('content', SEASON_COLOR[s][resolvedTheme()]);
     Array.prototype.forEach.call(document.querySelectorAll('[data-season-switch]'), function (b) {
-      b.setAttribute('aria-checked', 'false');
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
     });
   }
 
@@ -5243,10 +5251,19 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
         '<div class="panel">' +
           '<div class="row">' +
             '<div>' +
+              '<div class="row__label">اللون حسب المناسبة</div>' +
+              '<div class="row__hint">أحمر طول السنة، أسود في أسبوع الآلام، أبيض في الخمسين</div>' +
+            '</div>' +
+            '<button class="switch" role="switch" data-season-switch aria-checked="' + (prefs.seasonal ? 'true' : 'false') + '" aria-label="اللون حسب المناسبة"></button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="panel">' +
+          '<div class="row">' +
+            '<div>' +
               '<div class="row__label">خلفية قراءة بيضاء</div>' +
               '<div class="row__hint">شاشات القراءة تبقى على أبيض صافي بدل لون الطابع</div>' +
             '</div>' +
-            '<button class="switch" role="switch" data-readbg-switch aria-checked="' + (prefs.readbg ? 'true' : 'false') + '" aria-label="خلفية قراءة بيضاء"></button>' +
+            '<button class="switch" role="switch" data-readbg-switch aria-checked="' + (prefs.readbgWhite ? 'true' : 'false') + '" aria-label="خلفية قراءة بيضاء"></button>' +
           '</div>' +
         '</div>' +
         '<div class="group-label">بداية اليوم الطقسي</div>' +
@@ -7853,7 +7870,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   var TAF = { book: null, data: null, state: 'idle', cb: null };
   var TAF_SRC = 'تفسير الموسوعة الكنسية — كنيسة مارمرقس';
 
-  function tafUrl(book) { return './' + book + '.json.gz?v=109'; }
+  function tafUrl(book) { return './' + book + '.json.gz?v=110'; }
 
   function tafFallback(bytes, done, fail) {
     if (!window.PrayerGunzip) { fail(); return; }
@@ -8023,7 +8040,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
      ملفين في روت الريبو: xref-ot.json.gz و xref-nt.json.gz — نفس نمط ملفات
      الكتاب المقدس، بيتحمّلوا أول مرة تفتح إصحاح من العهد ده.
      الشكل: سفر → إصحاح → آية → [[سفر، إصحاح، آية], …] مرتبة بالصلة. */
-  var XREF_FILES = { ot: './xref-ot.json.gz?v=109', nt: './xref-nt.json.gz?v=109' };
+  var XREF_FILES = { ot: './xref-ot.json.gz?v=110', nt: './xref-nt.json.gz?v=110' };
   var xrefCache = {};    /* ot / nt -> البيانات */
   var xrefState = {};    /* ot / nt -> loading | ready | error */
   var xrefPending = {};
@@ -8715,7 +8732,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     var _rdIsText = (_rdScr === 'reader' || _rdScr === 'readings' || _rdScr === 'zok' || _rdScr === 'agbeya' ||
       _rdScr === 'khoulagy' || _rdScr === 'tamagid') ||
       (_rdScr === 'bible' && !!app.querySelector('.bible-text'));
-    if (prefs.readbg && _rdIsText) document.documentElement.setAttribute('data-readbg', '1');
+    if (prefs.readbgWhite && _rdIsText) document.documentElement.setAttribute('data-readbg', '1');
     else document.documentElement.removeAttribute('data-readbg');
 
     var bootEl = document.getElementById('boot');
@@ -8810,14 +8827,14 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     if (!el) return;
 
     if (el.hasAttribute('data-readbg-switch')) {
-      prefs.readbg = !prefs.readbg;
+      prefs.readbgWhite = !prefs.readbgWhite;
       savePrefs();
-      el.setAttribute('aria-checked', prefs.readbg ? 'true' : 'false');
+      el.setAttribute('aria-checked', prefs.readbgWhite ? 'true' : 'false');
       var _rd = document.getElementById('app').dataset.screen;
       var _rdText = (_rd === 'reader' || _rd === 'readings' || _rd === 'zok' || _rd === 'agbeya' ||
         _rd === 'khoulagy' || _rd === 'tamagid') ||
         (_rd === 'bible' && !!document.querySelector('.bible-text'));
-      if (prefs.readbg && _rdText) document.documentElement.setAttribute('data-readbg', '1');
+      if (prefs.readbgWhite && _rdText) document.documentElement.setAttribute('data-readbg', '1');
       else document.documentElement.removeAttribute('data-readbg');
       return;
     }
