@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="app-version" content="v92">
+<meta name="app-version" content="v97">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -1120,6 +1120,14 @@ html[dir="ltr"] .switch[aria-checked="true"]::after { transform: translateX(19px
 .coptic-date__syn--second { display: block; margin-top: 1px; }
 .coptic-date__extra { color: var(--muted-text); font-weight: 400; }
 .coptic-date__state { color: var(--muted-text); font-weight: 400; }
+.coptic-date--btn {
+  border: 0; background: transparent; font: inherit; color: inherit;
+  display: inline-flex; align-items: center; gap: 3px; cursor: pointer;
+  padding: 1px 4px; border-radius: 8px;
+}
+.coptic-date--btn:active { background: var(--accent-tint); }
+.coptic-date__chev { display: inline-flex; width: 13px; height: 13px; opacity: .55; }
+.coptic-date__chev svg { width: 13px; height: 13px; }
 .coptic-date--bar {
   margin: 3px 0 0;
   font-size: 11px;
@@ -2466,6 +2474,9 @@ html.tour-on, html.tour-on body { overflow: hidden; }
 /* ---------- v88: مرجع القراءة يتقري صح في RTL ----------
    الأرقام لوحدها في عزل LTR: «٨:١٨-٣٠» بدل ما تظهر «٣٠-١٨:٨».
    اسم السفر بيفضل عربي عادي بره العزل. */
+/* v95: العزل بقى على مستوى الوحدة (سفر + إصحاح:آيات) مش على كل توكن،
+   عشان «٥: ١٦» تفضل كتلة واحدة جوه المرجع اللي بيعدّي إصحاحين. */
+.ref-unit { unicode-bidi: isolate; }
 .ref-p { unicode-bidi: isolate; }
 </style>
 <style id="rdv-css">
@@ -2560,6 +2571,27 @@ html[data-theme="dark"] .home-hero .season-week::before { opacity: .45; }
   color: var(--ink-soft); min-width: 1.4em; text-align: center;
   border-inline-end: 1px solid var(--line-strong); padding-inline-end: 4px;
 }
+/* v96: إعداد بداية اليوم الطقسي */
+.daystart-fixed {
+  display: flex; align-items: center; gap: 10px;
+  margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line);
+}
+.daystart-fixed[hidden] { display: none; }
+.daystart-time {
+  font-family: var(--font-body); font-size: calc(15px * var(--scale));
+  color: var(--ink); background: var(--card);
+  border: 1px solid var(--line-strong); border-radius: 10px;
+  padding: 6px 10px; min-width: 108px;
+}
+/* v95: ملاحظة أيام الصوم + لينك أسبوع الآلام */
+.var-note { margin: 2px 2px 8px; }
+.var-link {
+  display: inline-flex; align-items: center; gap: 5px; margin: 0 2px 12px;
+  padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line-strong);
+  font-family: var(--font-meta); font-size: calc(12px * var(--scale));
+  color: var(--accent-text); text-decoration: none;
+}
+.var-link svg { width: 14px; height: 14px; }
 /* أزرار الخدمة فوق كروت القراءات: عشية / باكر / قداس */
 .svc-tabs { display: flex; gap: 6px; margin: 2px 2px 10px; }
 .svc-tab {
@@ -2619,7 +2651,7 @@ html[data-theme="dark"] .home-hero .season-week::before { opacity: .45; }
 .ref-btn__l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ref-note { font-size: 11px; color: var(--muted-text); }
 </style>
-<script>window.LITURGY_URL="./liturgy.json.gz";window.MATINS_URL="./matins.json.gz?v=92";window.VESPERS_URL="./vespers.json.gz?v=92";window.ZOK_URL="./zok.json.gz?v=92";window.TASBEHA_YEAR_URL="./tasbeha.json.gz?v=92";window.TASBEHA_VESPERS_URL="./tasbeha-vespers.json.gz?v=92";window.TASBEHA_KIAHK_URL="./tasbeha-kiahk.json.gz?v=92";window.PASCHA_URL="./pascha.json.gz?v=92";</script>
+<script>window.LITURGY_URL="./liturgy.json.gz";window.MATINS_URL="./matins.json.gz?v=97";window.VESPERS_URL="./vespers.json.gz?v=97";window.ZOK_URL="./zok.json.gz?v=97";window.TASBEHA_YEAR_URL="./tasbeha.json.gz?v=97";window.TASBEHA_VESPERS_URL="./tasbeha-vespers.json.gz?v=97";window.TASBEHA_KIAHK_URL="./tasbeha-kiahk.json.gz?v=97";window.PASCHA_URL="./pascha.json.gz?v=97";</script>
 <script>window.KATAMEROS_URL="./katameros.json.gz";</script>
 
   <div id="app" class="app" data-screen="home"></div>
@@ -3317,6 +3349,25 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   var coords = { lat: HOME.lat, lon: HOME.lon };
   var coordsSource = 'fallback';
 
+  /* v96: بداية اليوم الطقسي. null = تلقائي (الغروب)، أو دقايق من نص الليل
+     لو المستخدم اختار ساعة ثابتة من الإعدادات. */
+  var dayStartMin = null;
+
+  function setDayStart(hhmm) {
+    if (!hhmm) { dayStartMin = null; return; }
+    var m = String(hhmm).match(/^(\d{1,2}):(\d{2})$/);
+    if (!m) { dayStartMin = null; return; }
+    var h = parseInt(m[1], 10), mi = parseInt(m[2], 10);
+    if (!(h >= 0 && h < 24 && mi >= 0 && mi < 60)) { dayStartMin = null; return; }
+    dayStartMin = h * 60 + mi;
+  }
+
+  function getDayStart() {
+    if (dayStartMin == null) return null;
+    var h = Math.floor(dayStartMin / 60), m = dayStartMin % 60;
+    return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+  }
+
   function pad(n) { return (n < 10 ? '0' : '') + n; }
 
   /* تاريخ محلي (مش UTC) */
@@ -3372,6 +3423,12 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   function liturgicalIso(now) {
     now = now || new Date();
     var civil = isoOf(now);
+    /* v96: ساعة ثابتة — اليوم القبطي يتقلب عندها، والميلادي ميتغيّرش */
+    if (dayStartMin != null) {
+      var mins = now.getHours() * 60 + now.getMinutes();
+      if (mins >= dayStartMin) return civil;
+      return isoOf(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
+    }
     var s = sunsetMs(now);
     if (s == null) return civil;
     if (now.getTime() >= s) {
@@ -3384,6 +3441,13 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   function nextBoundaryMs(now) {
     now = now || new Date();
     var nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 5).getTime();
+    /* v96: مع الساعة الثابتة، أقرب لحظة تتغيّر فيها الحالة هي الساعة دي */
+    if (dayStartMin != null) {
+      var hh = Math.floor(dayStartMin / 60), mm = dayStartMin % 60;
+      var at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 1).getTime();
+      if (at <= now.getTime()) at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, hh, mm, 1).getTime();
+      return Math.min(at, nextMidnight);
+    }
     var s = sunsetMs(now);
     if (s == null) return nextMidnight;
     if (s > now.getTime()) return Math.min(s + 1000, nextMidnight);
@@ -3417,6 +3481,8 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     sunsetMs: sunsetMs,
     liturgicalIso: liturgicalIso,
     nextBoundaryMs: nextBoundaryMs,
+    setDayStart: setDayStart,
+    getDayStart: getDayStart,
     initGeo: initGeo
   };
 })();
@@ -3700,6 +3766,10 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   var NAV = { stack: [], last: null, back: false };
 
   var prefs = loadPrefs();
+  /* v96: نبلّغ موديول اليوم الطقسي بالإعداد المحفوظ قبل أي رسم */
+  try {
+    if (window.CopDay && typeof window.CopDay.setDayStart === 'function') window.CopDay.setDayStart(prefs.dayStart || null);
+  } catch (e) { /* نكمل بالتلقائي */ }
   var session = { layers: null };  /* اختيار الطبقات جوه القارئ — مش بيتحفظ */
   var override = {};               /* من اللينك، للعرض المباشر */
 
@@ -3746,7 +3816,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
 
   /* ---------- الحالة ---------- */
   function loadPrefs() {
-    var d = { layers: { coptic: true, arabized: true, arabic: true }, size: 'md', lead: 'tight', theme: 'light', palette: 'cool', layout: 'columns', scale: 1.12, flags: {}, seasonal: true, hl: {}, xref: true, tourSeen: false };
+    var d = { layers: { coptic: true, arabized: true, arabic: true }, size: 'md', lead: 'tight', theme: 'light', palette: 'cool', layout: 'columns', scale: 1.12, flags: {}, seasonal: true, hl: {}, xref: true, tourSeen: false, dayStart: '' };
     try {
       var raw = localStorage.getItem(STORE_KEY);
       if (!raw) return d;
@@ -3765,8 +3835,19 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       if (saved && typeof saved.hlLast === 'string') d.hlLast = saved.hlLast;
       if (saved && typeof saved.xref === 'boolean') d.xref = saved.xref;
       if (saved && typeof saved.tourSeen === 'boolean') d.tourSeen = saved.tourSeen;
+      /* v96: بداية اليوم الطقسي — '' = تلقائي (الغروب)، أو 'HH:MM' ساعة ثابتة */
+      if (saved && typeof saved.dayStart === 'string' && (saved.dayStart === '' || /^([01]?\d|2[0-3]):[0-5]\d$/.test(saved.dayStart))) d.dayStart = saved.dayStart;
     } catch (e) { /* تجاهل */ }
     return d;
+  }
+
+  /* v96: نطبّق بداية اليوم الطقسي على موديول اليوم الطقسي ونعيد الرسم */
+  function setDayStartPref(v) {
+    try {
+      if (window.CopDay && typeof window.CopDay.setDayStart === 'function') window.CopDay.setDayStart(v || null);
+    } catch (e) { /* تجاهل */ }
+    try { if (typeof render === 'function') render(); } catch (e) { /* تجاهل */ }
+    try { if (typeof scheduleDayRepaint === 'function') scheduleDayRepaint(); } catch (e) { /* تجاهل */ }
   }
 
   function savePrefs() {
@@ -3912,6 +3993,17 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-action="layout-val"]'), function (b) {
       b.setAttribute('aria-pressed', b.dataset.layoutVal === effectiveLayout() ? 'true' : 'false');
+    });
+    /* v96: بداية اليوم الطقسي */
+    var dsMode = prefs.dayStart ? 'fixed' : 'auto';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-action="daystart-mode"]'), function (b) {
+      b.setAttribute('aria-pressed', b.dataset.daystartMode === dsMode ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-daystart-fixed]'), function (n) {
+      if (dsMode === 'fixed') n.removeAttribute('hidden'); else n.setAttribute('hidden', '');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-daystart-time]'), function (n) {
+      if (document.activeElement !== n) n.value = prefs.dayStart || '05:00';
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-layer-switch]'), function (b) {
       b.setAttribute('aria-checked', prefs.layers[b.dataset.layerSwitch] ? 'true' : 'false');
@@ -4977,6 +5069,20 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
             '<button class="switch" role="switch" data-season-switch aria-checked="true" aria-label="اللون حسب المناسبة"></button>' +
           '</div>' +
         '</div>' +
+        '<div class="group-label">بداية اليوم الطقسي</div>' +
+        '<div class="panel">' +
+          '<div class="row" style="display:block">' +
+            '<div class="seg">' +
+              '<button class="seg__btn" data-action="daystart-mode" data-daystart-mode="auto">تلقائي — الغروب</button>' +
+              '<button class="seg__btn" data-action="daystart-mode" data-daystart-mode="fixed">ساعة ثابتة</button>' +
+            '</div>' +
+            '<div class="daystart-fixed" data-daystart-fixed>' +
+              '<span class="row__label">الساعة</span>' +
+              '<input type="time" class="daystart-time" data-daystart-time value="' + esc(prefs.dayStart || '05:00') + '" aria-label="ساعة بداية اليوم الطقسي">' +
+            '</div>' +
+            '<div class="row__hint">ده بيغيّر التاريخ القبطي بس، الميلادي مايتغيرش</div>' +
+          '</div>' +
+        '</div>' +
         '<div class="group-label">الطبقات الافتراضية</div>' +
         '<div class="panel">' +
           switchRow('coptic', 'قبطي', 'النص القبطي بالحروف القبطية') +
@@ -5153,7 +5259,9 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       if (synList.length) synEl.removeAttribute('hidden'); else synEl.setAttribute('hidden', '');
     }
     Array.prototype.forEach.call(document.querySelectorAll('[data-greg-date]'), function (n) {
-      var gt = gregorianText(viewedDayIso());
+      /* v96: الميلادي تاريخه الحقيقي دايمًا — إعداد بداية اليوم الطقسي
+         بيغيّر القبطي بس. لو المستخدم اختار يوم بنفسه، بنعرض ميلادي اليوم المختار. */
+      var gt = gregorianText(DAY.iso ? DAY.iso : isoOfDate(new Date()));
       if (gt) { n.textContent = gt; n.removeAttribute('hidden'); } else { n.setAttribute('hidden', ''); }
     });
     /* سطر الأسبوع: بيتحسب مع كل رسم، وبيتشال لو اليوم مش في موسم بأسبوع */
@@ -5620,7 +5728,9 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     }
     if (key === 'psalm') {
       /* المزمور في أيام البصخة أحيانًا بيبقى آية من إنجيل مش من المزامير */
-      if (name && name !== 'مزامير') return '';
+      /* v95: المراجع عندنا مكتوبة «مزمور لداود …» مش «مزامير»، فالمقدمة
+         كانت مبتظهرش خالص. بنقبل أي اسم بيبدأ بـ«مزمور» أو فيه «مزامير». */
+      if (name && name.indexOf('مزمور') !== 0 && name.indexOf('مزامير') < 0) return '';
       return 'مِنْ مَزَامِيرِ تَرَاتِيلِ مُعَلِّمِنَا دَاوُدَ النَّبِيِّ، بَرَكَاتُهُ عَلَى جَمِيعِنَا';
     }
     if (key === 'gospel') {
@@ -5640,6 +5750,14 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     if (!name) return '';
     return 'قِفُوا بِخَوْفٍ أَمَامَ اللَّهِ، وَأَنْصِتُوا لِسَمَاعِ الإِنْجِيلِ المُقَدَّسِ. ' +
       'فَصْلٌ مِنْ بِشَارَةِ الإِنْجِيلِ لِمُعَلِّمِنَا مَارِ ' + esc(name);
+  }
+
+  /* v97: مقدمة «قفوا» الكاملة (نص عادل) — اسم البشير بيتغيّر حسب إنجيل اليوم */
+  function gospelCallFull(ref) {
+    var name = gospelBook(ref);
+    if (!name) return '';
+    return 'قفوا بمخافة أمام الله وانصتوا لسماع الإنجيل المقدس، ' +
+      'فصل شريف من بشارة الإنجيل لمعلمنا مار ' + name + ' البشير بركاته على جميعنا آمين.';
   }
 
   function gospelCall(day) {
@@ -5808,13 +5926,12 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     var g = q.gospel;
     if (!g) return '';
     var ps = q.psalm;
-    var out = '<p class="line line--arabic readings-call reading-call-in">' + gospelCallRef(g.ref) + '</p>';
-    if (ps) {
-      out += '<p class="line line--arabic reading-intro">' + esc(readingIntro('psalm', ps.ref)) + '</p>' +
-        shahidHTML(ps.ref) +
-        '<p class="line line--arabic">' + readingTextHTML(ps) + '</p>' +
-        '<p class="line line--arabic reading-concl">' + esc(READING_CONCL.psalm || '') + '</p>';
-    }
+    /* v97 (نص عادل): كارت الإنجيل بالترتيب:
+       «قفوا» الكاملة ← البديل بتاع الأسقف/البطريرك ← «مبارك» ← الشاهد ← النص. */
+    var out = gospelCallFull(g.ref)
+      ? '<p class="line line--arabic readings-call reading-call-in">' + esc(gospelCallFull(g.ref)) + '</p>'
+      : '';
+    void ps;
     out += '<details class="reading-alt"><summary>' +
       'مقدمة بديلة تُقال في حضور الأسقف أو البطريرك (قبل المقدمة الأساسية)</summary>' +
       '<p class="line line--arabic">' + BISHOP_INTRO + '</p></details>' +
@@ -5834,28 +5951,40 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   function refHTML(ref) {
     var raw = String(ref == null ? '' : ref).trim();
     if (!raw) return '';
-    /* كل عنصر في المرجع لوحده: السفر / الإصحاح / النقطتين / أول آية /
-       الفاصل / آخر آية… كلهم معزولين والحاوية RTL، فالترتيب من اليمين
-       للشمال زي ما بيتقري: رومية ٨:١٨-٣٠. */
+    /* v95: المرجع اللي بيعدّي على أكتر من إصحاح كان بيتقسّم لتوكنات معزولة،
+       فـ«٥: ١٦» كانت بتطلع مقلوبة وتتقري كأنها إصحاح ١٦. الحل:
+       ١) كل «إصحاح:آيات» بتترندر كوحدة معزولة واحدة <bdi>.
+       ٢) المرجع اللي بيعدّي إصحاحين بيتكتب والسفر مكرّر مرتين:
+          متى ٤: ٢٣ – متى ٥: ١٦
+       ٣) الأجزاء المفصولة بـ«؛» برضه بيتكرّر فيها اسم السفر. */
     function part(cls, txt) {
       return '<span class="ref-p ' + cls + '">' + esc(txt) + '</span>';
     }
+    function unit(book, ch, verses) {
+      var out = '';
+      if (book) out += part('ref-book', arabicDigits(book)) + ' ';
+      if (ch) out += part('ref-ch', arabicDigits(ch)) + part('ref-colon', ':');
+      String(verses || '').split(/\s*([\-\u2013,\u060C])\s*/).forEach(function (x) {
+        if (x) out += part('ref-tok', arabicDigits(x));
+      });
+      return '<bdi class="ref-unit">' + out + '</bdi>';
+    }
+    var lastBook = '';
     return raw.split(/[\u061B;]/).map(function (seg) {
       seg = seg.trim();
       if (!seg) return '';
       var m = seg.match(REF_NUMS);
-      if (!m) return esc(arabicDigits(seg));
+      if (!m) return '<bdi class="ref-unit">' + esc(arabicDigits(seg)) + '</bdi>';
       var book = m[1].trim(), nums = m[2].trim();
+      if (!book && lastBook) book = lastBook;
+      if (book) lastBook = book;
       var t = nums.match(/^([0-9\u0660-\u0669]+)\s*[:\u061A]\s*(.+)$/);
-      var ch = t ? t[1] : '';
-      var rest = t ? t[2] : nums;
-      var out = '';
-      if (book) out += part('ref-book', arabicDigits(book)) + ' ';
-      if (ch) out += part('ref-ch', arabicDigits(ch)) + part('ref-colon', ':');
-      rest.split(/\s*([\-\u2013,\u060C])\s*/).forEach(function (x) {
-        if (x) out += part('ref-tok', arabicDigits(x));
-      });
-      return out;
+      if (!t) return unit(book, '', nums);
+      var ch = t[1], rest = t[2];
+      /* ٤: ٢٣-٥: ١٦ — آية في إصحاح وآخر آية في إصحاح تاني */
+      var xc = rest.match(/^(.+?)\s*[\-\u2013]\s*([0-9\u0660-\u0669]+)\s*[:\u061A]\s*(.+)$/);
+      if (xc) return unit(book, ch, xc[1]) + ' \u2013 ' + unit(book, xc[2], xc[3]);
+      return unit(book, ch, rest);
     }).filter(Boolean).join('\u061B ');
   }
 
@@ -5876,6 +6005,43 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     }
     out += esc(txt.slice(last));
     return out;
+  }
+
+  /* v95 (تصحيح عادل): كارت «مزمور» لوحده.
+     الترتيب جوه الكارت: مقدمة «قفوا» ← مقدمة المزمور ← الشاهد ← نص المزمور.
+     ⚠️ مكان مقدمة «قفوا» معلَّم بـ data-qefwa — النص لسه مش عندنا،
+     ولما يوصل بيتحط في QEFWA_INTRO تحت وخلاص. */
+  /* v95: «قفوا» من بيانات القداس نفسها (liturgy.json — القسم ٧، العنصر L249) */
+  var QEFWA_INTRO = 'قفوا بخوف من الله لسماع الإنجيل المقدس .';
+  function qefwaHTML() {
+    if (!QEFWA_INTRO) return '<span data-qefwa hidden></span>';
+    return '<p class="line line--arabic reading-intro reading-qefwa">' + esc(QEFWA_INTRO) + '</p>';
+  }
+  /* v95: لو نص المزمور نفسه بينتهي بـ«هلليلويا» مش بنزوّد خاتمة تانية */
+  function psalmEndsAlleluia(txt) {
+    var t = String(txt || '')
+      .replace(/[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]/g, '')
+      .replace(/[\s.,;:!\u061F\u060C\u061B]/g, '')
+      .replace(/[\u0623\u0625\u0622]/g, '\u0627');
+    return /(هلليلويا|هللويا|هليلويا|الليلويا|الليلوبا|ليلويا)$/.test(t);
+  }
+
+  function psalmCardHTML(ps, key) {
+    if (!ps) return '';
+    var open = readingOpen === key;
+    return '<article class="item reading reading-card" data-has="arabic" data-reading="' + esc(key) + '" data-open="' + (open ? '1' : '0') + '">' +
+      '<button class="reading-head" type="button" data-reading-toggle="' + esc(key) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+        '<span class="role">مزمور</span>' +
+        '<span class="reading-chev">' + icon('chevronDown') + '</span>' +
+      '</button>' +
+      '<div class="reading-body"' + (open ? '' : ' hidden') + '>' +
+        qefwaHTML() +
+        (readingIntro('psalm', ps.ref) ? '<p class="line line--arabic reading-intro">' + esc(readingIntro('psalm', ps.ref)) + '</p>' : '') +
+        shahidHTML(ps.ref) +
+        '<p class="line line--arabic reading-text">' + readingTextHTML(ps) + '</p>' +
+        ((READING_CONCL.psalm && !psalmEndsAlleluia((KAT.texts && KAT.texts[ps.t]) || '')) ?
+          '<p class="line line--arabic reading-concl">' + esc(READING_CONCL.psalm) + '</p>' : '') +
+      '</div></article>';
   }
 
   function shahidHTML(ref) {
@@ -6031,6 +6197,14 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   }
 
   /* بنعيد رسم الكارت لوحده، عشان مايتقفلش ولا القراءات تتلخبط */
+  /* v94: السنكسار بيتعرض مرة واحدة بس — لو أي حاجة حطت نسخة زيادة بتتشال */
+  function synDedupe() {
+    var cards = document.querySelectorAll('.syn-card');
+    for (var i = cards.length - 1; i >= 1; i--) {
+      if (cards[i].parentNode) cards[i].parentNode.removeChild(cards[i]);
+    }
+  }
+
   function synRefresh() {
     var card = document.querySelector('.syn-card');
     if (!card || !card.parentNode) { render(); return; }
@@ -6086,14 +6260,6 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
             (synIsToday(sel) ? '' : '<button class="syn-today" type="button" data-syn-today>النهاردة</button>') +
           '</div>' +
           '<p class="syn-intro__p">' + esc(synIntroText(sel.month, sel.day)) + '</p>' +
-        '</div>' +
-        '<div class="syn-pick">' +
-          '<button class="syn-step" type="button" data-syn-step="-1" aria-label="اليوم السابق">' +
-            icon('chevronRight') + '</button>' +
-          '<select class="syn-sel" data-syn-month aria-label="الشهر">' + monthOpts + '</select>' +
-          '<select class="syn-sel" data-syn-daynum aria-label="اليوم">' + dayOpts + '</select>' +
-          '<button class="syn-step" type="button" data-syn-step="1" aria-label="اليوم التالي">' +
-            icon('chevronLeft') + '</button>' +
         '</div>' +
         (items.length
           ? '<div class="syn-list">' + list + '</div>'
@@ -6166,7 +6332,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
         '<span class="reading-chev">' + icon('chevronDown') + '</span>' +
       '</button>' +
       '<div class="reading-body"' + (open ? '' : ' hidden') + '>' +
-        '<p class="line line--arabic reading-shahid">الشاهد: ' + esc(ref) + '</p>' +
+        '<p class="line line--arabic reading-shahid">الشاهد: ' + (refHTML(ref) || esc(ref)) + '</p>' +
         paschaVerseHTML(r) +
       '</div></article>';
   }
@@ -6196,6 +6362,95 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       '<main class="screen__body">' + body + '</main>';
   }
 
+  /* v95: أيام الترتيب المختلف (أيام الصوم وأسبوع الآلام) — عرض مجمّع بعناوين */
+  var VAR_PAUL = ['بولس', 'قراءة'];
+  function varCategory(day) {
+    var m = String(day.coptic || '').match(/(\d+)\s+(\S+)/);
+    if (!m) return 'صوم';
+    var d = parseInt(m[1], 10), mon = m[2];
+    if (mon === 'برمهات' && d >= 16 && d <= 23) return 'آلام';
+    return 'صوم';
+  }
+  /* نوع مقروء للعرض بس: الملف فيه كام عنصر نوعه عنوانه المطبوع */
+  function varType(t) {
+    t = t || '';
+    if (t.indexOf('الإنجيل من') === 0) return 'إنجيل';
+    if (t.indexOf('مزمور') === 0) return 'مزمور';
+    return t;
+  }
+  function variantBody(day) {
+    var rs = day.readings || [];
+    var i, n;
+    var note = varCategory(day) === 'آلام'
+      ? 'ترتيب قراءات النهاردة مختلف لأنها من أيام أسبوع الآلام.'
+      : 'ترتيب قراءات النهاردة مختلف لأنها من أيام الصوم.';
+    var html = '<p class="readings-note var-note">' + esc(note) + '</p>';
+    if (varCategory(day) === 'آلام') {
+      html += '<a class="var-link" href="#/pascha">' + icon('book') + '<span>افتح قسم أسبوع الآلام</span></a>';
+    }
+    /* القداس: أول تسلسل بولس/قراءة + كاثوليكون + إبركسيس + مزمور + إنجيل */
+    var coreStart = -1;
+    for (i = 0; i + 4 < rs.length; i++) {
+      if (VAR_PAUL.indexOf(varType(rs[i].type)) >= 0 &&
+          varType(rs[i + 1].type) === 'كاثوليكون' && varType(rs[i + 2].type) === 'إبركسيس' &&
+          varType(rs[i + 3].type) === 'مزمور' && varType(rs[i + 4].type) === 'إنجيل') { coreStart = i; break; }
+    }
+    var kdas = [], tail = [], pre = rs;
+    if (coreStart >= 0) {
+      kdas = rs.slice(coreStart, coreStart + 5);
+      tail = rs.slice(coreStart + 5);
+      pre = rs.slice(0, coreStart);
+    }
+    /* زوج مزمور+إنجيل زيادة بعد القداس (أيام الآحاد في الصوم) — مخزّن مقلوب */
+    if (tail.length === 2 && varType(tail[0].type) === 'إنجيل' && varType(tail[1].type) === 'مزمور') {
+      kdas = kdas.concat([tail[1], tail[0]]); tail = [];
+    } else if (tail.length === 2 && varType(tail[0].type) === 'مزمور' && varType(tail[1].type) === 'إنجيل') {
+      kdas = kdas.concat(tail); tail = [];
+    }
+    /* أزواج مزمور+إنجيل قبل القداس: الأخير باكر، اللي قبله العشية، والباقي نبوات */
+    var used = [], pairs = [];
+    for (i = 0; i < pre.length; i++) used.push(false);
+    for (i = pre.length - 1; i >= 1; i--) {
+      if (!used[i] && !used[i - 1] && varType(pre[i].type) === 'إنجيل' && varType(pre[i - 1].type) === 'مزمور') {
+        pairs.unshift(i - 1); used[i] = true; used[i - 1] = true; i--;
+      }
+    }
+    var gh = [], bakr = [];
+    if (pairs.length >= 2) {
+      gh = pre.slice(pairs[pairs.length - 2], pairs[pairs.length - 2] + 2);
+      bakr = pre.slice(pairs[pairs.length - 1], pairs[pairs.length - 1] + 2);
+    } else if (pairs.length === 1) {
+      /* يوم فيه زوج واحد بس — ده العشية (المصدر بيسميه psalm_1) ومفيش باكر */
+      gh = pre.slice(pairs[0], pairs[0] + 2);
+    }
+    var prophets = [];
+    for (i = 0; i < pre.length; i++) if (!used[i]) prophets.push(pre[i]);
+
+    var groups = [];
+    if (prophets.length) groups.push({ title: 'نبوات', items: prophets });
+    if (gh.length) groups.push({ title: 'العشية', items: gh });
+    if (bakr.length) groups.push({ title: 'باكر', items: bakr });
+    if (kdas.length) groups.push({ title: 'القداس', items: kdas });
+    /* أي عنصر مش داخل في مجموعة: يظهر تحت عنوانه المطبوع، ومش بيتشال */
+    var byType = {}, orderT = [];
+    tail.forEach(function (r) {
+      var t = r.type || '';
+      if (!byType[t]) { byType[t] = []; orderT.push(t); }
+      byType[t].push(r);
+    });
+    orderT.forEach(function (t) { groups.push({ title: t, items: byType[t] }); });
+
+    n = 0;
+    html += groups.map(function (g) {
+      return '<h2 class="section-title"><span>' + esc(g.title) + '</span></h2>' +
+        g.items.map(function (r) {
+          n++;
+          return readingCard(r.type, r, 'v' + n, 'v' + n);
+        }).join('');
+    }).join('');
+    return html;
+  }
+
   function readingsBody(day) {
     var out = '';
     var head = day.title || '';
@@ -6207,39 +6462,24 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
        day.readings بس مش بتتعرض على الشاشة. */
     readingDay = day;
     if (day.liturgy) {
-      var order = [['pauline', 'بولس'], ['catholic', 'كاثوليكون'], ['acts', 'إبركسيس'], ['gospel', 'إنجيل']];
-      var firstSlot = null;
-      order.forEach(function (p) { if (!firstSlot && day.liturgy[p[0]]) firstSlot = p[0]; });
+      var order = [['pauline', 'بولس'], ['catholic', 'كاثوليكون'], ['acts', 'إبركسيس'], ['psalm', 'مزمور'], ['gospel', 'إنجيل']];
       /* أول كارت مفتوح افتراضيًا في كل الحالات، إلا لو المستخدم فتح كارت تاني. */
       var keep = order.some(function (p) { return readingOpen === p[0]; });
       if (!keep) readingOpen = null;   /* v91: كله مطوي افتراضيًا */
       out += svcTabsHTML(day);
       var qq = curPsalmGospel(day);
+      /* v95: عشية وباكر = كارت الإنجيل بس (وفيه المزمور)؛
+         القداس = بولس وكاثوليكون وإبركسيس والإنجيل (وفيه المزمور). */
+      var liturgyOnly = (readingService || 'قداس') === 'قداس';
       out += order.map(function (p) {
-        var r = (p[0] === 'gospel') ? qq.gospel : day.liturgy[p[0]];
-        return r ? readingCard(p[1], r, p[0], p[0]) : '';
+        if (p[0] === 'gospel') return qq.gospel ? readingCard(p[1], qq.gospel, p[0], p[0]) : '';
+        if (p[0] === 'psalm') return psalmCardHTML(qq.psalm, p[0]);
+        if (!liturgyOnly) return '';
+        return day.liturgy[p[0]] ? readingCard(p[1], day.liturgy[p[0]], p[0], p[0]) : '';
       }).join('');
     } else if ((day.readings || []).length) {
-      /* يوم ترتيبه مختلف: أقسام المصدر زي ما هي + ملاحظة الترتيب،
-         بنفس شكل الكارت القديم. */
-      var secs = {}, order2 = [], idx = 0, firstSlot2 = null;
-      (day.readings || []).forEach(function (r) {
-        var kk = READING_KEY[r.type] || r.type;
-        var meta = { r: r, k: kk, slot: kk + '#' + (idx++) };
-        if (!firstSlot2) firstSlot2 = meta.slot;
-        if (!secs[r.section]) { secs[r.section] = []; order2.push(r.section); }
-        secs[r.section].push(meta);
-      });
-      var keep2 = false;
-      order2.forEach(function (n) {
-        secs[n].forEach(function (m) { if (m.slot === readingOpen) keep2 = true; });
-      });
-      if (!keep2) readingOpen = null;   /* v91: كله مطوي افتراضيًا */
-      out += order2.map(function (name) {
-        return '<h2 class="section-title"><span>' + esc(name) + '</span></h2>' +
-          (day.orderNote ? '<p class="readings-note">' + esc(day.orderNote) + '</p>' : '') +
-          secs[name].map(function (m) { return readingCard(m.r.type, m.r, m.k, m.slot); }).join('');
-      }).join('');
+      /* v95: عرض مجمّع بعناوين (نبوات / العشية / باكر / القداس) بدل القايمة الخام */
+      out += variantBody(day);
     } else {
       /* يوم مفيهوش قراءات عند المصدر — رسالة واضحة بدل شاشة فاضية */
       out += '<div class="readings-warn">' + icon('info') +
@@ -6395,7 +6635,8 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
         '<button class="icon-btn" data-action="back" aria-label="رجوع">' + icon('chevronRight') + '</button>' +
         '<div class="reader-bar__titles"><h1>' +
           (dayIsOverridden() ? ('قراءات ' + copticShort(e)) : 'قراءات اليوم') + '</h1>' +
-          (e ? '<p class="coptic-date coptic-date--bar">' + esc(arabicDigits(e.coptic || '')) + '</p>' : '') +
+          (e ? '<button type="button" class="coptic-date coptic-date--bar coptic-date--btn" data-action="open-day" aria-haspopup="dialog" aria-label="اختار اليوم">' +
+            esc(arabicDigits(e.coptic || '')) + '<span class="coptic-date__chev">' + icon('chevronDown') + '</span></button>' : '') +
         '</div>' +
         dsAABtn() +
         '<button class="icon-btn" data-action="open-sections" aria-label="الأقسام" aria-haspopup="dialog">' + icon('sections') + '</button>' +
@@ -6431,6 +6672,9 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   function setViewedDay(iso) {
     var real = realDayIso();
     DAY.iso = (!iso || iso === real) ? null : iso;
+    /* v93: اختيار اليوم من شيت التاريخ بيغيّر القراءات والسنكسار مع بعض */
+    var t = DAY.iso ? katToday() : null;
+    SYN.pick = (t && t.month && t.day) ? { month: t.month, day: t.day } : null;
     render();
   }
 
@@ -7415,7 +7659,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   var TAF = { book: null, data: null, state: 'idle', cb: null };
   var TAF_SRC = 'تفسير الموسوعة الكنسية — كنيسة مارمرقس';
 
-  function tafUrl(book) { return './' + book + '.json.gz?v=92'; }
+  function tafUrl(book) { return './' + book + '.json.gz?v=97'; }
 
   function tafFallback(bytes, done, fail) {
     if (!window.PrayerGunzip) { fail(); return; }
@@ -7585,7 +7829,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
      ملفين في روت الريبو: xref-ot.json.gz و xref-nt.json.gz — نفس نمط ملفات
      الكتاب المقدس، بيتحمّلوا أول مرة تفتح إصحاح من العهد ده.
      الشكل: سفر → إصحاح → آية → [[سفر، إصحاح، آية], …] مرتبة بالصلة. */
-  var XREF_FILES = { ot: './xref-ot.json.gz?v=92', nt: './xref-nt.json.gz?v=92' };
+  var XREF_FILES = { ot: './xref-ot.json.gz?v=97', nt: './xref-nt.json.gz?v=97' };
   var xrefCache = {};    /* ot / nt -> البيانات */
   var xrefState = {};    /* ot / nt -> loading | ready | error */
   var xrefPending = {};
@@ -8254,6 +8498,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       app.dataset.screen = 'about';
     } else if (route.name === 'readings') {
       app.innerHTML = readingsHTML();
+      synDedupe();
       app.dataset.screen = 'readings';
     } else if (route.name === 'settings') {
       app.innerHTML = settingsHTML();
@@ -8527,6 +8772,28 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       applyDisplay();
       return;
     }
+    /* v96: بداية اليوم الطقسي — تلقائي (الغروب) أو ساعة ثابتة */
+    if (action === 'daystart-mode') {
+      var mode = el.dataset.daystartMode;
+      if (mode === 'auto') prefs.dayStart = '';
+      else prefs.dayStart = prefs.dayStart || '05:00';
+      savePrefs();
+      setDayStartPref(prefs.dayStart);
+      applyDisplay();
+      return;
+    }
+  });
+
+  /* v96: تغيير ساعة بداية اليوم الطقسي */
+  document.addEventListener('change', function (ev) {
+    var t = ev.target;
+    if (!t || !t.hasAttribute || !t.hasAttribute('data-daystart-time')) return;
+    var v = String(t.value || '').trim();
+    if (!/^([01]?\d|2[0-3]):[0-5]\d$/.test(v)) return;
+    prefs.dayStart = v;
+    savePrefs();
+    setDayStartPref(v);
+    applyDisplay();
   });
 
   /* ---------- أحداث التظليل: ضغطة واحدة على الآية ---------- */
