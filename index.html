@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="app-version" content="v110">
+<meta name="app-version" content="v112">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -809,7 +809,8 @@ button { font: inherit; color: inherit; }
 .cols .col .line + .line { margin-top: 9px; }
 
 /* حجم خط الأعمدة حسب عدد الأعمدة الظاهرة، والـ --scale بيضربه كله مع بعض */
-[data-cols="3"] { --fs-coptic: 13px; --fs-arabized: 12.5px; --fs-arabic: 13px; --col-scale: min(var(--scale), 1.6); }
+/* v111: المعرب والعربي في وضع الأعمدة بقوا 15px على مقياس المستخدم الافتراضي (1.12) */
+[data-cols="3"] { --fs-coptic: 13px; --fs-arabized: 14.56px; --fs-arabic: 14.56px; --col-scale: min(var(--scale), 1.6); }
 [data-cols="2"] { --fs-coptic: 15px; --fs-arabized: 14.5px; --fs-arabic: 15.5px; --col-scale: min(var(--scale), 1.75); }
 [data-cols="1"],
 html:not([data-cols]) { --fs-coptic: 16.5px; --fs-arabized: 16.5px; --fs-arabic: 18px; --col-scale: var(--scale); }
@@ -2747,7 +2748,7 @@ html[data-theme="dark"] .home-hero .season-week::before { opacity: .45; }
 .ref-btn__l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ref-note { font-size: 11px; color: var(--muted-text); }
 </style>
-<script>window.LITURGY_URL="./liturgy.json.gz";window.MATINS_URL="./matins.json.gz?v=110";window.VESPERS_URL="./vespers.json.gz?v=110";window.ZOK_URL="./zok.json.gz?v=110";window.TASBEHA_YEAR_URL="./tasbeha.json.gz?v=110";window.TASBEHA_VESPERS_URL="./tasbeha-vespers.json.gz?v=110";window.TASBEHA_KIAHK_URL="./tasbeha-kiahk.json.gz?v=110";window.PASCHA_URL="./pascha.json.gz?v=110";</script>
+<script>window.LITURGY_URL="./liturgy.json.gz";window.MATINS_URL="./matins.json.gz?v=112";window.VESPERS_URL="./vespers.json.gz?v=112";window.ZOK_URL="./zok.json.gz?v=112";window.TASBEHA_YEAR_URL="./tasbeha.json.gz?v=112";window.TASBEHA_VESPERS_URL="./tasbeha-vespers.json.gz?v=112";window.TASBEHA_KIAHK_URL="./tasbeha-kiahk.json.gz?v=112";window.PASCHA_URL="./pascha.json.gz?v=112";</script>
 <script>window.KATAMEROS_URL="./katameros.json.gz";</script>
 
   <div id="app" class="app" data-screen="home"></div>
@@ -4646,7 +4647,8 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   }
 
   /* عرض الأعمدة: القبطي والمعرب أوسع من العربي (٣٥ / ٣٥ / ٣٠) */
-  var COL_W = { coptic: 35, arabized: 35, arabic: 30 };
+  /* v112: عرض الأعمدة في وضع «أعمدة» — المعرب أوسع من العربي (184 / 135 على ٣٦٠) */
+  var COL_W = { coptic: 35, arabized: 37, arabic: 27 };
 
   function colTracks(keys) {
     return keys.map(function (k) { return (COL_W[k] || 27) + 'fr'; }).join(' ');
@@ -7870,7 +7872,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   var TAF = { book: null, data: null, state: 'idle', cb: null };
   var TAF_SRC = 'تفسير الموسوعة الكنسية — كنيسة مارمرقس';
 
-  function tafUrl(book) { return './' + book + '.json.gz?v=110'; }
+  function tafUrl(book) { return './' + book + '.json.gz?v=112'; }
 
   function tafFallback(bytes, done, fail) {
     if (!window.PrayerGunzip) { fail(); return; }
@@ -8040,7 +8042,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
      ملفين في روت الريبو: xref-ot.json.gz و xref-nt.json.gz — نفس نمط ملفات
      الكتاب المقدس، بيتحمّلوا أول مرة تفتح إصحاح من العهد ده.
      الشكل: سفر → إصحاح → آية → [[سفر، إصحاح، آية], …] مرتبة بالصلة. */
-  var XREF_FILES = { ot: './xref-ot.json.gz?v=110', nt: './xref-nt.json.gz?v=110' };
+  var XREF_FILES = { ot: './xref-ot.json.gz?v=112', nt: './xref-nt.json.gz?v=112' };
   var xrefCache = {};    /* ot / nt -> البيانات */
   var xrefState = {};    /* ot / nt -> loading | ready | error */
   var xrefPending = {};
