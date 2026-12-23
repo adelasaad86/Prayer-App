@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="app-version" content="v101">
+<meta name="app-version" content="v109">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -59,6 +59,19 @@
   --hero-b: var(--accent-2);
   --hero-ink: #fff;
   --hero-shadow: rgba(10, 40, 48, .9);
+  /* v107: ألوان شاشة الإقلاع ومقبض السويتش وعيّنات الطابع — متغيرات،
+     والعناصر بتاخدها من هنا بس، مفيش لون مباشر في أي عنصر. */
+  --splash-a: #17343C;
+  --splash-b: #0B1417;
+  --splash-ink: #EAF2F4;
+  --splash-mark: #93CDCD;
+  --splash-line: #9DB4BB;
+  --splash-hint: #5F777F;
+  --switch-knob: #FFFFFF;
+  --sw-warm-bg: #F7F1E6;
+  --sw-warm-accent: #A87A22;
+  --sw-cool-bg: #F1F5F6;
+  --sw-cool-accent: #1E5A63;
 }
 
 /* ---------- الطابع الدافئ — فاتح ---------- */
@@ -173,6 +186,8 @@ html[data-palette="cool"][data-theme="dark"] {
    بيتسرّب من الطابع اللي تحته.
    ============================================================ */
 
+/* v108: بلوكات ألوان الموسم دي بقت مش مستخدمة — applySeason بتشيل الخصلة
+   دايمًا، فالخلفيات كلها بتيجي من الطابع (بارد/دافئ) ومش من الموسم. */
 html[data-season="red"] {
   --accent-text: #6E1D26;  /* لون النص الملوّن — مفصول عن --accent (الحدود والخلفيات) */
   --muted-text: #6E5358;   /* لون النص الثانوي — معدّل ليوصل 4.5:1 */
@@ -258,23 +273,12 @@ html[data-season="white"][data-theme="dark"] {
    البديل اللي اختاره عادل: منطقة النص أبيض صافي عشان النص يبان،
    والموسم بيفضل شغال في العناوين والأكسنت. بيشتغل على شاشات النص بس،
    وفي الوضع الفاتح بس — الوضع الغامق وموسم أسبوع الآلام على حالهم. */
-html[data-readbg="1"]:not([data-theme="dark"]):not([data-season="black"]) body {
-  background: #FFFFFF;
-  background-image: none;
-}
-html[data-readbg="1"]:not([data-theme="dark"]):not([data-season="black"]) {
+/* v109: «خلفية قراءة بيضاء» — خيار مقفول افتراضيًا. لما يتفتح، شاشات النص بس
+   بتاخد bg/bg-2/surface أبيض؛ ألوان النص والخطوط وألوان الطابع بتفضل زي ما هي. */
+html[data-readbg="1"]:not([data-theme="dark"]) {
   --bg: #FFFFFF;
   --bg-2: #FFFFFF;
-  --ink: #17090C;
-  --ink-soft: #3A1B22;
-  --muted: #7A5A5E;
-  --arabized: #6E4206;
-  --coptic: #641F1F;
-}
-html[data-readbg="1"]:not([data-theme="dark"]):not([data-season="black"]) .item {
-  background: #FFFFFF;
-  border-color: rgba(60, 20, 30, .10);
-  box-shadow: 0 1px 2px rgba(60, 20, 30, .05), 0 8px 20px -16px rgba(60, 20, 30, .22);
+  --surface: #FFFFFF;
 }
 
 /* ---------- الأساسيات ---------- */
@@ -596,7 +600,11 @@ button { font: inherit; color: inherit; }
   padding: 6px 12px 11px;
   overflow-x: auto;
   scrollbar-width: none;
+  /* v103: شريط الطبقات يماشي ترتيب الأعمدة — قبطي أقصى الشمال، عربي أقصى اليمين */
+  direction: ltr;
+  justify-content: center;
 }
+.layer-bar > * { direction: rtl; }
 .layer-bar::-webkit-scrollbar { display: none; }
 
 .chip {
@@ -659,6 +667,22 @@ button { font: inherit; color: inherit; }
 
 
 /* لون الطبقة هو نفس لون النص في القارئ */
+/* v105: الطبقات بقت تشيك بوكس — مربع عليه علامة صح لما الطبقة شغالة */
+.chip--check { gap: 7px; }
+.chip__box {
+  width: 17px; height: 17px; flex: 0 0 auto; border-radius: 5px;
+  border: 1.6px solid var(--line-strong); background: transparent;
+  display: inline-flex; align-items: center; justify-content: center;
+  position: relative;
+}
+.chip[aria-pressed="true"] .chip__box {
+  background: var(--accent, #7b3f2e); border-color: var(--accent, #7b3f2e);
+}
+.chip[aria-pressed="true"] .chip__box::after {
+  content: ""; width: 4px; height: 8px; margin-top: -2px;
+  border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.chip__label { line-height: 1.2; }
 .chip[aria-pressed="true"][data-layer="coptic"] { color: var(--coptic); }
 .chip[aria-pressed="true"][data-layer="arabized"] { color: var(--arabized); }
 .chip[aria-pressed="true"][data-layer="arabic"] { color: var(--ink); }
@@ -827,6 +851,15 @@ html[data-layout="columns"] .reader--readings .rows { display: block; }
   color: var(--ink);
 }
 
+/* v102: ترتيب الأعمدة في وضع «أعمدة»: القبطي أقصى الشمال، المعرب في النص،
+   العربي أقصى اليمين. الحاوية بقت LTR عشان أول عمود في الـDOM (القبطي) يقف
+   شمال، وكل سطر بيرجع لاتجاهه الطبيعي: قبطي LTR، عربي ومعرب RTL. */
+.cols, .cols--blk { direction: ltr; }
+.cols > *, .cols .col, .cols--blk > * { direction: rtl; }
+.cols .col--coptic, .cols--blk > [data-layer="coptic"] { direction: ltr; }
+.cols .line--coptic { direction: ltr; text-align: left; }
+.cols .line--arabized, .cols .line--arabic { direction: rtl; text-align: right; }
+
 /* v101: مفيش سكرول أفقي في شاشة التسبحة — النص بيلتف جوه عموده */
 .reader { max-width: 100%; }
 .sec, .cols, .cols--blk { max-width: 100%; min-width: 0; }
@@ -835,7 +868,7 @@ html[data-layout="columns"] .reader--readings .rows { display: block; }
 /* أعمدة: الطبقات جنب بعض */
 .cols .line--coptic {
   direction: ltr;
-  text-align: right;
+  text-align: left;   /* v104: القبطي يبدأ من حرف عموده الشمالي */
   font-family: 'FreeSerif Avva Shenouda', var(--font-body);
   font-size: calc(var(--fs-coptic) * var(--col-scale));
   line-height: 1.55;
@@ -861,7 +894,46 @@ html:not([data-layers~="arabized"]) .col--arabized,
 html:not([data-layers~="arabic"]) .col--arabic,
 html:not([data-layers~="coptic"]) .rows .line--coptic,
 html:not([data-layers~="arabized"]) .rows .line--arabized,
-html:not([data-layers~="arabic"]) .rows .line--arabic { display: none; }
+html:not([data-layers~="coptic"]) .rows .line--arabic { display: none; }
+
+/* v106: القبطي بقى صف لوحده بعرض الشاشة تحت صف «قبطي معرب + عربي»،
+   وبينهم فاصل رفيع. لو الاتنين اللي فوق مقفولين، الفاصل بيختفي. */
+.cop-row {
+  /* v107: مفيش خط فوق القبطي — القبطي تابع للربع اللي فوقه،
+     والخط الرفيع الوحيد في الربع بييجي بعد القبطي (بينه وبين الربع اللي بعده) */
+  margin-top: 8px;
+  direction: ltr; min-width: 0;
+}
+.cop-row .line--coptic {
+  direction: ltr; text-align: left;
+  font-family: 'FreeSerif Avva Shenouda', var(--font-body);
+  font-size: calc(17px * var(--col-scale));
+  line-height: 1.62;
+  color: var(--coptic);
+  letter-spacing: .2px;
+  overflow-wrap: anywhere; word-break: break-word;
+}
+.cop-row + .cols--blk { margin-top: 14px; }
+html:not([data-layers~="arabized"]):not([data-layers~="arabic"]) .cop-row { margin-top: 0; }
+html:not([data-layers~="coptic"]) .cop-row { display: none; }
+html[data-layout="rows"] .cop-row { display: none; }
+
+/* v106: مفيش كروت جوه القراءة — الصفحة نص واحد متصل بيتقرأ من فوق لتحت،
+   وفاصل رفيع (hairline) بين كل مقطع واللي بعده: من غير إطار ولا ضل ولا خلفية. */
+.reader .blk > .item, .reader .item--intro {
+  background: none; border: 0; border-radius: 0; box-shadow: none;
+  padding: 0; margin-bottom: 0;
+}
+.reader .blk + .blk {
+  margin-top: 13px; padding-top: 13px;
+  border-top: 1px solid var(--line);
+}
+html[data-readbg="1"] .reader .blk > .item,
+html[data-readbg="1"] .reader .item--intro { background: none; border: 0; box-shadow: none; }
+
+/* v106: عنوان القسم هو الوحيد اللي لسه له شكل بلوك — لون وخلفية خفيفة */
+.section-title { margin: 28px 0 12px; font-size: 13.5px; font-weight: 700; color: var(--accent-text); }
+.section-title span { background: var(--accent-tint); border-radius: 999px; padding: 5px 13px; }
 
 
 /* ---------- المسودة وعلامات المراجعة ---------- */
@@ -981,7 +1053,7 @@ html:not([data-layers~="arabic"]) .rows .line--arabic { display: none; }
   transition: transform .18s ease;
 }
 .switch[aria-checked="true"] { background: var(--accent); border-color: var(--accent); }
-.switch[aria-checked="true"]::after { transform: translateX(-19px); background: #FBFDFD; }
+.switch[aria-checked="true"]::after { transform: translateX(-19px); background: var(--switch-knob); }
 html[dir="ltr"] .switch[aria-checked="true"]::after { transform: translateX(19px); }
 
 .seg {
@@ -1039,6 +1111,9 @@ html[dir="ltr"] .switch[aria-checked="true"]::after { transform: translateX(19px
   border-radius: 50%;
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08);
 }
+/* v107: ألوان العيّنة من متغيرات، مش ستايل مباشر على العنصر */
+.swatch--warm { background: linear-gradient(135deg, var(--sw-warm-bg) 0 50%, var(--sw-warm-accent) 50% 100%); }
+.swatch--cool { background: linear-gradient(135deg, var(--sw-cool-bg) 0 50%, var(--sw-cool-accent) 50% 100%); }
 
 .preview {
   padding: 14px 16px;
@@ -1436,9 +1511,9 @@ html[dir="ltr"] .switch[aria-checked="true"]::after { transform: translateX(19px
   flex: 0 0 auto;
   display: flex; align-items: center; gap: 8px;
   padding: calc(env(safe-area-inset-top) + 6px) 14px 6px;
-  background: var(--warn-tint);
+  background: var(--accent-tint);   /* v107: كان --warn-tint (عنبري) — بقى من طابع التطبيق */
   border-bottom: 1px solid var(--accent-line);
-  color: var(--warn); font-size: 11.5px; font-weight: 600; line-height: 1.35;
+  color: var(--accent-text); font-size: 11.5px; font-weight: 600; line-height: 1.35;
 }
 .day-bar[hidden] { display: none; }
 .day-bar__icon { flex: 0 0 auto; display: flex; }
@@ -1583,21 +1658,21 @@ body.has-day-bar .home-hero { padding-top: 14px; }
   position: fixed; inset: 0; z-index: 120;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 12px; padding: 24px; text-align: center;
-  background: radial-gradient(120% 70% at 50% 18%, #17343C 0%, #0B1417 72%);
-  color: #EAF2F4;
+  background: radial-gradient(120% 70% at 50% 18%, var(--splash-a) 0%, var(--splash-b) 72%);
+  color: var(--splash-ink);
   transition: opacity .45s ease, visibility .45s ease;
 }
 .splash.is-out { opacity: 0; visibility: hidden; }
-.splash__mark { width: 96px; height: 96px; color: #93CDCD; display: flex; }
+.splash__mark { width: 96px; height: 96px; color: var(--splash-mark); display: flex; }
 .splash__mark svg { width: 100%; height: 100%; stroke-width: 1.2; }
 .splash__name {
   font-family: var(--font-name);
   font-size: 30px; font-weight: 700; letter-spacing: .5px;
 }
-.splash__line { font-size: clamp(13px, 4.1vw, 16px); color: #9DB4BB; white-space: nowrap; }
+.splash__line { font-size: clamp(13px, 4.1vw, 16px); color: var(--splash-line); white-space: nowrap; }
 .splash__hint {
   position: absolute; bottom: calc(30px + env(safe-area-inset-bottom));
-  font-size: 10.5px; color: #5F777F; letter-spacing: .3px;
+  font-size: 10.5px; color: var(--splash-hint); letter-spacing: .3px;
 }
 
 /* ---------- عن التطبيق ---------- */
@@ -2322,7 +2397,9 @@ body.has-day-bar .home-hero { padding-top: 14px; }
 }
 @keyframes sspin { to { transform: rotate(360deg); } }
 .is-flash { animation: sflash 3.4s ease; border-radius: 8px; }
-@keyframes sflash { 0%, 72% { background: var(--accent-tint); box-shadow: inset 0 0 0 2px var(--accent); } 100% { background: transparent; box-shadow: none; } }
+/* v109: الإطار (2px) اللي كان بيخلي السطر يبان زي زرار بيتضغط اتشال.
+   فاضل بس تظليل خفيف بيتلاشى عشان تعرف إنت قفزت لفين. */
+@keyframes sflash { 0%, 72% { background: var(--accent-tint); } 100% { background: transparent; } }
 </style>
 
 <style>
@@ -2670,7 +2747,7 @@ html[data-theme="dark"] .home-hero .season-week::before { opacity: .45; }
 .ref-btn__l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ref-note { font-size: 11px; color: var(--muted-text); }
 </style>
-<script>window.LITURGY_URL="./liturgy.json.gz";window.MATINS_URL="./matins.json.gz?v=101";window.VESPERS_URL="./vespers.json.gz?v=101";window.ZOK_URL="./zok.json.gz?v=101";window.TASBEHA_YEAR_URL="./tasbeha.json.gz?v=101";window.TASBEHA_VESPERS_URL="./tasbeha-vespers.json.gz?v=101";window.TASBEHA_KIAHK_URL="./tasbeha-kiahk.json.gz?v=101";window.PASCHA_URL="./pascha.json.gz?v=101";</script>
+<script>window.LITURGY_URL="./liturgy.json.gz";window.MATINS_URL="./matins.json.gz?v=109";window.VESPERS_URL="./vespers.json.gz?v=109";window.ZOK_URL="./zok.json.gz?v=109";window.TASBEHA_YEAR_URL="./tasbeha.json.gz?v=109";window.TASBEHA_VESPERS_URL="./tasbeha-vespers.json.gz?v=109";window.TASBEHA_KIAHK_URL="./tasbeha-kiahk.json.gz?v=109";window.PASCHA_URL="./pascha.json.gz?v=109";</script>
 <script>window.KATAMEROS_URL="./katameros.json.gz";</script>
 
   <div id="app" class="app" data-screen="home"></div>
@@ -3839,7 +3916,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
 
   /* ---------- الحالة ---------- */
   function loadPrefs() {
-    var d = { layers: { coptic: true, arabized: true, arabic: true }, size: 'md', lead: 'tight', theme: 'light', palette: 'cool', layout: 'columns', scale: 1.12, flags: {}, seasonal: true, hl: {}, xref: true, tourSeen: false, dayStart: '' };
+    var d = { layers: { coptic: true, arabized: true, arabic: true }, size: 'md', lead: 'tight', theme: 'light', palette: 'cool', layout: 'columns', scale: 1.12, flags: {}, seasonal: false, readbg: false, hl: {}, xref: true, tourSeen: false, dayStart: '' };
     try {
       var raw = localStorage.getItem(STORE_KEY);
       if (!raw) return d;
@@ -3853,6 +3930,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       if (saved && ['warm', 'cool'].indexOf(saved.palette) > -1) d.palette = saved.palette;
       if (saved && LAYOUTS.indexOf(saved.layout) > -1) d.layout = saved.layout;
       if (saved && typeof saved.seasonal === 'boolean') d.seasonal = saved.seasonal;
+      if (saved && typeof saved.readbg === 'boolean') d.readbg = saved.readbg;
       if (saved && saved.flags && typeof saved.flags === 'object') d.flags = saved.flags;
       if (saved && saved.hl && typeof saved.hl === 'object') d.hl = saved.hl;
       if (saved && typeof saved.hlLast === 'string') d.hlLast = saved.hlLast;
@@ -3934,15 +4012,12 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
 
   /* بيحسب الموسم ويكتبه على <html>. لو المستخدم قفل الميزة، بيتشال الخَصلة
      وبيرجع للطابع العادي (دافئ/بارد) زي الأول. */
+  /* v108: الثيم البارد أساس ثابت. الموسم مبقى بيغيّر خلفيات ولا ألوان واجهة،
+     فخصلة data-season بتتشال دايمًا — حتى لو فيه إعداد قديم محفوظ في المتصفح. */
   function applySeason() {
-    var root = document.documentElement;
-    var on = prefs.seasonal !== false;
-    var s = on ? seasonOf(currentEntry(), new Date()) : null;
-    if (s) root.dataset.season = s; else root.removeAttribute('data-season');
-    var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta && s) meta.setAttribute('content', SEASON_COLOR[s][resolvedTheme()]);
+    document.documentElement.removeAttribute('data-season');
     Array.prototype.forEach.call(document.querySelectorAll('[data-season-switch]'), function (b) {
-      b.setAttribute('aria-checked', on ? 'true' : 'false');
+      b.setAttribute('aria-checked', 'false');
     });
   }
 
@@ -4573,7 +4648,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
      نفس الأعمدة عشان الطبقات تفضل قصاد بعضها، والناقص بيسيب مكانه فاضي */
   function layoutBlockGrids() {
     var vis = String(document.documentElement.dataset.layers || '').split(' ');
-    Array.prototype.forEach.call(document.querySelectorAll('.cols--blk'), function (g) {
+    Array.prototype.forEach.call(document.querySelectorAll('.cols--blk, .cols[data-fix]'), function (g) {
       var all = String(g.getAttribute('data-has') || '').split(' ');
       var shown = all.filter(function (k) { return k && vis.indexOf(k) >= 0; });
       g.style.gridTemplateColumns = shown.length ? colTracks(shown) : '1fr';
@@ -4669,19 +4744,20 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
            فالقفز كان بيروح للنسخة المخفية وميحصلش حاجة. */
         var anchor = (lid !== it.id) ? '<span class="anchor" id="item-' + esc(lid) + '"></span>' : '';
         var anchorCol = (lid !== it.id) ? '<span class="anchor" data-anchor="item-' + esc(lid) + '"></span>' : '';
-        var cells = '';
+        /* v106: صف فوق = «قبطي معرب» (شمال) + «عربي» (يمين)،
+           وتحتهم القبطي صف لوحده بعرض الشاشة كله */
+        var cells = '', rowHas = [], copOne = '';
         if (L.coptic) {
           var lc = flagify(L.coptic, lid, 'coptic');
           rows2 += anchor + '<p class="line line--coptic" dir="ltr">' + lc + '</p>';
           anchor = '';
-          cells += '<div class="col col--coptic" data-layer="coptic">' +
-            '<p class="line line--coptic" dir="ltr">' + anchorCol + lc + '</p></div>';
-          anchorCol = '';
+          copOne = lc;
         }
         if (L.arabized) {
           var lz = flagify(L.arabized, lid, 'arabized');
           rows2 += anchor + '<p class="line line--arabized">' + lz + '</p>';
           anchor = '';
+          rowHas.push('arabized');
           cells += '<div class="col col--arabized" data-layer="arabized">' +
             '<p class="line line--arabized">' + anchorCol + lz + '</p></div>';
           anchorCol = '';
@@ -4690,11 +4766,13 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
           var la = flagify(L.arabic, lid, 'arabic');
           rows2 += anchor + '<p class="line line--arabic">' + la + '</p>';
           anchor = '';
+          rowHas.push('arabic');
           cells += '<div class="col col--arabic" data-layer="arabic">' +
             '<p class="line line--arabic">' + anchorCol + la + '</p></div>';
           anchorCol = '';
         }
-        grids2 += '<div class="cols cols--blk" data-has="' + has2.join(' ') + '">' + cells + '</div>';
+        if (cells) grids2 += '<div class="cols cols--blk" data-has="' + rowHas.join(' ') + '">' + cells + '</div>';
+        if (copOne) grids2 += '<div class="cop-row"><p class="line line--coptic" dir="ltr">' + anchorCol + copOne + '</p></div>';
       });
       return '<div class="blk">' +
         (it.whoNote ? '<p class="rubric">' + esc(it.whoNote) + '</p>' : '') +
@@ -4706,12 +4784,12 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
         '</article></div>';
     }
     /* صلاة: شيب دور + الطبقات (صفوف أو أعمدة)، والطبقة الفاضية مش بتترسم */
-    var has = [], rows = '', cols = '';
+    var has = [], rows = '', cols = '', copOne = '';
     if (it.coptic) {
       has.push('coptic');
       var c = flagify(it.coptic, it.id, 'coptic');
       rows += '<p class="line line--coptic" dir="ltr">' + c + '</p>';
-      cols += '<div class="col col--coptic"><p class="line line--coptic" dir="ltr">' + c + '</p></div>';
+      copOne = c;
     }
     if (it.arabized) {
       has.push('arabized');
@@ -4738,7 +4816,9 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       '<article class="item" data-has="' + has.join(' ') + '" id="item-' + esc(it.id) + '">' +
       (role && ROLE_LABEL[role] ? '<span class="role">' + esc(ROLE_LABEL[role]) + '</span>' : '') +
       '<div class="rows">' + rows + '</div>' +
-      '<div class="cols" style="grid-template-columns:' + colTracks(has) + '">' + cols + '</div>' +
+      (cols ? '<div class="cols" data-fix="1" data-has="' + has.filter(function (k) { return k !== 'coptic'; }).join(' ') +
+        '" style="grid-template-columns:' + colTracks(has.filter(function (k) { return k !== 'coptic'; })) + '">' + cols + '</div>' : '') +
+      (copOne ? '<div class="cop-row"><p class="line line--coptic" dir="ltr">' + copOne + '</p></div>' : '') +
       itemRefsHTML(it) +
       '</article></div>';
   }
@@ -4912,9 +4992,12 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
           '<button class="icon-btn" data-action="open-sections" aria-label="الأقسام" aria-haspopup="dialog">' + icon('sections') + '</button>' +
         '</div>' +
         '<div class="layer-bar">' +
-          '<button class="chip" data-action="layer" data-layer="coptic">قبطي</button>' +
-          '<button class="chip" data-action="layer" data-layer="arabized">قبطي معرب</button>' +
-          '<button class="chip" data-action="layer" data-layer="arabic">عربي</button>' +
+          '<button class="chip chip--check" data-action="layer" data-layer="coptic" role="checkbox">' +
+            '<span class="chip__box" aria-hidden="true"></span><span class="chip__label">قبطي</span></button>' +
+          '<button class="chip chip--check" data-action="layer" data-layer="arabized" role="checkbox">' +
+            '<span class="chip__box" aria-hidden="true"></span><span class="chip__label">قبطي معرب</span></button>' +
+          '<button class="chip chip--check" data-action="layer" data-layer="arabic" role="checkbox">' +
+            '<span class="chip__box" aria-hidden="true"></span><span class="chip__label">عربي</span></button>' +
           '<span class="flag-pill" data-flag-pill hidden></span>' +
         '</div>' +
       '</div>' +
@@ -5150,20 +5233,20 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
         '<div class="panel">' +
           '<div class="palette-row">' +
             '<button class="palette-opt" data-action="palette-val" data-palette-val="warm">' +
-              '<span class="swatch" style="background:linear-gradient(135deg,#F7F1E6 0 50%,#A87A22 50% 100%)"></span>دافئ' +
+              '<span class="swatch swatch--warm"></span>دافئ' +
             '</button>' +
             '<button class="palette-opt" data-action="palette-val" data-palette-val="cool">' +
-              '<span class="swatch" style="background:linear-gradient(135deg,#F1F5F6 0 50%,#1E5A63 50% 100%)"></span>بارد' +
+              '<span class="swatch swatch--cool"></span>بارد' +
             '</button>' +
           '</div>' +
         '</div>' +
         '<div class="panel">' +
           '<div class="row">' +
             '<div>' +
-              '<div class="row__label">اللون حسب المناسبة</div>' +
-              '<div class="row__hint">أحمر طول السنة، أسود في أسبوع الآلام، أبيض في الخمسين</div>' +
+              '<div class="row__label">خلفية قراءة بيضاء</div>' +
+              '<div class="row__hint">شاشات القراءة تبقى على أبيض صافي بدل لون الطابع</div>' +
             '</div>' +
-            '<button class="switch" role="switch" data-season-switch aria-checked="true" aria-label="اللون حسب المناسبة"></button>' +
+            '<button class="switch" role="switch" data-readbg-switch aria-checked="' + (prefs.readbg ? 'true' : 'false') + '" aria-label="خلفية قراءة بيضاء"></button>' +
           '</div>' +
         '</div>' +
         '<div class="group-label">بداية اليوم الطقسي</div>' +
@@ -7770,7 +7853,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   var TAF = { book: null, data: null, state: 'idle', cb: null };
   var TAF_SRC = 'تفسير الموسوعة الكنسية — كنيسة مارمرقس';
 
-  function tafUrl(book) { return './' + book + '.json.gz?v=101'; }
+  function tafUrl(book) { return './' + book + '.json.gz?v=109'; }
 
   function tafFallback(bytes, done, fail) {
     if (!window.PrayerGunzip) { fail(); return; }
@@ -7940,7 +8023,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
      ملفين في روت الريبو: xref-ot.json.gz و xref-nt.json.gz — نفس نمط ملفات
      الكتاب المقدس، بيتحمّلوا أول مرة تفتح إصحاح من العهد ده.
      الشكل: سفر → إصحاح → آية → [[سفر، إصحاح، آية], …] مرتبة بالصلة. */
-  var XREF_FILES = { ot: './xref-ot.json.gz?v=101', nt: './xref-nt.json.gz?v=101' };
+  var XREF_FILES = { ot: './xref-ot.json.gz?v=109', nt: './xref-nt.json.gz?v=109' };
   var xrefCache = {};    /* ot / nt -> البيانات */
   var xrefState = {};    /* ot / nt -> loading | ready | error */
   var xrefPending = {};
@@ -8535,6 +8618,9 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       '</a>';
   }
 
+  /* v106: الطي اتشال خلاص — بنمسح أي حالة طي كانت محفوظة من v104/v105 */
+  try { localStorage.removeItem('salwat-collapse-v1'); } catch (e) { /* تجاهل */ }
+
   function render() {
     var route = parseHash();
     /* لو خرجت من القراءات، كارت السنكسار يرجع لسنكسار النهاردة */
@@ -8623,12 +8709,13 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       app.dataset.screen = 'home';
     }
 
-    /* v74: خلفية القراءة البيضاء بتشتغل على شاشات النص بس */
+    /* v109: «خلفية قراءة بيضاء» خيار في الإعدادات (مقفول افتراضيًا).
+       لو مفتوح، شاشات النص بس بتبقى على خلفية بيضاء؛ غير كده كل الشاشات من طقم الطابع. */
     var _rdScr = app.dataset.screen;
     var _rdIsText = (_rdScr === 'reader' || _rdScr === 'readings' || _rdScr === 'zok' || _rdScr === 'agbeya' ||
       _rdScr === 'khoulagy' || _rdScr === 'tamagid') ||
       (_rdScr === 'bible' && !!app.querySelector('.bible-text'));
-    if (_rdIsText) document.documentElement.setAttribute('data-readbg', '1');
+    if (prefs.readbg && _rdIsText) document.documentElement.setAttribute('data-readbg', '1');
     else document.documentElement.removeAttribute('data-readbg');
 
     var bootEl = document.getElementById('boot');
@@ -8719,8 +8806,21 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       syncFlags();
       return;
     }
-    var el = ev.target.closest ? ev.target.closest('[data-action], [data-layer-switch], [data-season-switch]') : null;
+    var el = ev.target.closest ? ev.target.closest('[data-action], [data-layer-switch], [data-season-switch], [data-readbg-switch]') : null;
     if (!el) return;
+
+    if (el.hasAttribute('data-readbg-switch')) {
+      prefs.readbg = !prefs.readbg;
+      savePrefs();
+      el.setAttribute('aria-checked', prefs.readbg ? 'true' : 'false');
+      var _rd = document.getElementById('app').dataset.screen;
+      var _rdText = (_rd === 'reader' || _rd === 'readings' || _rd === 'zok' || _rd === 'agbeya' ||
+        _rd === 'khoulagy' || _rd === 'tamagid') ||
+        (_rd === 'bible' && !!document.querySelector('.bible-text'));
+      if (prefs.readbg && _rdText) document.documentElement.setAttribute('data-readbg', '1');
+      else document.documentElement.removeAttribute('data-readbg');
+      return;
+    }
 
     if (el.hasAttribute('data-season-switch')) {
       prefs.seasonal = prefs.seasonal === false;
