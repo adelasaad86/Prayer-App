@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="app-version" content="v80">
+<meta name="app-version" content="v81">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -309,6 +309,45 @@ html[data-size="md"] { --scale: 1.12; }
 html[data-size="lg"] { --scale: 1.28; }
 html[data-size="xl"] { --scale: 1.46; }
 html[data-size="xxl"] { --scale: 1.66; }
+
+/* ---------- حجم الخط: سلايدر مستمر (v81) ----------
+   قيمة واحدة --scale من 0.9 لـ2.2، بتتطبق لحظيًا وبتتحفظ في localStorage.
+   data-size لسه بيتكتب (أقرب درجة) للتوافق مع أي حاجة قديمة بتقراه. */
+.szbox { display: flex; align-items: center; gap: 10px; width: 100%; }
+.szrange {
+  -webkit-appearance: none; appearance: none; flex: 1 1 auto; min-width: 0;
+  height: 26px; margin: 0; background: transparent; cursor: pointer;
+}
+.szrange::-webkit-slider-runnable-track { height: 5px; border-radius: 999px;
+  background: linear-gradient(to left, var(--accent) 0 var(--szfill, 17%), var(--line-strong) var(--szfill, 17%) 100%); }
+.szrange::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 24px; height: 24px; margin-top: -9.5px;
+  border-radius: 50%; background: var(--accent); border: 2px solid var(--surface);
+  box-shadow: 0 1px 5px rgba(0,0,0,.28); cursor: grab;
+}
+.szrange:active::-webkit-slider-thumb { cursor: grabbing; }
+.szrange::-moz-range-track { height: 5px; border-radius: 999px;
+  background: linear-gradient(to left, var(--accent) 0 var(--szfill, 17%), var(--line-strong) var(--szfill, 17%) 100%); }
+.szrange::-moz-range-thumb {
+  width: 22px; height: 22px; border-radius: 50%; background: var(--accent);
+  border: 2px solid var(--surface); box-shadow: 0 1px 5px rgba(0,0,0,.28); cursor: grab;
+}
+.szrange:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 4px; border-radius: 999px; }
+.szval {
+  flex: 0 0 auto; min-width: 52px; text-align: center; font-family: var(--font-ui);
+  direction: ltr; unicode-bidi: isolate;
+  font-size: 13px; font-weight: 700; color: var(--accent-text);
+  font-variant-numeric: tabular-nums; letter-spacing: .3px;
+}
+.szreset {
+  flex: 0 0 auto; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line-strong);
+  background: var(--surface); color: var(--ink-soft); font-family: var(--font-ui);
+  font-size: 11.5px; font-weight: 600; cursor: pointer;
+}
+.szreset:active { background: var(--accent-tint); }
+.dsp__row--size { align-items: center; }
+.dsp__row--size .szval { min-width: 46px; margin-inline-start: 6px; }
+.dsp__slider { padding: 0 2px 4px; }
 /* مسافات السطور: تلات درجات — أضيق/متوسطة/أوسع. اللي شغالة هي اللي في data-lead على <html> */
 html[data-lead="tight"] { --lh-read: 1.85; --verse-gap: 5px; }
 html[data-lead="mid"]   { --lh-read: 1.92; --verse-gap: 6px; }
@@ -746,10 +785,10 @@ button { font: inherit; color: inherit; }
 .cols .col .line + .line { margin-top: 9px; }
 
 /* حجم خط الأعمدة حسب عدد الأعمدة الظاهرة، والـ --scale بيضربه كله مع بعض */
-[data-cols="3"] { --fs-coptic: 13px; --fs-arabized: 12.5px; --fs-arabic: 13px; }
-[data-cols="2"] { --fs-coptic: 15px; --fs-arabized: 14.5px; --fs-arabic: 15.5px; }
+[data-cols="3"] { --fs-coptic: 13px; --fs-arabized: 12.5px; --fs-arabic: 13px; --col-scale: min(var(--scale), 1.6); }
+[data-cols="2"] { --fs-coptic: 15px; --fs-arabized: 14.5px; --fs-arabic: 15.5px; --col-scale: min(var(--scale), 1.75); }
 [data-cols="1"],
-html:not([data-cols]) { --fs-coptic: 16.5px; --fs-arabized: 16.5px; --fs-arabic: 18px; }
+html:not([data-cols]) { --fs-coptic: 16.5px; --fs-arabized: 16.5px; --fs-arabic: 18px; --col-scale: var(--scale); }
 
 /* شكل الطبقات: صفوف (الافتراضي) أو أعمدة */
 html[data-layout="rows"] .cols { display: none; }
@@ -793,21 +832,21 @@ html[data-layout="columns"] .reader--readings .rows { display: block; }
   direction: ltr;
   text-align: right;
   font-family: 'FreeSerif Avva Shenouda', var(--font-body);
-  font-size: calc(var(--fs-coptic) * var(--scale));
+  font-size: calc(var(--fs-coptic) * var(--col-scale));
   line-height: 1.55;
   color: var(--coptic);
   letter-spacing: .2px;
 }
 .cols .line--arabized {
   font-family: var(--font-body);
-  font-size: calc(var(--fs-arabized) * var(--scale) * var(--read-k));
+  font-size: calc(var(--fs-arabized) * var(--col-scale) * var(--read-k));
   line-height: 1.75;
   color: var(--arabized);
   letter-spacing: .1px;
 }
 .cols .line--arabic {
   font-family: var(--font-body);
-  font-size: calc(var(--fs-arabic) * var(--scale) * var(--read-k));
+  font-size: calc(var(--fs-arabic) * var(--col-scale) * var(--read-k));
   line-height: 1.8;
   color: var(--ink);
 }
@@ -2339,7 +2378,7 @@ body.has-day-bar .home-hero { padding-top: 14px; }
 .ref-btn__l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ref-note { font-size: 11px; color: var(--muted-text); }
 </style>
-<script>window.LITURGY_URL="./liturgy.json.gz";window.MATINS_URL="./matins.json.gz?v=80";window.VESPERS_URL="./vespers.json.gz?v=80";window.ZOK_URL="./zok.json.gz?v=80";</script>
+<script>window.LITURGY_URL="./liturgy.json.gz";window.MATINS_URL="./matins.json.gz?v=81";window.VESPERS_URL="./vespers.json.gz?v=81";window.ZOK_URL="./zok.json.gz?v=81";</script>
 <script>window.KATAMEROS_URL="./katameros.json.gz";</script>
 
   <div id="app" class="app" data-screen="home"></div>
@@ -3364,6 +3403,9 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     arabic: 'الخدمة دي ما فيهاش نص عربي'
   };
   var SIZES = ['sm', 'md', 'lg', 'xl', 'xxl'];
+  /* v81: السلايدر بيشتغل بنسبة مستمرة، والخمس درجات بقت للتوافق مع المحفوظ القديم */
+  var SIZE_TO_SCALE = { sm: 1, md: 1.12, lg: 1.28, xl: 1.46, xxl: 1.66 };
+  var SCALE_MIN = 0.9, SCALE_MAX = 2.2;
   var LEADS = ['tight', 'mid', 'wide'];
   var ROLE_LABEL = { priest: 'الكاهن', deacon: 'الشماس', people: 'الشعب', 'priest+people': 'الكاهن والشعب' };
 
@@ -3423,13 +3465,15 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
 
   /* ---------- الحالة ---------- */
   function loadPrefs() {
-    var d = { layers: { coptic: true, arabized: true, arabic: true }, size: 'md', lead: 'tight', theme: 'light', palette: 'cool', layout: 'columns', flags: {}, seasonal: true, hl: {}, xref: true };
+    var d = { layers: { coptic: true, arabized: true, arabic: true }, size: 'md', lead: 'tight', theme: 'light', palette: 'cool', layout: 'columns', scale: 1.12, flags: {}, seasonal: true, hl: {}, xref: true };
     try {
       var raw = localStorage.getItem(STORE_KEY);
       if (!raw) return d;
       var saved = JSON.parse(raw);
       if (saved && saved.layers) d.layers = { coptic: !!saved.layers.coptic, arabized: !!saved.layers.arabized, arabic: !!saved.layers.arabic };
       if (saved && SIZES.indexOf(saved.size) > -1) d.size = saved.size;
+      if (saved && typeof saved.scale === 'number' && isFinite(saved.scale)) d.scale = clampScale(saved.scale);
+      else if (saved && SIZE_TO_SCALE[saved.size]) d.scale = SIZE_TO_SCALE[saved.size];
       if (saved && LEADS.indexOf(saved.lead) > -1) d.lead = saved.lead;
       if (saved && ['light', 'dark', 'system'].indexOf(saved.theme) > -1) d.theme = saved.theme;
       if (saved && ['warm', 'cool'].indexOf(saved.palette) > -1) d.palette = saved.palette;
@@ -3452,6 +3496,25 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   }
 
   function effectiveSize() { return override.size || prefs.size; }
+
+  function clampScale(v) { return Math.min(SCALE_MAX, Math.max(SCALE_MIN, Math.round(v * 100) / 100)); }
+  function nearestSize(sc) {
+    var best = 'md', bd = 99;
+    SIZES.forEach(function (k) { var d = Math.abs(SIZE_TO_SCALE[k] - sc); if (d < bd) { bd = d; best = k; } });
+    return best;
+  }
+  function effectiveScale() {
+    if (typeof override.scale === 'number') return override.scale;
+    return (typeof prefs.scale === 'number') ? prefs.scale : SIZE_TO_SCALE.md;
+  }
+  function fmtScale(v) { return (Math.round(v * 100) / 100).toFixed(2) + '×'; }
+  function setScale(v, save) {
+    v = clampScale(v);
+    if (typeof override.scale === 'number') override.scale = v; else prefs.scale = v;
+    prefs.size = nearestSize(v);
+    if (save) savePrefs();
+    applyDisplay();
+  }
 
   function effectiveLead() { return override.lead || prefs.lead || 'tight'; }
 
@@ -3519,7 +3582,9 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       arabized: !!chosen.arabized && (!avail.any || !!avail.present.arabized),
       arabic: !!chosen.arabic && (!avail.any || !!avail.present.arabic)
     };
-    root.dataset.size = effectiveSize();
+    var sc = effectiveScale();
+    root.dataset.size = nearestSize(sc);
+    root.style.setProperty('--scale', String(sc));
     root.dataset.theme = resolvedTheme();
     root.dataset.palette = effectivePalette();
     root.dataset.layout = effectiveLayout();
@@ -3569,10 +3634,33 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     Array.prototype.forEach.call(document.querySelectorAll('[data-layer-switch]'), function (b) {
       b.setAttribute('aria-checked', prefs.layers[b.dataset.layerSwitch] ? 'true' : 'false');
     });
+    var fillPct = Math.round((sc - SCALE_MIN) / (SCALE_MAX - SCALE_MIN) * 1000) / 10 + '%';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-size-range]'), function (r) {
+      if (document.activeElement !== r) r.value = String(sc);
+      r.setAttribute('aria-valuetext', fmtScale(sc));
+      r.style.setProperty('--szfill', fillPct);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-size-val]'), function (s) {
+      s.textContent = fmtScale(sc);
+    });
     layoutBlockGrids();
     applySeason();
     syncFlags();
   }
+
+  /* سلايدر حجم الخط: بيتطبق أثناء السحب ويتحفظ عند الإفلات */
+  document.addEventListener('input', function (ev) {
+    var t = ev.target;
+    if (!t || !t.hasAttribute || !t.hasAttribute('data-size-range')) return;
+    var v = parseFloat(t.value);
+    if (isFinite(v)) setScale(v, false);
+  });
+  document.addEventListener('change', function (ev) {
+    var t = ev.target;
+    if (!t || !t.hasAttribute || !t.hasAttribute('data-size-range')) return;
+    var v = parseFloat(t.value);
+    if (isFinite(v)) setScale(v, true);
+  });
 
   /* ---------- الراوتر ---------- */
   /* ---------- الرجوع وإدارة تاريخ المتصفح ----------
@@ -4445,12 +4533,10 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
             '<button class="sheet__done" data-action="close-sheet">تم</button></div>' +
           '<div class="field">' +
             '<span class="field__label">حجم الخط</span>' +
-            '<div class="seg">' +
-              '<button class="seg__btn" data-action="size" data-size="sm">صغير</button>' +
-              '<button class="seg__btn" data-action="size" data-size="md">متوسط</button>' +
-              '<button class="seg__btn" data-action="size" data-size="lg">كبير</button>' +
-              '<button class="seg__btn" data-action="size" data-size="xl">أكبر</button>' +
-              '<button class="seg__btn" data-action="size" data-size="xxl">ضخم</button>' +
+            '<div class="szbox">' +
+              '<input type="range" class="szrange" data-size-range min="0.9" max="2.2" step="0.05" value="1.12" aria-label="حجم الخط">' +
+              '<span class="szval" data-size-val>1.12×</span>' +
+              '<button class="szreset" data-action="size-reset">الأصلي</button>' +
             '</div>' +
           '</div>' +
           '<div class="field">' +
@@ -4492,13 +4578,12 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
           '<div class="sheet__grip"></div>' +
           '<div class="sheet__head"><h2>العرض</h2>' +
             '<button class="sheet__done" data-action="close-dsheet">تم</button></div>' +
-          '<div class="dsp__row">' +
-            '<span class="dsp__label">حجم الخط</span>' +
-            '<span class="dsp__step-wrap">' +
-              '<button class="dsp__step" data-action="size-step" data-dir="1" aria-label="أكبر">+</button>' +
-              '<span class="dsp__val" data-dsp-size>' + dsSizeLabel() + '</span>' +
-              '<button class="dsp__step" data-action="size-step" data-dir="-1" aria-label="أصغر">−</button>' +
-            '</span>' +
+          '<div class="dsp__row dsp__row--size">' +
+            '<span class="dsp__label">حجم الخط <span class="szval" data-size-val>1.12×</span></span>' +
+            '<button class="szreset" data-action="size-reset">الأصلي</button>' +
+          '</div>' +
+          '<div class="dsp__slider">' +
+            '<input type="range" class="szrange" data-size-range min="0.9" max="2.2" step="0.05" value="1.12" aria-label="حجم الخط">' +
           '</div>' +
           '<div class="dsp__row">' +
             '<span class="dsp__label">المسافة بين السطور</span>' +
@@ -4611,12 +4696,10 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
         '<div class="group-label">حجم الخط</div>' +
         '<div class="panel">' +
           '<div class="row" style="display:block">' +
-            '<div class="seg">' +
-              '<button class="seg__btn" data-action="size" data-size="sm">صغير</button>' +
-              '<button class="seg__btn" data-action="size" data-size="md">متوسط</button>' +
-              '<button class="seg__btn" data-action="size" data-size="lg">كبير</button>' +
-              '<button class="seg__btn" data-action="size" data-size="xl">أكبر</button>' +
-              '<button class="seg__btn" data-action="size" data-size="xxl">ضخم</button>' +
+            '<div class="szbox">' +
+              '<input type="range" class="szrange" data-size-range min="0.9" max="2.2" step="0.05" value="1.12" aria-label="حجم الخط">' +
+              '<span class="szval" data-size-val>1.12×</span>' +
+              '<button class="szreset" data-action="size-reset">الأصلي</button>' +
             '</div>' +
           '</div>' +
           '<div class="preview">' +
@@ -6819,7 +6902,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
      ملفين في روت الريبو: xref-ot.json.gz و xref-nt.json.gz — نفس نمط ملفات
      الكتاب المقدس، بيتحمّلوا أول مرة تفتح إصحاح من العهد ده.
      الشكل: سفر → إصحاح → آية → [[سفر، إصحاح، آية], …] مرتبة بالصلة. */
-  var XREF_FILES = { ot: './xref-ot.json.gz?v=80', nt: './xref-nt.json.gz?v=80' };
+  var XREF_FILES = { ot: './xref-ot.json.gz?v=81', nt: './xref-nt.json.gz?v=81' };
   var xrefCache = {};    /* ot / nt -> البيانات */
   var xrefState = {};    /* ot / nt -> loading | ready | error */
   var xrefPending = {};
@@ -7690,6 +7773,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       applyDisplay();
       return;
     }
+    if (action === 'size-reset') { setScale(1, true); return; }
     if (action === 'size') {
       if (override.size) override.size = el.dataset.size;
       else { prefs.size = el.dataset.size; savePrefs(); }
