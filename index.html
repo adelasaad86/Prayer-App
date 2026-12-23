@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="app-version" content="v98">
+<meta name="app-version" content="v99">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -2665,7 +2665,7 @@ html[data-theme="dark"] .home-hero .season-week::before { opacity: .45; }
 .ref-btn__l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ref-note { font-size: 11px; color: var(--muted-text); }
 </style>
-<script>window.LITURGY_URL="./liturgy.json.gz";window.MATINS_URL="./matins.json.gz?v=98";window.VESPERS_URL="./vespers.json.gz?v=98";window.ZOK_URL="./zok.json.gz?v=98";window.TASBEHA_YEAR_URL="./tasbeha.json.gz?v=98";window.TASBEHA_VESPERS_URL="./tasbeha-vespers.json.gz?v=98";window.TASBEHA_KIAHK_URL="./tasbeha-kiahk.json.gz?v=98";window.PASCHA_URL="./pascha.json.gz?v=98";</script>
+<script>window.LITURGY_URL="./liturgy.json.gz";window.MATINS_URL="./matins.json.gz?v=99";window.VESPERS_URL="./vespers.json.gz?v=99";window.ZOK_URL="./zok.json.gz?v=99";window.TASBEHA_YEAR_URL="./tasbeha.json.gz?v=99";window.TASBEHA_VESPERS_URL="./tasbeha-vespers.json.gz?v=99";window.TASBEHA_KIAHK_URL="./tasbeha-kiahk.json.gz?v=99";window.PASCHA_URL="./pascha.json.gz?v=99";</script>
 <script>window.KATAMEROS_URL="./katameros.json.gz";</script>
 
   <div id="app" class="app" data-screen="home"></div>
@@ -6032,11 +6032,9 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     var g = q.gospel;
     if (!g) return '';
     var ps = q.psalm;
-    /* v97 (نص عادل): كارت الإنجيل بالترتيب:
-       «قفوا» الكاملة ← البديل بتاع الأسقف/البطريرك ← «مبارك» ← الشاهد ← النص. */
-    var out = gospelCallFull(g.ref)
-      ? '<p class="line line--arabic readings-call reading-call-in">' + esc(gospelCallFull(g.ref)) + '</p>'
-      : '';
+    /* v99 (تصحيح عادل): كارت الإنجيل مفيهوش «قفوا» ولا «فصل شريف» —
+       البديل بتاع الأسقف/البطريرك ← «مبارك» ← الشاهد ← النص. */
+    var out = '';
     void ps;
     out += '<details class="reading-alt"><summary>' +
       'مقدمة بديلة تُقال في حضور الأسقف أو البطريرك (قبل المقدمة الأساسية)</summary>' +
@@ -6117,11 +6115,13 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
      الترتيب جوه الكارت: مقدمة «قفوا» ← مقدمة المزمور ← الشاهد ← نص المزمور.
      ⚠️ مكان مقدمة «قفوا» معلَّم بـ data-qefwa — النص لسه مش عندنا،
      ولما يوصل بيتحط في QEFWA_INTRO تحت وخلاص. */
-  /* v95: «قفوا» من بيانات القداس نفسها (liturgy.json — القسم ٧، العنصر L249) */
-  var QEFWA_INTRO = 'قفوا بخوف من الله لسماع الإنجيل المقدس .';
-  function qefwaHTML() {
-    if (!QEFWA_INTRO) return '<span data-qefwa hidden></span>';
-    return '<p class="line line--arabic reading-intro reading-qefwa">' + esc(QEFWA_INTRO) + '</p>';
+  /* v99: «قفوا» الكاملة بقت في كارت المزمور (نص عادل)، واسم البشير بيتغيّر
+     حسب إنجيل اليوم. كارت الإنجيل مفيهوش «قفوا» خالص. */
+  var QEFWA_SHORT = 'قفوا بخوف من الله لسماع الإنجيل المقدس .';
+  function qefwaHTML(gospelRef) {
+    var txt = gospelCallFull(gospelRef);
+    if (!txt) return '';
+    return '<p class="line line--arabic reading-intro reading-qefwa">' + esc(txt) + '</p>';
   }
   /* v95: لو نص المزمور نفسه بينتهي بـ«هلليلويا» مش بنزوّد خاتمة تانية */
   function psalmEndsAlleluia(txt) {
@@ -6132,7 +6132,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     return /(هلليلويا|هللويا|هليلويا|الليلويا|الليلوبا|ليلويا)$/.test(t);
   }
 
-  function psalmCardHTML(ps, key) {
+  function psalmCardHTML(ps, key, gospelRef) {
     if (!ps) return '';
     var open = readingOpen === key;
     return '<article class="item reading reading-card" data-has="arabic" data-reading="' + esc(key) + '" data-open="' + (open ? '1' : '0') + '">' +
@@ -6141,7 +6141,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
         '<span class="reading-chev">' + icon('chevronDown') + '</span>' +
       '</button>' +
       '<div class="reading-body"' + (open ? '' : ' hidden') + '>' +
-        qefwaHTML() +
+        qefwaHTML(gospelRef) +
         (readingIntro('psalm', ps.ref) ? '<p class="line line--arabic reading-intro">' + esc(readingIntro('psalm', ps.ref)) + '</p>' : '') +
         shahidHTML(ps.ref) +
         '<p class="line line--arabic reading-text">' + readingTextHTML(ps) + '</p>' +
@@ -6579,7 +6579,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       var liturgyOnly = (readingService || 'قداس') === 'قداس';
       out += order.map(function (p) {
         if (p[0] === 'gospel') return qq.gospel ? readingCard(p[1], qq.gospel, p[0], p[0]) : '';
-        if (p[0] === 'psalm') return psalmCardHTML(qq.psalm, p[0]);
+        if (p[0] === 'psalm') return psalmCardHTML(qq.psalm, p[0], qq.gospel && qq.gospel.ref);
         if (!liturgyOnly) return '';
         return day.liturgy[p[0]] ? readingCard(p[1], day.liturgy[p[0]], p[0], p[0]) : '';
       }).join('');
@@ -7765,7 +7765,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   var TAF = { book: null, data: null, state: 'idle', cb: null };
   var TAF_SRC = 'تفسير الموسوعة الكنسية — كنيسة مارمرقس';
 
-  function tafUrl(book) { return './' + book + '.json.gz?v=98'; }
+  function tafUrl(book) { return './' + book + '.json.gz?v=99'; }
 
   function tafFallback(bytes, done, fail) {
     if (!window.PrayerGunzip) { fail(); return; }
@@ -7935,7 +7935,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
      ملفين في روت الريبو: xref-ot.json.gz و xref-nt.json.gz — نفس نمط ملفات
      الكتاب المقدس، بيتحمّلوا أول مرة تفتح إصحاح من العهد ده.
      الشكل: سفر → إصحاح → آية → [[سفر، إصحاح، آية], …] مرتبة بالصلة. */
-  var XREF_FILES = { ot: './xref-ot.json.gz?v=98', nt: './xref-nt.json.gz?v=98' };
+  var XREF_FILES = { ot: './xref-ot.json.gz?v=99', nt: './xref-nt.json.gz?v=99' };
   var xrefCache = {};    /* ot / nt -> البيانات */
   var xrefState = {};    /* ot / nt -> loading | ready | error */
   var xrefPending = {};
