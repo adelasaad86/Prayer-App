@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="app-version" content="v97">
+<meta name="app-version" content="v98">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -2573,16 +2573,30 @@ html[data-theme="dark"] .home-hero .season-week::before { opacity: .45; }
 }
 /* v96: إعداد بداية اليوم الطقسي */
 .daystart-fixed {
-  display: flex; align-items: center; gap: 10px;
+  display: block;
   margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line);
 }
+.daystart-fixed > .row__label { display: block; margin-bottom: 8px; }
 .daystart-fixed[hidden] { display: none; }
-.daystart-time {
-  font-family: var(--font-body); font-size: calc(15px * var(--scale));
+.dst-row { display: flex; align-items: center; gap: 6px; justify-content: flex-start; }
+.dst-sel {
+  font-family: var(--font-body); font-size: calc(19px * var(--scale));
   color: var(--ink); background: var(--card);
-  border: 1px solid var(--line-strong); border-radius: 10px;
-  padding: 6px 10px; min-width: 108px;
+  border: 1px solid var(--line-strong); border-radius: 12px;
+  padding: 10px 8px; min-width: 74px; text-align: center;
+  min-height: 48px;
 }
+.dst-ampm { min-width: 62px; }
+.dst-sep { font-size: calc(19px * var(--scale)); color: var(--ink); }
+.dst-quick { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; justify-content: flex-start; }
+.dst-status { margin-top: 8px; color: var(--accent-text); }
+.dst-chip {
+  font-family: var(--font-meta); font-size: calc(13px * var(--scale));
+  color: var(--accent-text); background: var(--accent-tint);
+  border: 1px solid transparent; border-radius: 999px;
+  padding: 8px 14px; min-height: 40px;
+}
+.dst-chip[aria-pressed="true"] { border-color: var(--accent-text); }
 /* v95: ملاحظة أيام الصوم + لينك أسبوع الآلام */
 .var-note { margin: 2px 2px 8px; }
 .var-link {
@@ -2651,7 +2665,7 @@ html[data-theme="dark"] .home-hero .season-week::before { opacity: .45; }
 .ref-btn__l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ref-note { font-size: 11px; color: var(--muted-text); }
 </style>
-<script>window.LITURGY_URL="./liturgy.json.gz";window.MATINS_URL="./matins.json.gz?v=97";window.VESPERS_URL="./vespers.json.gz?v=97";window.ZOK_URL="./zok.json.gz?v=97";window.TASBEHA_YEAR_URL="./tasbeha.json.gz?v=97";window.TASBEHA_VESPERS_URL="./tasbeha-vespers.json.gz?v=97";window.TASBEHA_KIAHK_URL="./tasbeha-kiahk.json.gz?v=97";window.PASCHA_URL="./pascha.json.gz?v=97";</script>
+<script>window.LITURGY_URL="./liturgy.json.gz";window.MATINS_URL="./matins.json.gz?v=98";window.VESPERS_URL="./vespers.json.gz?v=98";window.ZOK_URL="./zok.json.gz?v=98";window.TASBEHA_YEAR_URL="./tasbeha.json.gz?v=98";window.TASBEHA_VESPERS_URL="./tasbeha-vespers.json.gz?v=98";window.TASBEHA_KIAHK_URL="./tasbeha-kiahk.json.gz?v=98";window.PASCHA_URL="./pascha.json.gz?v=98";</script>
 <script>window.KATAMEROS_URL="./katameros.json.gz";</script>
 
   <div id="app" class="app" data-screen="home"></div>
@@ -3423,11 +3437,15 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   function liturgicalIso(now) {
     now = now || new Date();
     var civil = isoOf(now);
-    /* v96: ساعة ثابتة — اليوم القبطي يتقلب عندها، والميلادي ميتغيّرش */
+    /* v98: ساعة ثابتة — نفس منطق الغروب بالظبط:
+       عدّينا الساعة → اليوم الطقسي بقى بكرة، لسه → النهارده.
+       (v96 كان معاملها كأنها نهاية اليوم فكانت متأخرة يوم كامل.) */
     if (dayStartMin != null) {
       var mins = now.getHours() * 60 + now.getMinutes();
-      if (mins >= dayStartMin) return civil;
-      return isoOf(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
+      if (mins >= dayStartMin) {
+        return isoOf(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
+      }
+      return civil;
     }
     var s = sunsetMs(now);
     if (s == null) return civil;
@@ -4002,8 +4020,21 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     Array.prototype.forEach.call(document.querySelectorAll('[data-daystart-fixed]'), function (n) {
       if (dsMode === 'fixed') n.removeAttribute('hidden'); else n.setAttribute('hidden', '');
     });
-    Array.prototype.forEach.call(document.querySelectorAll('[data-daystart-time]'), function (n) {
-      if (document.activeElement !== n) n.value = prefs.dayStart || '05:00';
+    var dsp = dayStartParts(prefs.dayStart || '05:00');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-daystart-hour]'), function (n) {
+      if (document.activeElement !== n) n.value = String(dsp.h12);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-daystart-min]'), function (n) {
+      if (document.activeElement !== n) n.value = String(dsp.min);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-daystart-ampm]'), function (n) {
+      if (document.activeElement !== n) n.value = dsp.ampm;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-daystart-preset]'), function (b) {
+      b.setAttribute('aria-pressed', b.dataset.daystartPreset === (prefs.dayStart || '') ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-daystart-status]'), function (n) {
+      n.textContent = dayStartStatus();
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-layer-switch]'), function (b) {
       b.setAttribute('aria-checked', prefs.layers[b.dataset.layerSwitch] ? 'true' : 'false');
@@ -5042,6 +5073,67 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     });
   }
 
+  /* v98: خيارات ساعة بداية اليوم الطقسي — أرقام عربية وخط كبير ولمس مريح */
+  function dayStartParts(hhmm) {
+    var v = String(hhmm || '05:00').match(/^(\d{1,2}):(\d{2})$/);
+    var h24 = v ? parseInt(v[1], 10) : 5;
+    var mi = v ? parseInt(v[2], 10) : 0;
+    var ampm = h24 >= 12 ? 'pm' : 'am';
+    var h12 = h24 % 12; if (h12 === 0) h12 = 12;
+    return { h12: h12, min: mi, ampm: ampm, h24: h24 };
+  }
+  function dayStartFromParts() {
+    var hs = document.querySelector('[data-daystart-hour]');
+    var ms = document.querySelector('[data-daystart-min]');
+    var ap = document.querySelector('[data-daystart-ampm]');
+    if (!hs || !ms || !ap) return null;
+    var h12 = parseInt(hs.value, 10) || 12;
+    var mi = parseInt(ms.value, 10) || 0;
+    var h24 = h12 % 12;
+    if (ap.value === 'pm') h24 += 12;
+    return (h24 < 10 ? '0' : '') + h24 + ':' + (mi < 10 ? '0' : '') + mi;
+  }
+  function dayStartOptions(which) {
+    var p = dayStartParts(prefs.dayStart || '05:00');
+    var out = '';
+    if (which === 'hour') {
+      for (var h = 1; h <= 12; h++) {
+        out += '<option value="' + h + '"' + (h === p.h12 ? ' selected' : '') + '>' + arabicDigits(String(h)) + '</option>';
+      }
+    } else {
+      for (var m = 0; m < 60; m += 5) {
+        out += '<option value="' + m + '"' + (m === p.min ? ' selected' : '') + '>' + arabicDigits((m < 10 ? '0' : '') + m) + '</option>';
+      }
+    }
+    return out;
+  }
+
+  /* v98: سطر حالة واحد يبيّن الإعداد الحالي من غير ما المستخدم يفتح حاجة */
+  function clock12(ms) {
+    var d = new Date(ms);
+    var h = d.getHours(), mi = d.getMinutes();
+    var ap = h >= 12 ? 'م' : 'ص';
+    var h12 = h % 12; if (!h12) h12 = 12;
+    return arabicDigits(String(h12)) + ':' + arabicDigits((mi < 10 ? '0' : '') + mi) + ' ' + ap;
+  }
+  function dayStartStatusText() {
+    if (prefs.dayStart) {
+      return 'اليوم الطقسي بيتقلب الساعة ' + clock12(0).replace(/^.*$/, '') + '';
+    }
+    return '';
+  }
+  function dayStartStatus() {
+    if (prefs.dayStart) {
+      var p = dayStartParts(prefs.dayStart);
+      var hh = p.h12, mm = (p.min < 10 ? '0' : '') + p.min;
+      return 'اليوم الطقسي بيتقلب الساعة ' + arabicDigits(String(hh)) + ':' + arabicDigits(mm) + ' ' + (p.ampm === 'pm' ? 'م' : 'ص');
+    }
+    var ms = null;
+    try { ms = (window.CopDay && window.CopDay.sunsetMs) ? window.CopDay.sunsetMs(new Date()) : null; } catch (e) { ms = null; }
+    if (ms == null) return 'الغروب مش متاح — بنستخدم نص الليل';
+    return 'الغروب النهارده ' + clock12(ms) + ' — اليوم الطقسي بيتقلب وقتها';
+  }
+
   function settingsHTML() {
     return '' +
       '<header class="settings-head">' +
@@ -5076,9 +5168,23 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
               '<button class="seg__btn" data-action="daystart-mode" data-daystart-mode="auto">تلقائي — الغروب</button>' +
               '<button class="seg__btn" data-action="daystart-mode" data-daystart-mode="fixed">ساعة ثابتة</button>' +
             '</div>' +
+            '<div class="row__hint dst-status" data-daystart-status>' + esc(dayStartStatus()) + '</div>' +
             '<div class="daystart-fixed" data-daystart-fixed>' +
               '<span class="row__label">الساعة</span>' +
-              '<input type="time" class="daystart-time" data-daystart-time value="' + esc(prefs.dayStart || '05:00') + '" aria-label="ساعة بداية اليوم الطقسي">' +
+              '<div class="dst-row">' +
+                '<select class="dst-sel" data-daystart-hour aria-label="الساعة">' + dayStartOptions('hour') + '</select>' +
+                '<span class="dst-sep">:</span>' +
+                '<select class="dst-sel" data-daystart-min aria-label="الدقيقة">' + dayStartOptions('min') + '</select>' +
+                '<select class="dst-sel dst-ampm" data-daystart-ampm aria-label="صباح أو مساء">' +
+                  '<option value="am">ص</option><option value="pm">م</option>' +
+                '</select>' +
+              '</div>' +
+              '<div class="dst-quick">' +
+                '<button type="button" class="dst-chip" data-daystart-preset="05:00">٥ ص</button>' +
+                '<button type="button" class="dst-chip" data-daystart-preset="06:00">٦ ص</button>' +
+                '<button type="button" class="dst-chip" data-daystart-preset="07:00">٧ ص</button>' +
+                '<button type="button" class="dst-chip" data-daystart-preset="18:00">٦ م</button>' +
+              '</div>' +
             '</div>' +
             '<div class="row__hint">ده بيغيّر التاريخ القبطي بس، الميلادي مايتغيرش</div>' +
           '</div>' +
@@ -7659,7 +7765,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   var TAF = { book: null, data: null, state: 'idle', cb: null };
   var TAF_SRC = 'تفسير الموسوعة الكنسية — كنيسة مارمرقس';
 
-  function tafUrl(book) { return './' + book + '.json.gz?v=97'; }
+  function tafUrl(book) { return './' + book + '.json.gz?v=98'; }
 
   function tafFallback(bytes, done, fail) {
     if (!window.PrayerGunzip) { fail(); return; }
@@ -7829,7 +7935,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
      ملفين في روت الريبو: xref-ot.json.gz و xref-nt.json.gz — نفس نمط ملفات
      الكتاب المقدس، بيتحمّلوا أول مرة تفتح إصحاح من العهد ده.
      الشكل: سفر → إصحاح → آية → [[سفر، إصحاح، آية], …] مرتبة بالصلة. */
-  var XREF_FILES = { ot: './xref-ot.json.gz?v=97', nt: './xref-nt.json.gz?v=97' };
+  var XREF_FILES = { ot: './xref-ot.json.gz?v=98', nt: './xref-nt.json.gz?v=98' };
   var xrefCache = {};    /* ot / nt -> البيانات */
   var xrefState = {};    /* ot / nt -> loading | ready | error */
   var xrefPending = {};
@@ -8773,6 +8879,15 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       return;
     }
     /* v96: بداية اليوم الطقسي — تلقائي (الغروب) أو ساعة ثابتة */
+    if (action === 'daystart-preset') {
+      var pv = el.dataset.daystartPreset || '';
+      if (!/^([01]?\d|2[0-3]):[0-5]\d$/.test(pv)) return;
+      prefs.dayStart = pv;
+      savePrefs();
+      setDayStartPref(pv);
+      applyDisplay();
+      return;
+    }
     if (action === 'daystart-mode') {
       var mode = el.dataset.daystartMode;
       if (mode === 'auto') prefs.dayStart = '';
@@ -8784,12 +8899,13 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     }
   });
 
-  /* v96: تغيير ساعة بداية اليوم الطقسي */
+  /* v98: تغيير ساعة بداية اليوم الطقسي من الاختيارات */
   document.addEventListener('change', function (ev) {
     var t = ev.target;
-    if (!t || !t.hasAttribute || !t.hasAttribute('data-daystart-time')) return;
-    var v = String(t.value || '').trim();
-    if (!/^([01]?\d|2[0-3]):[0-5]\d$/.test(v)) return;
+    if (!t || !t.hasAttribute) return;
+    if (!t.hasAttribute('data-daystart-hour') && !t.hasAttribute('data-daystart-min') && !t.hasAttribute('data-daystart-ampm')) return;
+    var v = dayStartFromParts();
+    if (!v) return;
     prefs.dayStart = v;
     savePrefs();
     setDayStartPref(v);
