@@ -1,63 +1,54 @@
-/* عامل الخدمة — أوفلاين للتطبيق كله.
-   الملف كله (HTML + خطوط base64) جوه index.html، فكاش الصفحة وحدها كفاية.
-   الاستراتيجية: الشبكة الأول للصفحة (عشان أي تحديث يوصل)، والكاش بديل أوفلاين. */
-const CACHE = 'salawat-v80';
-const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png',
-  './apple-touch-icon.png', './zok.json.gz?v=117', './tasbeha.json.gz?v=117', './tasbeha-vespers.json.gz?v=117', './tasbeha-kiahk.json.gz?v=117', './tasbeha-doxology.json.gz?v=117', './pascha.json.gz?v=117'];
+/* عامل الخدمة — التطبيق كله أوفلاين بعد أول فتحة بالنت.
+   مهم: غيّر رقم CACHE مع كل تعديل في أي ملف، عشان التحديث يوصل كامل. */
+const CACHE = 'salawat-v81';
+const V = '?v=117';
 
-self.addEventListener('install', function (e) {
-  e.waitUntil(
-    caches.open(CACHE).then(function (c) {
-      return Promise.all(SHELL.map(function (u) {
-        return c.add(new Request(u, { cache: 'reload' })).catch(function () {});
-      }));
-    }).then(function () { return self.skipWaiting(); })
-  );
+/* الأساسي: لو ملف منه فشل، التثبيت يفشل ويتعاد في الفتحة الجاية */
+const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png']
+  .concat(['cairo-arabic', 'cairo-latin', 'freeserif-avva-shenouda-400', 'ibm-plex-sans-arabic-400',
+    'ibm-plex-sans-arabic-500', 'ibm-plex-sans-arabic-600', 'noto-naskh-arabic-400-700',
+    'noto-sans-arabic-arabic-400-700', 'noto-sans-arabic-latin-400-700', 'notokufi-arabic',
+    'scheherazade-new-arabic-400', 'scheherazade-new-latin-400'].map(f => './fonts/' + f + '.woff2'))
+  .concat(['matins', 'vespers', 'zok', 'tasbeha', 'tasbeha-vespers', 'tasbeha-kiahk', 'tasbeha-doxology', 'pascha']
+    .map(f => './' + f + '.json.gz' + V))
+  .concat(['./liturgy.json.gz', './katameros.json.gz', './synaxarium-full.json.gz']);
+
+/* الملفات الكبيرة: فشل واحد منها ما يوقفش التثبيت */
+const EXTRA = ['./bible-ot.json', './bible-nt.json', './search-index.json.gz', './tamagid.json.gz',
+  './luke.json.gz' + V, './xref-ot.json.gz' + V, './xref-nt.json.gz' + V];
+
+const fresh = u => new Request(u, { cache: 'reload' });
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(async c => {
+    await c.addAll(CORE.map(fresh));
+    await Promise.all(EXTRA.map(u => c.add(fresh(u)).catch(() => {})));
+    await self.skipWaiting();
+  }));
 });
 
-self.addEventListener('activate', function (e) {
-  e.waitUntil(
-    caches.keys().then(function (keys) {
-      return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
-    }).then(function () { return self.clients.claim(); })
-  );
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys()
+    .then(keys => Promise.all(keys.filter(k => k.startsWith('salawat-') && k !== CACHE).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
 });
 
-self.addEventListener('fetch', function (e) {
+/* من الكاش فورًا (حتى لو النت ضعيف)، ولو مش موجود من الشبكة ويتحفظ */
+self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET') return;
-  if (req.mode === 'navigate') {
-    e.respondWith(
-      fetch(req).then(function (res) {
-        const copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put('./index.html', copy); }).catch(function () {});
-        return res;
-      }).catch(function () {
-        return caches.match('./index.html').then(function (hit) { return hit || caches.match('./'); });
-      })
-    );
-    return;
-  }
-  /* ملفات البيانات (json / json.gz) من الشبكة الأول عشان أي تحديث يوصل،
-     والكاش بديل أوفلاين. الخطوط والأيقونات بتفضل من الكاش. */
-  const isData = /\.json(\.gz)?($|\?)/.test(req.url);
-  if (isData) {
-    e.respondWith(
-      fetch(req).then(function (res) {
-        const copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put(req, copy); }).catch(function () {});
-        return res;
-      }).catch(function () { return caches.match(req); })
-    );
-    return;
-  }
-  e.respondWith(
-    caches.match(req).then(function (hit) {
-      return hit || fetch(req).then(function (res) {
-        const copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put(req, copy); }).catch(function () {});
-        return res;
-      });
-    })
-  );
+  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  e.respondWith(caches.open(CACHE).then(async c => {
+    const hit = await c.match(req.mode === 'navigate' ? './index.html' : req);
+    if (hit) return hit;
+    try {
+      const res = await fetch(req);
+      if (res.ok) c.put(req, res.clone()).catch(() => {});
+      return res;
+    } catch (err) {
+      /* نفس الملف برقم إصدار مختلف أحسن من لا شيء */
+      const old = await c.match(req, { ignoreSearch: true });
+      if (old) return old;
+      throw err;
+    }
+  }));
 });
