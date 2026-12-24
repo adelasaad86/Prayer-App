@@ -1,9 +1,9 @@
 /* عامل الخدمة — أوفلاين للتطبيق كله.
    الملف كله (HTML + خطوط base64) جوه index.html، فكاش الصفحة وحدها كفاية.
    الاستراتيجية: الشبكة الأول للصفحة (عشان أي تحديث يوصل)، والكاش بديل أوفلاين. */
-const CACHE = 'salawat-v75';
+const CACHE = 'salawat-v80';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png',
-  './apple-touch-icon.png', './zok.json.gz?v=112', './tasbeha.json.gz?v=112', './tasbeha-vespers.json.gz?v=112', './tasbeha-kiahk.json.gz?v=112', './pascha.json.gz?v=112'];
+  './apple-touch-icon.png', './zok.json.gz?v=117', './tasbeha.json.gz?v=117', './tasbeha-vespers.json.gz?v=117', './tasbeha-kiahk.json.gz?v=117', './tasbeha-doxology.json.gz?v=117', './pascha.json.gz?v=117'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(

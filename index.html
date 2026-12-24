@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="app-version" content="v112">
+<meta name="app-version" content="v117">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -2748,7 +2748,7 @@ html[data-theme="dark"] .home-hero .season-week::before { opacity: .45; }
 .ref-btn__l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ref-note { font-size: 11px; color: var(--muted-text); }
 </style>
-<script>window.LITURGY_URL="./liturgy.json.gz";window.MATINS_URL="./matins.json.gz?v=112";window.VESPERS_URL="./vespers.json.gz?v=112";window.ZOK_URL="./zok.json.gz?v=112";window.TASBEHA_YEAR_URL="./tasbeha.json.gz?v=112";window.TASBEHA_VESPERS_URL="./tasbeha-vespers.json.gz?v=112";window.TASBEHA_KIAHK_URL="./tasbeha-kiahk.json.gz?v=112";window.PASCHA_URL="./pascha.json.gz?v=112";</script>
+<script>window.LITURGY_URL="./liturgy.json.gz";window.MATINS_URL="./matins.json.gz?v=117";window.VESPERS_URL="./vespers.json.gz?v=117";window.ZOK_URL="./zok.json.gz?v=117";window.TASBEHA_YEAR_URL="./tasbeha.json.gz?v=117";window.TASBEHA_VESPERS_URL="./tasbeha-vespers.json.gz?v=117";window.TASBEHA_KIAHK_URL="./tasbeha-kiahk.json.gz?v=117";window.TASBEHA_DOXOLOGY_URL="./tasbeha-doxology.json.gz?v=117";window.PASCHA_URL="./pascha.json.gz?v=117";</script>
 <script>window.KATAMEROS_URL="./katameros.json.gz";</script>
 
   <div id="app" class="app" data-screen="home"></div>
@@ -2802,12 +2802,12 @@ window.PRAYER_APP.services.push({
 window.PRAYER_APP.services.push({
  "id": "tasbeha-year",
  "order": 6,
- "title": "التسبحة السنوية",
+ "title": "تسبحة نصف الليل",
  "subtitle": "",
  "status": "ready",
  "hub": "tasbeha",
  "src": "tasbehaYear",
- "indexTitle": "أقسام التسبحة السنوية",
+ "indexTitle": "أقسام تسبحة نصف الليل",
  "sections": []
 });
 /* تسبحة عشية: نفس هيكل السنوية (id, slide, section, coptic, arabicized, arabic, note)،
@@ -2816,12 +2816,12 @@ window.PRAYER_APP.services.push({
 window.PRAYER_APP.services.push({
  "id": "tasbeha-kiahk",
  "order": 8,
- "title": "التسبحة الكيهكية",
+ "title": "تسبحة نصف الليل",
  "subtitle": "",
  "status": "ready",
  "hub": "tasbeha",
  "src": "tasbehaKiahk",
- "indexTitle": "أقسام التسبحة الكيهكية",
+ "indexTitle": "أقسام تسبحة نصف الليل",
  "sections": []
 });
 window.PRAYER_APP.services.push({
@@ -2833,6 +2833,18 @@ window.PRAYER_APP.services.push({
  "hub": "tasbeha",
  "src": "tasbehaVespers",
  "indexTitle": "أقسام تسبحة عشية",
+ "sections": []
+});
+/* ذكصولوجية باكر: 10 أقسام، 81 مقطعًا — النص في tasbeha-doxology.json.gz. */
+window.PRAYER_APP.services.push({
+ "id": "tasbeha-doxology",
+ "order": 9,
+ "title": "ذكصولوجية باكر",
+ "subtitle": "",
+ "status": "ready",
+ "hub": "tasbeha",
+ "src": "tasbehaDoxology",
+ "indexTitle": "أقسام ذكصولوجية باكر",
  "sections": []
 });
 window.PRAYER_APP.services.push({
@@ -4418,7 +4430,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     { title: 'أسبوع الآلام', sub: '٨ أيام · ٣٠٢ قراءة', icon: 'readings', href: '#/pascha', wide: true },
     { title: 'الكتاب المقدس', sub: '٣٧ سفر', icon: 'bible', href: '#/bible' },
     { title: 'الذكصولوجيات', sub: 'مدائح القديسين', icon: 'tasbeha', href: '#/zok', wide: true },
-    { title: 'التسبحة', sub: 'نسخ التسبحة', icon: 'tasbeha', href: '#/tasbeha', wide: true },
+    { title: 'الأبصلمودية', sub: 'نسخ التسبحة', icon: 'tasbeha', href: '#/tasbeha', wide: true },
     { title: 'التماجيد', sub: 'الدرة الأرثوذكسية', icon: 'tamagid', href: '#/tamagid', wide: true }
   ];
 
@@ -7872,7 +7884,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
   var TAF = { book: null, data: null, state: 'idle', cb: null };
   var TAF_SRC = 'تفسير الموسوعة الكنسية — كنيسة مارمرقس';
 
-  function tafUrl(book) { return './' + book + '.json.gz?v=112'; }
+  function tafUrl(book) { return './' + book + '.json.gz?v=117'; }
 
   function tafFallback(bytes, done, fail) {
     if (!window.PrayerGunzip) { fail(); return; }
@@ -8042,7 +8054,7 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
      ملفين في روت الريبو: xref-ot.json.gz و xref-nt.json.gz — نفس نمط ملفات
      الكتاب المقدس، بيتحمّلوا أول مرة تفتح إصحاح من العهد ده.
      الشكل: سفر → إصحاح → آية → [[سفر، إصحاح، آية], …] مرتبة بالصلة. */
-  var XREF_FILES = { ot: './xref-ot.json.gz?v=112', nt: './xref-nt.json.gz?v=112' };
+  var XREF_FILES = { ot: './xref-ot.json.gz?v=117', nt: './xref-nt.json.gz?v=117' };
   var xrefCache = {};    /* ot / nt -> البيانات */
   var xrefState = {};    /* ot / nt -> loading | ready | error */
   var xrefPending = {};
@@ -8343,9 +8355,10 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
     matins: { url: window.MATINS_URL || './matins.json.gz', svc: 'raf3-bakhour-bakar', label: 'رفع بخور باكر' },
     vespers: { url: window.VESPERS_URL || './vespers.json.gz', svc: 'raf3-bakhour-3asheya', label: 'رفع بخور عشية' },
     zok: { url: window.ZOK_URL || './zok.json.gz', svc: 'zok', label: 'الذكصولوجيات' },
-    tasbehaYear: { url: window.TASBEHA_YEAR_URL || './tasbeha.json.gz', svc: 'tasbeha-year', label: 'التسبحة السنوية' },
+    tasbehaYear: { url: window.TASBEHA_YEAR_URL || './tasbeha.json.gz', svc: 'tasbeha-year', label: 'تسبحة نصف الليل' },
     tasbehaVespers: { url: window.TASBEHA_VESPERS_URL || './tasbeha-vespers.json.gz', svc: 'tasbeha-vespers', label: 'تسبحة عشية' },
-    tasbehaKiahk: { url: window.TASBEHA_KIAHK_URL || './tasbeha-kiahk.json.gz', svc: 'tasbeha-kiahk', label: 'التسبحة الكيهكية' },
+    tasbehaKiahk: { url: window.TASBEHA_KIAHK_URL || './tasbeha-kiahk.json.gz', svc: 'tasbeha-kiahk', label: 'تسبحة نصف الليل' },
+    tasbehaDoxology: { url: window.TASBEHA_DOXOLOGY_URL || './tasbeha-doxology.json.gz', svc: 'tasbeha-doxology', label: 'ذكصولوجية باكر' },
     pascha: { url: window.PASCHA_URL || './pascha.json.gz', svc: 'pascha', label: 'أسبوع الآلام' }
   };
   var SRC = {};
@@ -8439,25 +8452,42 @@ window.SYNAXARIUM_DATA = {"months":[["توت","Tout"],["بابه","Baba"],["ها
       '</main>';
   }
 
-  /* التسبحة: شاشة واحدة بتجمع نسخ التسبحة (سنوية / كيهكية / باكر وعشية).
-     كل نسخة خدمة لوحدها وملف بيانات لوحده. اللي لسه ما وصلش بيتعلّم «قريبًا».
-     عشان نضيف الكيهكية أو باكر وعشية: بنضيف خدمة + سطر في SRC_DEF،
-     وبنحوّل ready لـ true — من غير أي إعادة ترتيب. */
-  var TASBEHA_EDITIONS = [
-    { id: 'tasbeha-year', title: 'التسبحة السنوية', sub: '25 قسمًا · 401 مقطع', icon: 'tasbeha', ready: true },
-    { id: 'tasbeha-kiahk', title: 'التسبحة الكيهكية', sub: '69 قسمًا · 1064 مقطعًا', icon: 'tasbeha', ready: true },
-    { id: 'tasbeha-matins', title: 'تسبحة باكر', sub: 'تسبحة باكر', icon: 'tasbeha', ready: false },
-    { id: 'tasbeha-vespers', title: 'تسبحة عشية', sub: '5 أقسام · 48 مقطعًا', icon: 'tasbeha', ready: true }
-  ];
+  /* الأبصلمودية: ٣ أقسام — تسبحة عشية، تسبحة نصف الليل، وذكصولوجية باكر.
+     «نصف الليل» نصها السنوي في tasbeha.json.gz، وبتتبدل أوتوماتيك بالكيهكي
+     في tasbeha-kiahk.json.gz في موسم كيهك — مفيش كارت كيهكي منفصل.
+     «ذكصولوجية باكر» لسه من غير نص، فبتتعلم «قريبًا» لحد ما يوصل. */
+  function copticMonthIndex(date) {
+    var d = date || new Date();
+    var y = d.getFullYear(), m = d.getMonth() + 1, day = d.getDate();
+    var nyYear = (m > 9 || (m === 9 && day >= 11)) ? y : y - 1;
+    /* رأس السنة القبطية ١١ سبتمبر، وبيبقى ١٢ سبتمبر في السنة اللي بعدها سنة كبيسة */
+    var ny = new Date(nyYear, 8, 11);
+    if (new Date(nyYear + 1, 1, 29).getMonth() === 1) ny = new Date(nyYear, 8, 12);
+    var diff = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) -
+      Date.UTC(ny.getFullYear(), ny.getMonth(), ny.getDate())) / 86400000);
+    return Math.floor(diff / 30) + 1;
+  }
+  /* كيهك = الشهر الرابع في التقويم القبطي */
+  function inKiahkSeason(date) { return copticMonthIndex(date) === 4; }
+
+  function tasbehaEditions() {
+    var kiahk = inKiahkSeason();
+    return [
+      { id: 'tasbeha-vespers', title: 'تسبحة عشية', sub: '', icon: 'tasbeha', ready: true },
+      { id: kiahk ? 'tasbeha-kiahk' : 'tasbeha-year', title: 'تسبحة نصف الليل',
+        sub: '', icon: 'tasbeha', ready: true },
+      { id: 'tasbeha-doxology', title: 'ذكصولوجية باكر', sub: '', icon: 'tasbeha', ready: true }
+    ];
+  }
 
   function tasbehaHubHTML() {
-    var cards = TASBEHA_EDITIONS.map(function (e) {
+    var cards = tasbehaEditions().map(function (e) {
       return homeSectionCard({
         title: e.title, sub: e.sub, icon: e.icon,
         href: e.ready ? ('#/reader/' + e.id) : null, wide: true
       });
     }).join('');
-    return bibleHead('#/', 'التسبحة', 'تسبحة عشية') +
+    return bibleHead('#/', 'الأبصلمودية', '') +
       '<main class="screen__body"><div class="sec-grid">' + cards + '</div></main>';
   }
 
